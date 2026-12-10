@@ -1546,16 +1546,19 @@ function step(dt){
       const relayIndex=campaignRun.index===11?towerRelays.findIndex(r=>q.distanceTo(r.spot)<.15):-1;
       if(relayIndex>=0&&!towerRelaysDone.includes(relayIndex)){
         nearTowerRelay=relayIndex;
-        if(edge.interact){towerRelaysDone.push(relayIndex);towerSave();currency+=180;saveCurrency();chime();toast(towerRelays[relayIndex].name+' RESTORED · +180 GM');beginDialogue([['IMANI: AETHER deliberately rerouted power away from Sector Zero.'],['UNKNOWN RUNNER: The relay network monitored citizens and turned movement predictions into detention orders.'],['MARA: AETHER sealed the bridges while thousands were still crossing.'],['IMANI: The system copied its core into the Crown. Destroying the relays alone will not stop it.'],['UNKNOWN: The Crown is the source. Restore every relay and expose its root access.'][relayIndex]]);respawn.copy(q);campaignRun.step++;chime();saveCampaign();}
+        if(edge.interact){towerRelaysDone.push(relayIndex);towerSave();currency+=180;saveCurrency();chime();toast(towerRelays[relayIndex].name+' RESTORED · +180 GM');beginDialogue([['IMANI: AETHER deliberately rerouted power away from Sector Zero.'],['UNKNOWN RUNNER: The relay network monitored citizens and turned movement predictions into detention orders.'],['MARA: AETHER sealed the bridges while thousands were still crossing.'],['IMANI: The system copied its core into the Crown. Destroying the relays alone will never stop it.'],['UNKNOWN: The Crown is the source. Restore every relay and expose its root access.'][relayIndex]]);respawn.copy(q);campaignRun.step++;chime();saveCampaign();}
       }else if(relayIndex<0||towerRelaysDone.includes(relayIndex)){
-      respawn.copy(q);campaignRun.step++;chime();saveCampaign();
-      if(campaignRun.step>=m.route.length&&campaignRun.index===CAMPAIGN.length-1){
-        towerCampaignFinale=true;towerRun={stage:'hack',left:0,campaign:true};respawn.copy(q);toast('THE MERIDIAN · REACH THE AETHER ROOT CORE');beginDialogue(['MARA: The transmission array was only the beginning. The Meridian is AETHER’s real command center.','IMANI: Its core is at the Crown. If you breach it, the whole network goes down.','MARA: There is a helicopter on the east side. Once you start the hack, you have seconds.']);
-      }else if(campaignRun.step>=m.route.length){
-        selectedCampaign=campaignRun.index;
-        if(!completedCampaign.includes(campaignRun.index))completedCampaign.push(campaignRun.index);syncProgressUnlocks();
-        saveCampaign();const last=campaignRun.index===12;campaignRun=null;if(last)leaveCampaignMode();playing=false;touchUI.style.display='none';mouseFallback=false;mouseArmed=false;mouseStickX=mouseStickY=0;mouseAim.style.display='none';document.body.classList.remove('mouse-look');toast('MISSION COMPLETE');menu(last?'ending':'chapterComplete');
-      }else if(relayIndex<0){const line=m.radio[Math.min(campaignRun.step-1,m.radio.length-1)];beginDialogue([line])}
+        respawn.copy(q);campaignRun.step++;chime();saveCampaign();
+        if(relayIndex<0){const line=m.radio[Math.min(campaignRun.step-1,m.radio.length-1)];beginDialogue([line])}
+      }
+      if(campaignRun&&campaignRun.step>=m.route.length){
+        if(campaignRun.index===CAMPAIGN.length-1){
+          towerCampaignFinale=true;towerRun={stage:'hack',left:0,campaign:true};respawn.copy(q);toast('THE MERIDIAN · REACH THE AETHER ROOT CORE');beginDialogue(['MARA: The transmission array was only the beginning. The Meridian is AETHER’s real command center.','IMANI: Its core is at the Crown. If you breach it, the whole network goes down.','MARA: There is a helicopter on the east side. Once you start the hack, you have seconds.']);
+        }else{
+          selectedCampaign=campaignRun.index;
+          if(!completedCampaign.includes(campaignRun.index))completedCampaign.push(campaignRun.index);syncProgressUnlocks();
+          saveCampaign();const last=campaignRun.index===12;campaignRun=null;if(last)leaveCampaignMode();playing=false;touchUI.style.display='none';mouseFallback=false;mouseArmed=false;mouseStickX=mouseStickY=0;mouseAim.style.display='none';document.body.classList.remove('mouse-look');toast('MISSION COMPLETE');menu(last?'ending':'chapterComplete');
+        }
       }
     }
   }
@@ -2206,7 +2209,7 @@ function loop(now){
     windG.gain.setTargetAtTime(Math.min(.08,sp/200)*(ground?.55:1)+wx.storm*.05+wx.rain*.02+(wingOn?.05:0),n,.1);
     slideG.gain.setTargetAtTime(slideT>0&&live?.14:0,n,.05);
     wallG.gain.setTargetAtTime(wallrun&&live?.2:0,n,.05)}
-  hud.innerHTML=(campaignRun?'SKYLINER · '+CAMPAIGN[campaignRun.index].title+' · '+campaignRun.step+'/'+(CAMPAIGN[campaignRun.index].route.length-1)+'<br>':'')+(trial?'TRIAL '+trial.t.name+' · '+((now-trial.t0)/1000).toFixed(1)+'s · '+(trial.i-1)+'/'+(trial.t.pts.length-1)+' · '+Math.round(Math.hypot(p.x-trial.t.pts[trial.i].x,p.z-trial.t.pts[trial.i].z))+'m<br>':'')+sp.toFixed(1)+' m/s'+(flow>.05?' · FLOW '+Math.round(flow*100)+'%':'')+' · HP '+Math.round(hp)+' · BAGS '+bagCount+'/'+bags.length+(zip?' · ZIPLINE':hang?' · LEDGE':wallrun?' · WALL-RUN':climbing||(!ground&&keys[set.binds.fwd]&&climbT<1&&climbT>0&&v.y>4)?' · CLIMB':slideT>0?' · SLIDE':rollT>0?' · ROLL':'');
+  hud.innerHTML=(campaignRun?'SKYLINER · '+CAMPAIGN[campaignRun.index].title+' · '+Math.min(campaignRun.step,Math.max(0,CAMPAIGN[campaignRun.index].route.length-1))+'/'+Math.max(0,CAMPAIGN[campaignRun.index].route.length-1)+'<br>':'')+(trial?'TRIAL '+trial.t.name+' · '+((now-trial.t0)/1000).toFixed(1)+'s · '+(trial.i-1)+'/'+(trial.t.pts.length-1)+' · '+Math.round(Math.hypot(p.x-trial.t.pts[trial.i].x,p.z-trial.t.pts[trial.i].z))+'m<br>':'')+sp.toFixed(1)+' m/s'+(flow>.05?' · FLOW '+Math.round(flow*100)+'%':'')+' · HP '+Math.round(hp)+' · BAGS '+bagCount+'/'+bags.length+(zip?' · ZIPLINE':hang?' · LEDGE':wallrun?' · WALL-RUN':climbing||(!ground&&keys[set.binds.fwd]&&climbT<1&&climbT>0&&v.y>4)?' · CLIMB':slideT>0?' · SLIDE':rollT>0?' · ROLL':'');
   bags.forEach(b=>{if(!b.got){b.mesh.rotation.y=now*.002;b.mesh.position.y=b.y+Math.sin(now*.003+b.x)*.15}});if(playing)drawMap();if(mapOpen)mapDraw();
   itemTick(dt,now);drawCompass();gearTick();skyTick(dt);shardTick(dt);musicTick(dt,sp);visionTick(dt,now);tutTick(sp);promptTick();document.body.classList.toggle('intrial',!!trial);
   animFP(dt,sp,now);
