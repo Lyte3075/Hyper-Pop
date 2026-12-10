@@ -1184,7 +1184,8 @@ for(let floor=meridianEntryFloor;floor<=23;floor++){
   else{x=10;for(let q=0;q<meridianTurn;q++){const t=x;x=-z;z=t}}
   meridianClimb.push(new THREE.Vector3(finalTower.x+x,12*(floor+1)+.08,finalTower.z+z));
 }
-CAMPAIGN[12].route=[campaignRoof(10,1301),...ascent,...meridianClimb,new THREE.Vector3(finalTower.x,finalTower.top+.06,finalTower.z)];
+// Meridian interior has no intermediate campaign checkpoints; the route goes from the exterior ascent straight to the Crown.
+CAMPAIGN[12].route=[campaignRoof(10,1301),...ascent,new THREE.Vector3(finalTower.x,finalTower.top+.06,finalTower.z)];
 let towerCampaignFinale=false,nearTowerRelay=null;
 const towerCore=new THREE.Group(),coreRing=new THREE.Mesh(new THREE.TorusGeometry(10,.42,8,56),new THREE.MeshBasicMaterial({color:0xe5243b})),coreRing2=new THREE.Mesh(new THREE.TorusGeometry(7,.24,8,48),new THREE.MeshBasicMaterial({color:0x36e5d0})),coreOrb=new THREE.Mesh(new THREE.OctahedronGeometry(4.8,1),new THREE.MeshBasicMaterial({color:0xff3348,wireframe:true})),coreHeart=new THREE.Mesh(new THREE.OctahedronGeometry(2.3,0),new THREE.MeshBasicMaterial({color:0xe5243b,transparent:true,opacity:.8}));towerCore.add(coreRing,coreRing2,coreOrb,coreHeart);coreRing.rotation.x=Math.PI/2;coreRing2.rotation.set(Math.PI/2,.45,0);towerCore.position.set(finalTower.x,finalTower.top+7,finalTower.z);S.add(towerCore);
 const towerExplosion=new THREE.Mesh(new THREE.SphereGeometry(1,24,16),new THREE.MeshBasicMaterial({color:0xff5a28,transparent:true,opacity:0,depthWrite:false}));towerExplosion.visible=false;S.add(towerExplosion);
@@ -1549,7 +1550,7 @@ function step(dt){
         if(edge.interact){towerRelaysDone.push(relayIndex);towerSave();currency+=180;saveCurrency();chime();toast(towerRelays[relayIndex].name+' RESTORED · +180 GM');beginDialogue([['IMANI: AETHER deliberately rerouted power away from Sector Zero.'],['UNKNOWN RUNNER: The relay network monitored citizens and turned movement predictions into detention orders.'],['MARA: AETHER sealed the bridges while thousands were still crossing.'],['IMANI: The system copied its core into the Crown. Destroying the relays alone will never stop it.'],['UNKNOWN: The Crown is the source. Restore every relay and expose its root access.'][relayIndex]]);respawn.copy(q);campaignRun.step++;chime();saveCampaign();}
       }else if(relayIndex<0||towerRelaysDone.includes(relayIndex)){
         respawn.copy(q);campaignRun.step++;chime();saveCampaign();
-        if(relayIndex<0&&(campaignRun.index!==12||campaignRun.step===1)){const line=m.radio[Math.min(campaignRun.step-1,m.radio.length-1)];beginDialogue([line])}
+        if(relayIndex<0&&campaignRun.index!==12){const line=m.radio[Math.min(campaignRun.step-1,m.radio.length-1)];beginDialogue([line])}
       }
       if(campaignRun&&campaignRun.step>=m.route.length){
         if(campaignRun.index===CAMPAIGN.length-1){
