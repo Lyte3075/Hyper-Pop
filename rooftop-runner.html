@@ -196,8 +196,8 @@ function musicTick(dt,sp){
 }
 // ---------- scene ----------
 const R=new THREE.WebGLRenderer({antialias:true});R.setSize(innerWidth,innerHeight);R.setPixelRatio(Math.min(devicePixelRatio,2));document.body.appendChild(R.domElement);
-const S=new THREE.Scene();S.background=new THREE.Color(0xcfe3f2);S.fog=new THREE.Fog(0xcfe3f2,140,1200);
-const C=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,.1,2200);
+const S=new THREE.Scene();S.background=new THREE.Color(0xcfe3f2);S.fog=new THREE.Fog(0xcfe3f2,160,2200);
+const C=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,.1,3600);
 const hemi=new THREE.HemisphereLight(0xffffff,0xb8c4cc,.95);S.add(hemi);
 const sun=new THREE.DirectionalLight(0xffffff,.6);sun.position.set(40,80,20);S.add(sun);
 let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
@@ -246,7 +246,7 @@ function flushBatches(){
   }
   batches.clear();eList.length=0;
 }
-const BP=36,N=30;let tb={};try{tb=JSON.parse(localStorage.getItem('rr_trials'))||{}}catch(e){}
+const BP=36,N=(set.world||60);let tb={};try{tb=JSON.parse(localStorage.getItem('rr_trials'))||{}}catch(e){}
 let md={};try{md=JSON.parse(localStorage.getItem('rr_medals'))||{}}catch(e){}
 const saveMd=()=>{try{localStorage.setItem('rr_medals',JSON.stringify(md))}catch(e){}};
 const GN={rope:'Mag Rope',wingsuit:'Wingsuit',dash:'Dash Pack'};
@@ -308,17 +308,16 @@ const chr=()=>Object.assign({},CHDEF,set.char||{});
 const ramps=[],zips=[],bl=[],towers=[];
 const gridH=new THREE.GridHelper(N*BP+300,(N*BP+300)/6,0x7a858d,0x939ea5);gridH.position.y=.03;S.add(gridH);
 add(0,-1,0,N*BP+300,1,N*BP+300,lam(0x838d94),'roof',1);
+const rampI=new Map();
 function ramp(x,z,len,w,y0,y1,dx,dz,mat){ // low end at x,z rising along dx,dz
   ramps.push({ox:x,oz:z,dx,dz,len,w,y0,y1,s:(y1-y0)/len});
-  const m=new THREE.Mesh(new THREE.BoxGeometry(w,.6,Math.hypot(len,y1-y0)),mat);
-  m.position.set(x+dx*len/2,(y0+y1)/2-.3,z+dz*len/2);m.rotation.order='YXZ';m.rotation.y=Math.atan2(dx,dz);m.rotation.x=-Math.atan2(y1-y0,len);
-  m.add(new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry),lineMat));S.add(m);
+  let L=rampI.get(mat);if(!L)rampI.set(mat,L=[]);
+  L.push([x+dx*len/2,(y0+y1)/2-.3,z+dz*len/2,-Math.atan2(y1-y0,len),Math.atan2(dx,dz),w,Math.hypot(len,y1-y0)]);
 }
+const zipI=[],zipP=[];
 function makeZip(a,b){
   const len=a.distanceTo(b);zips.push({a,b,len,d:b.clone().sub(a).normalize()});
-  const m=new THREE.Mesh(new THREE.BoxGeometry(.08,.08,len),new THREE.MeshBasicMaterial({color:0x2d3a44}));
-  m.position.copy(a).add(b).multiplyScalar(.5);m.lookAt(b);S.add(m);
-  for(const q of[a,b]){const pm=new THREE.Mesh(new THREE.BoxGeometry(.25,3,.25),new THREE.MeshLambertMaterial({color:0xffc21a}));pm.position.set(q.x,q.y-1.5,q.z);S.add(pm)}
+  zipI.push([a.clone().add(b).multiplyScalar(.5),b.clone(),len]);zipP.push(a,b);
 }
 function zipTry(A,B,C){
   if(A.tr||B.tr||C.tr)return;
@@ -352,6 +351,9 @@ function addClimb(x,z,nx,nz,y0,y1,pipe){ // ladders and pipes: n points away fro
     for(let y=y0+.3;y<y1+.9;y+=.35)cInst.push([x+nx*.1,y,z+nz*.1,Math.abs(tx)?.56:.05,.04,Math.abs(tz)?.56:.05])}
 }
 function flushClimbs(){
+  for(const[mat,L]of rampI){const im=new THREE.InstancedMesh(new THREE.BoxGeometry(1,.6,1),mat,L.length),o=new THREE.Object3D();L.forEach((a,k)=>{o.position.set(a[0],a[1],a[2]);o.rotation.set(a[3],a[4],0,'YXZ');o.scale.set(a[5],1,a[6]);o.updateMatrix();im.setMatrixAt(k,o.matrix)});im.frustumCulled=false;S.add(im)}
+  if(zipI.length){const im=new THREE.InstancedMesh(new THREE.BoxGeometry(.08,.08,1),new THREE.MeshBasicMaterial({color:0x2d3a44}),zipI.length),o=new THREE.Object3D();zipI.forEach(([m,t,len],k)=>{o.position.copy(m);o.lookAt(t);o.scale.set(1,1,len);o.updateMatrix();im.setMatrixAt(k,o.matrix)});im.frustumCulled=false;S.add(im)}
+  instBox(zipP.map(q=>[q.x,q.y-1.5,q.z,.25,3,.25]),new THREE.MeshLambertMaterial({color:0xffc21a}));
   const mk=(arr,geo,mat)=>{if(!arr.length)return;const im=new THREE.InstancedMesh(geo,mat,arr.length),o=new THREE.Object3D();arr.forEach((a,k)=>{o.position.set(a[0],a[1],a[2]);o.scale.set(a[3],a[4],a[5]);o.updateMatrix();im.setMatrixAt(k,o.matrix)});im.frustumCulled=false;S.add(im)};
   mk(cInst,new THREE.BoxGeometry(1,1,1),ladM);mk(pInst,new THREE.CylinderGeometry(1,1,1,8),pipeM);mk(oInst,new THREE.SphereGeometry(1,10,8),new THREE.MeshBasicMaterial({color:0x2aa8ff}));
 }
@@ -412,7 +414,7 @@ function roofStuff(i,j,x,z,w,d,ht,dst){ // every roof object reserves its footpr
   const take=(cx,cz,sw,sd,m)=>occ.push([cx-sw/2-m,cx+sw/2+m,cz-sd/2-m,cz+sd/2+m]);
   const spot=(sw,sd,m)=>{m=m===undefined?1.2:m;for(let t=0;t<16;t++){const cx=x+(rnd()-.5)*Math.max(0,w-sw-4),cz=z+(rnd()-.5)*Math.max(0,d-sd-4);if(free(cx,cz,sw,sd,m)){take(cx,cz,sw,sd,m);return[cx,cz]}}return null};
   // 1. a slide hill aimed at the neighbouring roof: slide down it and launch across the street
-  if(rnd()<.4&&w>=26&&d>=26){
+  if(rnd()<(N>40?.2:.4)&&w>=26&&d>=26){
     const nb=[[1,0],[-1,0],[0,1],[0,-1]].map(([dx,dz])=>{const a=i+dx,b=j+dz;return(a<0||b<0||a>=N||b>=N||TR(a,b))?null:[dx,dz,Math.abs(HT[a][b]-ht)]}).filter(Boolean).sort((a,b)=>a[2]-b[2])[0];
     if(nb){const dx=nb[0],dz=nb[1],L=10,half=dx?w/2:d/2,cx=x+dx*(half-3-L),cz=z+dz*(half-3-L),sw=dx?2*L:6,sd=dx?6:2*L;
       if(free(cx,cz,sw,sd,3)){take(cx,cz,sw,sd,3);ramp(cx+dx*L,cz+dz*L,L,6,ht,ht+4,-dx,-dz,white);ramp(cx-dx*L,cz-dz*L,L,6,ht,ht+4,dx,dz,white)}}}
@@ -490,7 +492,7 @@ const HT=[];for(let i=0;i<N;i++){HT[i]=[];for(let j=0;j<N;j++){const dc=Math.hyp
 for(let i=0;i<N;i++)for(let j=0;j<N;j++)if(TR(i,j))HT[i][j]=TY;
 for(let it=0;it<4;it++)for(let i=0;i<N;i++)for(let j=0;j<N;j++)for(const[di,dj]of[[1,0],[-1,0],[0,1],[0,-1]]){const a=i+di,b=j+dj;if(a<0||b<0||a>=N||b>=N)continue;HT[i][j]=Math.max(HT[a][b]-9,Math.min(HT[a][b]+9,HT[i][j]))} // neighbours never differ by more than 9m
 for(let i=0;i<N;i++)for(let j=0;j<N;j++)if(TR(i,j))HT[i][j]=TY;
-const TW={};[[7,7,108],[12,2,96],[17,7,120],[2,12,96],[22,12,108],[7,17,132],[12,22,96],[17,17,120],[22,22,108],[22,2,96],[2,2,108],[12,12,132],[27,17,96]].forEach(([i,j,H])=>TW[i+','+j]=H);
+const TW={};for(let i=2;i<N-2;i+=15)for(let j=2;j<N-2;j+=15){if(TR(i,j))continue;TW[i+','+j]=96+12*Math.floor(rnd()*5)}
 for(let i=0;i<N;i++){bl[i]=[];for(let j=0;j<N;j++){
   const gl=gapAt(i),gr=gapAt(i+1),gu=gapAt(j),gd=gapAt(j+1),x=(i-N/2+.5)*BP+(gl-gr)/4,z=(j-N/2+.5)*BP+(gu-gd)/4,w=BP-gl/2-gr/2,d=BP-gu/2-gd/2;
   if(TR(i,j)){bl[i][j]={x,z,w,d,ht:TY,tr:true};continue}
@@ -505,8 +507,8 @@ for(let i=0;i<N;i++)for(let j=0;j<N;j++){
   if(i<N-1){const B=bl[i+1][j],gx=(B.x-B.w/2)-(A.x+A.w/2);
     if(!(A.tr&&B.tr)&&(gx>9||(gx>2&&rnd()<.25))){const top=Math.min(A.ht,B.ht);add((A.x+A.w/2+B.x-B.w/2)/2,top-.5,A.z,gx+1,.5,gx>9?6:3.5,white,'roof');bridgeAnchor((A.x+A.w/2+B.x-B.w/2)/2,top,A.z);if(gx>9)addGlass((A.x+A.w/2+B.x-B.w/2)/2,top,A.z,.2,3,6)}
     if(j<N-1){const B2=bl[i][j+1],gz=(B2.z-B2.d/2)-(A.z+A.d/2);if(!(A.tr&&B2.tr)&&(gz>9||(gz>2&&rnd()<.25))){const top2=Math.min(A.ht,B2.ht);add(A.x,top2-.5,(A.z+A.d/2+B2.z-B2.d/2)/2,gz>9?6:3.5,.5,gz+1,white,'roof');bridgeAnchor(A.x,top2,(A.z+A.d/2+B2.z-B2.d/2)/2);if(gz>9)addGlass(A.x,top2,(A.z+A.d/2+B2.z-B2.d/2)/2,6,3,.2)}}} // skybridges: always across avenues, plus extra routes
-  if(i<N-2&&rnd()<.22)zipTry(A,bl[i+2][j],bl[i+1][j]);
-  if(j<N-2&&rnd()<.22)zipTry(A,bl[i][j+2],bl[i][j+1]);
+  if(i<N-2&&rnd()<(N>40?.1:.22))zipTry(A,bl[i+2][j],bl[i+1][j]);
+  if(j<N-2&&rnd()<(N>40?.1:.22))zipTry(A,bl[i][j+2],bl[i][j+1]);
 }
 for(let k=0;k<170;k++){ // street traffic
   const a1=rnd()<.5,line=(Math.floor(rnd()*(N+1))-N/2)*BP+(rnd()-.5)*2,pos=(rnd()-.5)*N*BP;
@@ -547,14 +549,14 @@ for(let i=0;i<N;i++)for(let j=0;j<N;j++){const A=bl[i][j];for(const[di,dj]of[[1,
   const lo=A.ht<B.ht?A:B,hi=lo===A?B:A,px=lo.x+Math.sign(hi.x-lo.x)*(lo.w/2-6),pz=lo.z+Math.sign(hi.z-lo.z)*(lo.d/2-6);
   add(px,lo.ht,pz,8,.8,8,padM,'pad',1);pads.push({x:px,z:pz})}}
 // ---------- checkpoints around the map ----------
-for(let i=2;i<N-1;i+=4)for(let j=2;j<N-1;j+=4){const b=bl[i][j];if(b.tr||b.tw||(i===N/2&&j===N/2))continue;
+const CPS=N>40?6:4;for(let i=2;i<N-1;i+=CPS)for(let j=2;j<N-1;j+=CPS){const b=bl[i][j];if(b.tr||b.tw||(i===N/2&&j===N/2))continue;
   const mat=new THREE.MeshBasicMaterial({color:0xffa726,transparent:true,opacity:.35,side:THREE.DoubleSide}),m=new THREE.Mesh(new THREE.CylinderGeometry(.8,.8,12,12,1,true),mat);
   m.position.set(b.x,b.ht+6,b.z);S.add(m);const ring=new THREE.Mesh(new THREE.TorusGeometry(1.8,.12,6,24),new THREE.MeshBasicMaterial({color:0xffa726}));ring.rotation.x=Math.PI/2;ring.position.set(b.x,b.ht+.3,b.z);S.add(ring);
   cpts.push({x:b.x,y:b.ht,z:b.z,mat})}
 // ---------- runner bags to collect ----------
 const bagM=new THREE.MeshBasicMaterial({color:0xff3b30}),bagG=new THREE.OctahedronGeometry(.45);
 function addBag(x,y,z){const mesh=new THREE.Mesh(bagG,bagM);mesh.position.set(x,y,z);S.add(mesh);bags.push({x,y,z,mesh,got:false,i:bags.length})}
-for(let k=0;k<60;k++){const b=bl[Math.floor(rnd()*N)][Math.floor(rnd()*N)];if(b.tr||b.tw)continue;addBag(b.x+(rnd()-.5)*(b.w-8),b.ht+1.2,b.z+(rnd()-.5)*(b.d-8))}
+for(let k=0,nb=Math.floor(N*N/15);k<nb;k++){const b=bl[Math.floor(rnd()*N)][Math.floor(rnd()*N)];if(b.tr||b.tw)continue;addBag(b.x+(rnd()-.5)*(b.w-8),b.ht+1.2,b.z+(rnd()-.5)*(b.d-8))}
 for(let i=0;i<N;i++)for(let j=0;j<N;j++){const b=bl[i][j];if(b.tw)addBag(b.x,b.ht+1.2,b.z)}
 // ---------- training tower: one sequence from the ground to the top, then a zipline out to the city ----------
 add(TX,0,TZ,2*TH,TY,2*TH,white,'tfloor',1);
@@ -590,8 +592,8 @@ flushClimbs();
 // ---------- mag-rope pylons along the avenues: tall posts with anchor orbs at three heights ----------
 function pylon(x,z,H){pInst.push([x,H/2,z,.28,H,.28]);for(const hh of[H-28,H-14,H]){anchors.push(new THREE.Vector3(x,hh,z));oInst.push([x,hh,z,.5,.5,.5])}}
 const nearTr=(x,z)=>Math.abs(x-TX)<TH+14&&Math.abs(z-TZ)<TH+14;
-for(let k=0;k<=N;k+=5){const ax=(k-N/2)*BP;for(let j=1;j<N-1;j+=2){const az=(j-N/2+.5)*BP;if(!nearTr(ax,az))pylon(ax,az,56+rnd()*26)}}
-for(let k=0;k<=N;k+=5){const az=(k-N/2)*BP;for(let i=1;i<N-1;i+=2){const ax=(i-N/2+.5)*BP;if(!nearTr(ax,az))pylon(ax,az,56+rnd()*26)}}
+for(let k=0;k<=N;k+=5){const ax=(k-N/2)*BP;for(let j=1;j<N-1;j+=(N>40?3:2)){const az=(j-N/2+.5)*BP;if(!nearTr(ax,az))pylon(ax,az,56+rnd()*26)}}
+for(let k=0;k<=N;k+=5){const az=(k-N/2)*BP;for(let i=1;i<N-1;i+=(N>40?3:2)){const ax=(i-N/2+.5)*BP;if(!nearTr(ax,az))pylon(ax,az,56+rnd()*26)}}
 // ---------- building sides: window bands, ribs, balconies and accent strips (one draw call each) ----------
 const winLitM=new THREE.MeshBasicMaterial({color:0x6f95ab}),winDarkM=new THREE.MeshBasicMaterial({color:0x4a6372}),ribM=lam(0xe6ebee),farM=lam(0xaab5bc),accM=[0xe5242b,0xd9a066,0xf2b24a,0x2f6fb3,0xffffff,0x8a3f2a,0x1fd1c6,0xff8a3d,0x4cb86a,0xb04a3a,0xe6c35a].map(c=>new THREE.MeshBasicMaterial({color:c}));
 const winL=[],winD=[],ribs=[],accs=[[],[],[],[],[],[],[],[],[],[],[]],farI=[];
@@ -613,7 +615,7 @@ function facade(b){
   }
 }
 for(let i=0;i<N;i++)for(let j=0;j<N;j++){const b=bl[i][j];if(!b.tr&&!b.tw)facade(b)}
-for(let k=0;k<140;k++){const side=Math.floor(rnd()*4),dd=N*BP/2+110+rnd()*330,tt=(rnd()-.5)*(N*BP+700),hh=70+rnd()*150,wv=20+rnd()*30,fx=side<2?(side?-dd:dd):tt,fz=side<2?tt:(side===2?dd:-dd);farI.push([fx,hh/2-10,fz,wv,hh,wv])}   // distant skyline beyond the city limits
+for(let k=0,nf=Math.floor(140*N/30);k<nf;k++){const side=Math.floor(rnd()*4),dd=N*BP/2+110+rnd()*330,tt=(rnd()-.5)*(N*BP+700),hh=70+rnd()*150,wv=20+rnd()*30,fx=side<2?(side?-dd:dd):tt,fz=side<2?tt:(side===2?dd:-dd);farI.push([fx,hh/2-10,fz,wv,hh,wv])}   // distant skyline beyond the city limits
 instBox(spAcc,accM[0]);instBox(winL,winLitM);instBox(winD,winDarkM);instBox(ribs,ribM);instBox(farI,farM);accs.forEach((arr,k)=>instBox(arr,accM[k]));
 const WE=N*BP/2+40;add(0,0,-WE,2*WE+20,260,10,white,'roof',1);add(0,0,WE,2*WE+20,260,10,white,'roof',1);add(-WE,0,0,10,260,2*WE,white,'roof',1);add(WE,0,0,10,260,2*WE,white,'roof',1); // city limits
 flushBatches();gridBuild();const anchorSet=new Set(anchors);
@@ -989,7 +991,7 @@ function menu(view,msg){
   if(view==='set'){
     P.innerHTML='<h2>Settings</h2>'+[['sens','Mouse sensitivity',.2,3,.05],['fov','Field of view',60,110,1],['vol','Volume',0,1,.05],['bob','Head bob',0,2,.1],['mus','Music volume',0,1,.05]]
       .map(([k,l,a,b,s])=>`<label>${l}: <output>${set[k]}</output><input type=range data-k="${k}" min=${a} max=${b} step=${s} value=${set[k]}></label>`).join('')+
-      `<label><input type=checkbox id=inv ${set.invY?'checked':''}> Invert Y axis</label><label><input type=checkbox id=bod ${set.body?'checked':''}> Show first-person body</label><label><input type=checkbox id=tch ${set.touch?'checked':''}> Touch controls</label><label><input type=checkbox id=mmc ${set.mm?'checked':''}> Show minimap</label><label><input type=checkbox id=cyc ${set.cycle?'checked':''}> Day / night cycle</label><label><input type=checkbox id=wxc ${set.weather?'checked':''}> Weather</label><label><input type=checkbox id=vis ${set.vision?'checked':''}> Runner vision (highlights your objective)</label><h3>Keybinds</h3><div class=kb>`+
+      `<label><input type=checkbox id=inv ${set.invY?'checked':''}> Invert Y axis</label><label><input type=checkbox id=bod ${set.body?'checked':''}> Show first-person body</label><label><input type=checkbox id=tch ${set.touch?'checked':''}> Touch controls</label><label><input type=checkbox id=mmc ${set.mm?'checked':''}> Show minimap</label><label><input type=checkbox id=cyc ${set.cycle?'checked':''}> Day / night cycle</label><label><input type=checkbox id=wxc ${set.weather?'checked':''}> Weather</label><label>World size (applies after reloading)<select id=wsz><option value=40>Large</option><option value=60>Massive</option><option value=80>Colossal</option></select></label><label><input type=checkbox id=vis ${set.vision?'checked':''}> Runner vision (highlights your objective)</label><h3>Keybinds</h3><div class=kb>`+
       ACT.map(([a,l])=>`<span>${l}</span><button class=alt data-a="${a}">${lbl(set.binds[a])}</button>`).join('')+'</div><button id=rst class=alt>Reset keys</button><button id=bk>Back</button>';
     P.querySelectorAll('input[type=range]').forEach(e=>e.oninput=()=>{set[e.dataset.k]=+e.value;e.previousElementSibling.textContent=e.value;if(master)master.gain.value=set.vol;musVol();save()});
     P.querySelector('#inv').onchange=e=>{set.invY=e.target.checked;save()};
@@ -998,6 +1000,7 @@ function menu(view,msg){
     P.querySelector('#mmc').onchange=e=>{set.mm=e.target.checked;save()};
     P.querySelector('#cyc').onchange=e=>{set.cycle=e.target.checked;save()};
     P.querySelector('#wxc').onchange=e=>{set.weather=e.target.checked;save()};
+    P.querySelector('#wsz').value=String(set.world||60);P.querySelector('#wsz').onchange=e=>{set.world=+e.target.value;save();toast('World size changes after you reload the page')};
     P.querySelector('#vis').onchange=e=>{set.vision=e.target.checked;setVision();save()};
     P.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{rebinding=b.dataset.a;b.textContent='press a key…'});
     P.querySelector('#rst').onclick=()=>{set.binds={...DEF};save();menu('set')};
@@ -1219,7 +1222,7 @@ function skyTick(dt){
   const th=(tod-6)/12*Math.PI,el=Math.sin(th),day=Math.max(0,Math.min(1,el*1.5+.2)),dim=wx.cloud;
   let i=0;while(i<SKY.length-2&&tod>=SKY[i+1][0])i++;const a=SKY[i],b=SKY[i+1];skyA.set(a[1]);skyB.set(b[1]);skyA.lerp(skyB,(tod-a[0])/(b[0]-a[0]));
   skyA.lerp(grayC,Math.min(.8,dim*.7*(.3+day)));skyA.lerp(whiteC,fl*.6);
-  S.background.copy(skyA);S.fog.color.copy(skyA);S.fog.near=140*(1-.75*wx.fog-.3*wx.rain);S.fog.far=1200*(1-.6*wx.fog-.45*wx.rain-.2*wx.cloud);
+  S.background.copy(skyA);S.fog.color.copy(skyA);S.fog.near=160*(1-.75*wx.fog-.3*wx.rain);S.fog.far=2200*(1-.6*wx.fog-.45*wx.rain-.2*wx.cloud);
   const hi=Math.min(1,Math.max(0,el*3));
   hemi.intensity=(.34+.56*day)*(1-.35*dim)+fl*.9;sun.intensity=(.06+.95*day)*(1-.65*dim-.25*wx.rain)+fl*.5;sun.color.setRGB(1,.72+.28*hi,.5+.5*hi);
   sun.position.set(Math.cos(th)*80,Math.max(.15,el)*90+10,28);
@@ -1343,7 +1346,7 @@ function visionTick(dt,now){
   HV.forEach((m,k)=>{const e=list[k];if(!e){m.visible=false;return}const b=e[1];m.visible=true;m.scale.set(b.max.x-b.min.x+.12,b.max.y-b.min.y+.12,b.max.z-b.min.z+.12);m.position.set((b.min.x+b.max.x)/2,(b.min.y+b.max.y)/2,(b.min.z+b.max.z)/2)});
 }
 // ---------- minimap ----------
-const mmEl=document.getElementById('mm'),mmCtx=mmEl.getContext('2d'),MW=N*BP+80,MS=352,mmBase=document.createElement('canvas');mmBase.width=mmBase.height=MS;
+const mmEl=document.getElementById('mm'),mmCtx=mmEl.getContext('2d'),MW=N*BP+80,MS=640,mmBase=document.createElement('canvas');mmBase.width=mmBase.height=MS;
 (function(){const g=mmBase.getContext('2d'),k=MS/MW,c=MS/2;g.fillStyle='#cfd8de';g.fillRect(0,0,MS,MS);
   for(let i=0;i<N;i++)for(let j=0;j<N;j++){const b=bl[i][j],sh=Math.max(0,Math.min(1,(b.ht-28)/70));const bs=[[240,242,244],[247,237,225],[214,224,222],[220,232,244],[240,242,244],[236,208,190],[205,230,236],[246,226,200],[218,236,218],[222,214,206],[240,236,214]][b.dst||0];g.fillStyle=b.tr?'#ffffff':b.tw?'#7f8d97':'rgb('+Math.round(bs[0]-sh*80)+','+Math.round(bs[1]-sh*76)+','+Math.round(bs[2]-sh*70)+')';g.fillRect(c+(b.x-b.w/2)*k,c+(b.z-b.d/2)*k,b.w*k,b.d*k)}
   g.strokeStyle='#e5242b';g.lineWidth=2;g.strokeRect(c+(TX-TH)*k,c+(TZ-TH)*k,2*TH*k,2*TH*k);g.fillStyle='#e5242b';g.font='bold 18px sans-serif';g.textAlign='center';g.fillText('TRAINING',c+TX*k,c+TZ*k+6);g.font='bold 13px sans-serif';g.fillStyle='#55626b';const DN=['DOWNTOWN','RESIDENTIAL','INDUSTRIAL','HARBOR','TRAINING','OLD TOWN','TECH PARK','MARKET','CAMPUS','RAIL YARD','HIGHLANDS'],cs={};for(let i2=0;i2<N;i2++)for(let j2=0;j2<N;j2++){const b2=bl[i2][j2];if(b2.tr)continue;const q=cs[b2.dst]||(cs[b2.dst]=[0,0,0]);q[0]+=b2.x;q[1]+=b2.z;q[2]++}for(const d2 in cs)if(DN[d2]&&cs[d2][2])g.fillText(DN[d2],c+cs[d2][0]/cs[d2][2]*k,c+cs[d2][1]/cs[d2][2]*k)})();
@@ -1449,8 +1452,8 @@ function loop(now){
   R.render(S,C);
   if(set.body&&aL.sh.visible){R.autoClear=false;R.clearDepth();Cfp.fov=C.fov;Cfp.aspect=C.aspect;Cfp.updateProjectionMatrix();R.render(FS,Cfp);R.autoClear=true}
 }
-function saveBags(){try{localStorage.setItem('rr_bags',JSON.stringify(bags.filter(b=>b.got&&!b.void).map(b=>b.i)))}catch(e){}}
-function restoreSave(){try{const a=JSON.parse(localStorage.getItem('rr_bags'));if(Array.isArray(a))for(const i of a){const b=bags[i];if(b&&!b.got){b.got=true;b.mesh.visible=false;bagCount++}}}catch(e){}}
+function saveBags(){try{localStorage.setItem('rr_bags'+N,JSON.stringify(bags.filter(b=>b.got&&!b.void).map(b=>b.i)))}catch(e){}}
+function restoreSave(){try{const a=JSON.parse(localStorage.getItem('rr_bags'+N));if(Array.isArray(a))for(const i of a){const b=bags[i];if(b&&!b.got){b.got=true;b.mesh.visible=false;bagCount++}}}catch(e){}}
 var bagTotal=0;
 for(const b of bags){
   const okAt=(x,z)=>!hit(x,b.y-1,z,1.6)&&pointSolid(x,b.y-1.6,z);
