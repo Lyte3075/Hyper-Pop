@@ -131,7 +131,6 @@ body.mouse-look,body.mouse-look canvas{cursor:none!important}
 .chapter-row{display:flex;justify-content:space-between;align-items:center;gap:.6rem;border-bottom:1px solid #d9dee1;padding:.35rem 0}
 .chapter-row small{display:block;color:#65727a}
 
-#mpHud{display:none;position:fixed;z-index:9;top:calc(1rem + var(--st));right:calc(1rem + var(--sr));margin:0;padding:.48rem .7rem;background:rgba(8,17,23,.82);border:1px solid rgba(255,255,255,.7);color:#fff;font-size:.68rem;letter-spacing:.12em;backdrop-filter:blur(8px)}
 .mp-status{padding:.55rem .7rem;background:#eef2f4;border-left:3px solid #e5242b;font-size:.75rem;font-weight:800;letter-spacing:.08em;margin:.5rem 0}
 .mp-player-list{display:grid;gap:.35rem;margin:.5rem 0 1rem;text-align:left}
 .mp-player{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.25rem .55rem;padding:.55rem .65rem;border:1px solid #d9dee1;background:#f8fafb;font-size:.82rem}.mp-player-detail{grid-column:2 / 4;color:#64717a;font-size:.68rem;font-variant-numeric:tabular-nums}.mp-tabs{display:flex;gap:.25rem;border-bottom:2px solid #d9dee1;margin:.8rem 0 .6rem}.mp-tab-btn{flex:1;margin:0;padding:.65rem .35rem;border:0;border-bottom:3px solid transparent;clip-path:none;color:#59656c;background:#eef2f4;font-size:.72rem}.mp-tab-btn[aria-selected="true"]{background:#14181b;color:#fff;border-bottom-color:#e5242b}.mp-tab-panel{padding:.2rem 0 .6rem;text-align:left}.mp-tab-panel[hidden]{display:none}.mp-host-complete{margin-top:1.1rem;padding-top:.7rem;border-top:2px solid #d9dee1}.mp-help{font-size:.75rem;color:#65727a}
@@ -162,7 +161,6 @@ body.mouse-look,body.mouse-look canvas{cursor:none!important}
 </div>
 <div id="ov"><div id="panel"><h1>SKY<span>LINER</span></h1><p><b>Ready to run</b></p><p>Loading runner interface…</p><noscript><p>JavaScript is required to play SKYLINER.</p></noscript></div></div>
 <div id="touch"><div id="jb"><div id="jk"></div></div><div class="tb" id="bj" data-t="jump">UP</div><div class="tb" id="bs" data-t="slide">DOWN</div><div class="tb" id="bt" data-t="turn">EXTRA</div><div class="tb" id="bg" data-t="gear">GEAR</div><div class="tb eq" id="bro" data-t="rope">ROPE</div><div class="tb" id="bi" data-t="interact">INTERACT</div><div class="tb" id="bv" data-t="vision">VIS</div><div class="tb" id="br" data-t="respawn">RESET</div><div class="tb sm" id="btr" data-t="trialRestart">REDO</div><div class="tb sm" id="bte" data-t="trialEnd">END</div><div class="tb" id="bp" data-t="pause">II</div></div>
-<button id="mpHud" type="button">RUNNERS · 1</button>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" crossorigin="anonymous"></script>
 <script>
 // ---------- settings ----------
@@ -776,8 +774,8 @@ function campaignRoof(dst,seed){
 CAMPAIGN.forEach((m,i)=>{m.route=m.districts.map((d,k)=>campaignRoof(d,i*5+k+1))});
 syncProgressUnlocks(); // Rebuild gear unlocks using the slower campaign milestones, including existing saves.
 const STORY_CAST=[['Mara Voss',0xe5242b,0],['Kade Mercer',0x1fd16b,2],['Dr. Imani Vale',0xffb52e,3],['Elias Renn',0x2aa8ff,5]],storyActors=[],campaignEnemies=[];
-function makeStoryActor(name,color,enemy){
- const g=new THREE.Group(),skinColors=[0xe2b895,0xc98f69,0x9b6548,0x704832],skin=new THREE.MeshLambertMaterial({color:skinColors[enemy?2:(name.length%skinColors.length)]}),shirt=new THREE.MeshLambertMaterial({color:enemy?0x252c35:color}),pants=new THREE.MeshLambertMaterial({color:enemy?0x171d25:[0x26384a,0x3b414b,0x59483d,0x243b38][name.length%4]}),boots=new THREE.MeshLambertMaterial({color:0x101318}),hair=new THREE.MeshLambertMaterial({color:enemy?0x111820:[0x25201c,0x39291f,0x171717,0x806044][name.length%4]}),trim=new THREE.MeshLambertMaterial({color:enemy?0xb92332:0xd9dce1}),eyeMat=new THREE.MeshBasicMaterial({color:0x17191d}),faceAccent=new THREE.MeshLambertMaterial({color:0x9b5548});
+function makeStoryActor(name,color,enemy,appearance){
+ const stylePants={athletic:'#3a434a',stealth:'#151b22',urban:'#626b72',tech:'#1f4058'},g=new THREE.Group(),skinColors=[0xe2b895,0xc98f69,0x9b6548,0x704832],skin=new THREE.MeshLambertMaterial({color:appearance?.skin||skinColors[enemy?2:(name.length%skinColors.length)]}),shirt=new THREE.MeshLambertMaterial({color:appearance?.outfit||(enemy?0x252c35:color)}),pants=new THREE.MeshLambertMaterial({color:appearance?.pants||stylePants[appearance?.style]||(enemy?0x171d25:[0x26384a,0x3b414b,0x59483d,0x243b38][name.length%4])}),boots=new THREE.MeshLambertMaterial({color:0x101318}),hair=new THREE.MeshLambertMaterial({color:enemy?0x111820:[0x25201c,0x39291f,0x171717,0x806044][name.length%4]}),trim=new THREE.MeshLambertMaterial({color:appearance?.accent||(enemy?0xb92332:0xd9dce1)}),eyeMat=new THREE.MeshBasicMaterial({color:0x17191d}),faceAccent=new THREE.MeshLambertMaterial({color:0x9b5548});
  const mesh=(geo,mat,x,y,z,scale)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);if(scale)m.scale.set(scale[0],scale[1],scale[2]);g.add(m);return m};
  const armParts=[],legParts=[];const limb=(a,b,r1,r2,mat,kind)=>{const d=new THREE.Vector3().subVectors(b,a),m=new THREE.Mesh(new THREE.CylinderGeometry(r2,r1,d.length(),8),mat);m.position.copy(a).add(b).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());g.add(m);if(kind==='arm')armParts.push(m);if(kind==='leg')legParts.push(m);return m};
  const V=(x,y,z)=>new THREE.Vector3(x,y,z);
@@ -838,7 +836,7 @@ function makeStoryActor(name,color,enemy){
    mesh(new THREE.BoxGeometry(.13,.11,.12),trim,.23,1.3,0);
   }
  }
- g.visible=false;S.add(g);return{name,group:g,enemy,hit:0,started:false,armParts,legParts,phase:Math.random()*6.28,aiReady:false,gesture:0,animBob:0}
+ g.visible=false;S.add(g);return{name,group:g,enemy,hit:0,started:false,armParts,legParts,phase:Math.random()*6.28,aiReady:false,gesture:0,animBob:0,avatarMaterials:appearance?{skin,shirt,pants,trim}:null,appearance:appearance||null}
 }
 STORY_CAST.forEach(a=>storyActors.push(makeStoryActor(a[0],a[1],false)));
 
@@ -1627,7 +1625,7 @@ document.addEventListener('pointerlockerror',()=>{locked=false;toast('Mouse lock
 R.domElement.addEventListener('click',()=>{if(playing&&!set.touch&&!set.cursorCam&&!locked)requestGamePointerLock()});
 function play(){
   initAudio();musicStart();if(done&&!campaignRun)reset();done=false;
-  playing=true;ovEl.style.display='none';document.getElementById('mpHud').style.display=skylinerFreeroam?'block':'none';for(const k in edge)edge[k]=false;
+  playing=true;ovEl.style.display='none';for(const k in edge)edge[k]=false;
   if(!started){started=true;t0=performance.now()}
   touchUI.style.display=set.touch?'block':'none';
   mouseFallback=!set.touch&&set.cursorCam;mouseArmed=false;mouseStickX=mouseStickY=0;
@@ -1644,7 +1642,7 @@ function pause(){
 const openGearAddons=new Set();
 function menu(view,msg){
   playing=false;for(const k in keys)keys[k]=false;touchUI.style.display='none';if(document.pointerLockElement)document.exitPointerLock();locked=false;mouseFallback=false;mouseArmed=false;mouseAim.style.display='none';document.body.classList.remove('mouse-look');
-  ovEl.style.display='flex';document.getElementById('mpHud').style.display='none';
+  ovEl.style.display='flex';
   if(view==='multiplayer'){
     if(!skylinerFreeroam){P.innerHTML='<h2>MULTIPLAYER UNAVAILABLE</h2><p>Multiplayer is only available in Freeroam.</p><button id="mpBack">Back</button>';P.querySelector('#mpBack').onclick=()=>menu('main');return}
     P.innerHTML='<h2>FREEROAM · MULTIPLAYER</h2><p>Invite-only sessions · Direct WebRTC connections · Up to 6 runners including the host.</p><div class="mp-status" id="mpStatus">'+(mpRole==='host'?'HOST SESSION':mpRole==='guest'?'CONNECTED TO HOST':'NOT CONNECTED')+'</div><nav class="mp-tabs" role="tablist" aria-label="Multiplayer sections"><button type="button" class="mp-tab-btn" data-mptab="stats" role="tab" aria-selected="true">STATS</button><button type="button" class="mp-tab-btn" data-mptab="host" role="tab" aria-selected="false">HOST</button><button type="button" class="mp-tab-btn" data-mptab="join" role="tab" aria-selected="false">JOIN</button></nav><section class="mp-tab-panel" data-mppanel="stats"><h3>RUNNER ROSTER</h3><div class="mp-player-list" id="mpPlayers"></div><p class="mp-help">Live runner status, movement speed, and city coordinates.</p></section><section class="mp-tab-panel" data-mppanel="host" hidden><h3>HOST · INVITE A RUNNER</h3><p>Create a fresh invite code for each person. Send it to them privately.</p><textarea id="mpOfferOut" rows="3" readonly placeholder="Your invite code appears here"></textarea><button id="mpCreateInvite">Create invite</button><button id="mpCopyOffer" class="alt">Copy invite</button><div class="mp-host-complete"><h3>HOST · COMPLETE CONNECTION</h3><p>When a friend sends their answer code back, paste it here.</p><textarea id="mpAnswerIn" rows="3" placeholder="Paste the friend’s SKY-ANSWER code"></textarea><button id="mpConnectAnswer">Connect runner</button></div></section><section class="mp-tab-panel" data-mppanel="join" hidden><h3>JOIN · ENTER AN INVITE</h3><p>Paste the host’s invite code to generate your answer.</p><textarea id="mpOfferIn" rows="3" placeholder="Paste your friend’s SKY-INVITE code"></textarea><button id="mpJoinOffer">Generate answer</button><textarea id="mpAnswerOut" rows="3" readonly placeholder="Your answer code appears here"></textarea><button id="mpCopyAnswer" class="alt">Copy answer</button></section><p class="mp-help">Each invite is a separate direct connection. Some network configurations may prevent a direct connection.</p><button id="mpResume">Resume Freeroam</button><button id="mpDisconnect" class="alt">Disconnect all</button><button id="mpBack" class="alt">Back to menu</button>';
@@ -2212,26 +2210,48 @@ function mpDecode(code){
  return o
 }
 function mpWaitIce(pc){return new Promise(resolve=>{if(pc.iceGatheringState==='complete')return resolve();let done=false;const finish=()=>{if(done)return;done=true;pc.removeEventListener('icegatheringstatechange',check);resolve()};const check=()=>{if(pc.iceGatheringState==='complete')finish()};pc.addEventListener('icegatheringstatechange',check);setTimeout(finish,10000)})}
-function mpLocalState(){return{id:mpLocalId,name:character.name||'Runner',outfit:character.outfit||'#252b32',accent:character.accent||'#e5242b',x:p.x,y:p.y,z:p.z,yaw,speed:Math.hypot(v.x,v.z)}}
+function mpLocalState(){return{id:mpLocalId,name:character.name||'Runner',outfit:character.outfit||'#252b32',accent:character.accent||'#e5242b',style:character.style||'athletic',skin:'#d8a283',x:p.x,y:p.y,z:p.z,yaw,speed:Math.hypot(v.x,v.z)}}
 function mpSend(dc,data){if(dc&&dc.readyState==='open')try{dc.send(JSON.stringify(data))}catch(e){}}
 function mpRenderPlayers(){
  const el=document.getElementById('mpPlayers');if(!el)return;
  const rows=[{name:character.name||'You',local:true,speed:Math.hypot(v.x,v.z),x:p.x,z:p.z},...Array.from(mpPlayers.values()).map(q=>({name:q.name||'Runner',speed:q.remoteSpeed||0,x:q.group.position.x,z:q.group.position.z}))];
  el.replaceChildren();
  rows.forEach((q,i)=>{const row=document.createElement('div');row.className='mp-player';const dot=document.createElement('span');dot.className='mp-dot';const name=document.createElement('b');name.textContent=q.name;const info=document.createElement('small');info.textContent=i===0?(mpRole==='host'?'HOST · YOU':'YOU'):'CONNECTED';const detail=document.createElement('span');detail.className='mp-player-detail';detail.textContent=Math.round(q.speed)+' m/s · '+Math.round(q.x)+', '+Math.round(q.z);row.append(dot,name,info,detail);el.appendChild(row)});
- const count=document.getElementById('mpHud');if(count)count.textContent='RUNNERS · '+rows.length;
 }
-function mpSetPlayer(q){if(!q||!q.id||q.id===mpLocalId)return;let a=mpPlayers.get(q.id);if(!a){const color=parseInt(String(q.accent||'#e5242b').replace('#',''),16)||0xe5242b;a=makeStoryActor(String(q.name||'Runner').slice(0,18),color,false);mpPlayers.set(q.id,a)}a.remoteId=q.id;a.name=String(q.name||'Runner').slice(0,18);a.group.visible=true;a.group.position.set(Number(q.x)||0,Number(q.y)||0,Number(q.z)||0);a.group.rotation.y=Number(q.yaw)||0;a.remoteSpeed=Number(q.speed)||0;mpRenderPlayers()}
+function makeMultiplayerAvatar(name,appearance){
+ const group=new THREE.Group(),materials={shirt:new THREE.MeshLambertMaterial({color:appearance.outfit||'#252b32'}),trim:new THREE.MeshLambertMaterial({color:appearance.accent||'#e5242b'}),skin:new THREE.MeshLambertMaterial({color:appearance.skin||'#d8a283'}),pants:new THREE.MeshLambertMaterial({color:({athletic:'#3a434a',stealth:'#151b22',urban:'#626b72',tech:'#1f4058'})[appearance.style]||'#3a434a'}),glove:new THREE.MeshLambertMaterial({color:0x1f2428}),shoe:new THREE.MeshLambertMaterial({color:0x15191c}),hair:new THREE.MeshLambertMaterial({color:0x25201c}),eye:new THREE.MeshBasicMaterial({color:0x17191d})};
+ const box=(w,h,d,x,y,z,mat)=>{const mesh=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);mesh.position.set(x,y,z);group.add(mesh);return mesh};
+ const sphere=(w,h,d,x,y,z,mat)=>{const mesh=new THREE.Mesh(new THREE.SphereGeometry(1,12,10),mat);mesh.scale.set(w,h,d);mesh.position.set(x,y,z);group.add(mesh);return mesh};
+ // Same compact, squared-off runner proportions and material palette as the first-person body.
+ box(.46,.5,.24,0,1.42,0,materials.shirt);box(.46,.14,.25,0,1.08,0,materials.pants);
+ box(.48,.045,.26,0,1.16,-.006,materials.trim);
+ for(const side of [-1,1]){
+  const x=side*.12;
+  box(.17,.44,.17,x,.83,0,materials.pants);box(.14,.42,.14,x,.4,0,materials.pants);
+  box(.15,.09,.3,x,.105,-.055,materials.shoe);
+  // One continuous sleeve from shoulder to wrist, with the glove touching its end.
+  box(.16,.62,.17,side*.33,1.39,0,materials.shirt);
+  box(.165,.035,.18,side*.33,1.085,-.005,materials.trim);
+  box(.12,.12,.13,side*.33,1.005,-.015,materials.glove);
+ }
+ box(.14,.16,.14,0,1.75,0,materials.skin);
+ sphere(.22,.27,.2,0,1.96,-.005,materials.skin);
+ sphere(.225,.12,.205,0,2.105,.012,materials.hair);
+ for(const side of [-1,1])box(.035,.025,.018,side*.075,1.98,-.21,materials.eye);
+ group.visible=true;S.add(group);
+ return{name,group,remoteSpeed:0,avatarMaterials:materials,appearance};
+}
+function mpSetPlayer(q){if(!q||!q.id||q.id===mpLocalId)return;const appearance={outfit:q.outfit||'#252b32',accent:q.accent||'#e5242b',style:q.style||'athletic',skin:q.skin||'#d8a283'};let a=mpPlayers.get(q.id);if(!a){const color=parseInt(String(appearance.accent).replace('#',''),16)||0xe5242b;a=makeMultiplayerAvatar(String(q.name||'Runner').slice(0,18),appearance);mpPlayers.set(q.id,a)}else if(a.avatarMaterials){a.avatarMaterials.shirt.color.set(appearance.outfit);a.avatarMaterials.trim.color.set(appearance.accent);a.avatarMaterials.pants.color.set(({athletic:'#3a434a',stealth:'#151b22',urban:'#626b72',tech:'#1f4058'})[appearance.style]||'#3a434a');a.avatarMaterials.skin.color.set(appearance.skin);a.appearance=appearance}a.remoteId=q.id;a.name=String(q.name||'Runner').slice(0,18);a.group.visible=true;a.group.position.set(Number(q.x)||0,Number(q.y)||0,Number(q.z)||0);a.group.rotation.y=Number(q.yaw)||0;a.remoteSpeed=Number(q.speed)||0;mpRenderPlayers()}
 function mpRemovePlayer(id){const a=mpPlayers.get(id);if(a){S.remove(a.group);a.group.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material.dispose()}});mpPlayers.delete(id);mpRenderPlayers()}}
 function mpBroadcast(data,except){if(mpRole==='host'){for(const [id,c] of mpConnections)if(id!==except)mpSend(c.dc,data)}else if(mpRole==='guest'&&mpHostPeer)mpSend(mpHostPeer.dc,data)}
 function mpOnPacket(peerId,data){let q;try{q=JSON.parse(data)}catch(e){return}if(q.type==='state'){if(mpRole==='host'){const c=mpConnections.get(peerId);if(c)c.remoteId=q.id}mpSetPlayer(q);if(mpRole==='host')mpBroadcast(q,peerId)}else if(q.type==='leave'){mpRemovePlayer(q.id);if(mpRole==='host')mpBroadcast(q,peerId)}}
-function mpBind(peerId,pc,dc){const entry={pc,dc};mpConnections.set(peerId,entry);dc.onopen=()=>{if(peerId==='host'){mpHostPeer=entry;mpRole='guest'}else if(!mpRole)mpRole='host';mpSend(dc,{type:'state',...mpLocalState()});if(mpRole==='host'){mpSend(dc,{type:'state',...mpLocalState()});for(const q of mpPlayers.values())mpSend(dc,{type:'state',id:q.remoteId,name:q.name,x:q.group.position.x,y:q.group.position.y,z:q.group.position.z,yaw:q.group.rotation.y,accent:'#e5242b'})}mpRenderPlayers()};dc.onmessage=e=>mpOnPacket(peerId,e.data);dc.onclose=()=>{if(peerId==='host'){mpHostPeer=null;mpRole=null;mpDisconnectAll(false);toast('Host connection closed')}else{const q=mpConnections.get(peerId);if(q&&q.remoteId){mpRemovePlayer(q.remoteId);if(mpRole==='host')mpBroadcast({type:'leave',id:q.remoteId},peerId)}mpConnections.delete(peerId)}mpRenderPlayers()};pc.onconnectionstatechange=()=>{if(pc.connectionState==='failed'||pc.connectionState==='closed'){if(dc.readyState!=='closed')dc.close();if(peerId!=='host')mpConnections.delete(peerId)}}}
+function mpBind(peerId,pc,dc){const entry={pc,dc};mpConnections.set(peerId,entry);dc.onopen=()=>{if(peerId==='host'){mpHostPeer=entry;mpRole='guest'}else if(!mpRole)mpRole='host';mpSend(dc,{type:'state',...mpLocalState()});if(mpRole==='host'){mpSend(dc,{type:'state',...mpLocalState()});for(const q of mpPlayers.values())mpSend(dc,{type:'state',id:q.remoteId,name:q.name,x:q.group.position.x,y:q.group.position.y,z:q.group.position.z,yaw:q.group.rotation.y,speed:q.remoteSpeed||0,outfit:q.appearance?.outfit||'#252b32',accent:q.appearance?.accent||'#e5242b',style:q.appearance?.style||'athletic',skin:q.appearance?.skin||'#d8a283'})}mpRenderPlayers()};dc.onmessage=e=>mpOnPacket(peerId,e.data);dc.onclose=()=>{if(peerId==='host'){mpHostPeer=null;mpRole=null;mpDisconnectAll(false);toast('Host connection closed')}else{const q=mpConnections.get(peerId);if(q&&q.remoteId){mpRemovePlayer(q.remoteId);if(mpRole==='host')mpBroadcast({type:'leave',id:q.remoteId},peerId)}mpConnections.delete(peerId)}mpRenderPlayers()};pc.onconnectionstatechange=()=>{if(pc.connectionState==='failed'||pc.connectionState==='closed'){if(dc.readyState!=='closed')dc.close();if(peerId!=='host')mpConnections.delete(peerId)}}}
 async function mpCreateInvite(){if(!skylinerFreeroam)throw new Error('Freeroam only');if(mpRole==='guest')throw new Error('Guests cannot create host invites');if(mpConnections.size>=5)throw new Error('Session is full (6 runners maximum)');mpRole='host';const sessionId=mpId(),pc=new RTCPeerConnection(mpIce),dc=pc.createDataChannel('skyliner',{ordered:false,maxRetransmits:0});mpBind(sessionId,pc,dc);mpPending.set(sessionId,{pc,dc});const offer=await pc.createOffer();await pc.setLocalDescription(offer);await mpWaitIce(pc);return mpEncode({type:'offer',sessionId,description:pc.localDescription})}
 async function mpJoinInvite(code){if(!skylinerFreeroam)throw new Error('Freeroam only');const offer=mpDecode(code);if(offer.type!=='offer')throw new Error('That is not an invite');if(mpRole==='host'||mpConnections.size)mpDisconnectAll();mpRole='guest';mpLocalId=mpId();const pc=new RTCPeerConnection(mpIce),peerId='host';mpHostPeer={pc,dc:null};mpConnections.set(peerId,mpHostPeer);pc.ondatachannel=e=>{mpHostPeer.dc=e.channel;mpBind(peerId,pc,e.channel)};await pc.setRemoteDescription(new RTCSessionDescription(offer.description));const answer=await pc.createAnswer();await pc.setLocalDescription(answer);await mpWaitIce(pc);return mpEncode({type:'answer',sessionId:offer.sessionId,description:pc.localDescription})}
 async function mpCompleteInvite(code){if(mpRole!=='host')throw new Error('Create an invite first');const answer=mpDecode(code);if(answer.type!=='answer')throw new Error('That is not an answer');const pending=mpPending.get(answer.sessionId);if(!pending)throw new Error('No matching pending invite. Use the answer for one of your current invites.');await pending.pc.setRemoteDescription(new RTCSessionDescription(answer.description));mpPending.delete(answer.sessionId)}
 function mpDisconnectAll(clearRole=true){for(const q of mpConnections.values()){try{mpSend(q.dc,{type:'leave',id:mpLocalId});q.dc.close();q.pc.close()}catch(e){}}for(const q of mpPending.values())try{q.pc.close()}catch(e){}mpConnections.clear();mpPending.clear();mpHostPeer=null;for(const id of [...mpPlayers.keys()])mpRemovePlayer(id);if(clearRole){mpRole=null;mpLocalId='local'}}
 async function mpCopy(value){if(!value)return;try{await navigator.clipboard.writeText(value);toast('Code copied')}catch(e){const t=document.createElement('textarea');t.value=value;document.body.appendChild(t);t.select();try{document.execCommand('copy');toast('Code copied')}catch(_){toast('Select and copy the code manually')}t.remove()}}
-document.getElementById('mpHud').onclick=()=>menu('multiplayer');
+
 function mpTick(now){if(!skylinerFreeroam||!mpRole||now-mpLastSend<100)return;mpLastSend=now;const packet={type:'state',...mpLocalState()};mpBroadcast(packet);}
 // ---------- end multiplayer ----------
 
