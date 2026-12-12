@@ -3,6 +3,9 @@
   var script = document.currentScript;
   var base = new URL('.', script && script.src ? script.src : location.href);
   var path = location.pathname;
+
+  // Volitility is a standalone experience. Do not initialize Hyper-Pop globals here.
+  if (/^\/volitility\/volitility\.html\/?$/.test(path)) return;
   var HP_BUILD_VERSION='terminal-nav-2026-11-20-a';
   var soundtrackDisabled = document.body && document.body.dataset.noSoundtrack === 'true';
   if (!soundtrackDisabled && !document.getElementById('hp-sound-orb')) {
@@ -159,6 +162,8 @@
     document.head.querySelectorAll('style,link[rel="stylesheet"]').forEach(n=>n.setAttribute('data-hp-page-style',''));
     async function navigateHyperPop(url,addHistory=true){
       const target=new URL(url,location.href);
+      // Leave standalone experiences through a full navigation so the Hyper-Pop runtime is unloaded.
+      if (/^\/volitility\/volitility\.html\/?$/.test(target.pathname)) { location.href=target.href; return; }
       if(target.origin!==location.origin||!target.pathname.startsWith(new URL('.',location.href).pathname)){location.href=target.href;return}
       if(target.href===currentUrl)return;
       const current=new URL(currentUrl);
