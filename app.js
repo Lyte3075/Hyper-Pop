@@ -4,8 +4,8 @@
   var base = new URL('.', script && script.src ? script.src : location.href);
   var path = location.pathname;
 
-  // Volitility is a standalone experience. Do not initialize Hyper-Pop globals here.
-  if (/^\/volitility\/volitility\.html\/?$/.test(path)) return;
+  // Standalone experiences. Do not initialize Hyper-Pop globals on these pages.
+  if (/^\/(?:volitility\/volitility|skyliner|skyline-runner)\.html\/?$/.test(path)) return;
   var HP_BUILD_VERSION='terminal-nav-2026-11-20-a';
   var soundtrackDisabled = document.body && document.body.dataset.noSoundtrack === 'true';
   if (!soundtrackDisabled && !document.getElementById('hp-sound-orb')) {
