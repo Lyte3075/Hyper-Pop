@@ -2232,10 +2232,10 @@ function makeMultiplayerAvatar(name,appearance){
   const x=side*.12;
   box(.17,.44,.17,x,.83,0,materials.pants);box(.14,.42,.14,x,.4,0,materials.pants);
   box(.15,.09,.3,x,.105,-.055,materials.shoe);
-  box(.115,.115,.3,side*.33,1.56,0,materials.shirt);
-  box(.1,.1,.24,side*.33,1.38,-.03,materials.shirt);
-  box(.105,.035,.035,side*.33,1.255,-.03,materials.trim);
-  box(.1,.1,.1,side*.33,1.18,-.04,materials.glove);
+  // One continuous sleeve from shoulder to wrist, with the glove touching its end.
+  box(.16,.62,.17,side*.33,1.39,0,materials.shirt);
+  box(.165,.035,.18,side*.33,1.085,-.005,materials.trim);
+  box(.12,.12,.13,side*.33,1.005,-.015,materials.glove);
  }
  box(.14,.16,.14,0,1.75,0,materials.skin);
  sphere(.22,.27,.2,0,1.96,-.005,materials.skin);
