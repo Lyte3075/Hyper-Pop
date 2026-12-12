@@ -130,6 +130,13 @@ body.mouse-look,body.mouse-look canvas{cursor:none!important}
 .chapter-list{display:grid;grid-template-columns:1fr;gap:.25rem;text-align:left}
 .chapter-row{display:flex;justify-content:space-between;align-items:center;gap:.6rem;border-bottom:1px solid #d9dee1;padding:.35rem 0}
 .chapter-row small{display:block;color:#65727a}
+
+#mpHud{display:none;position:fixed;z-index:9;top:calc(1rem + var(--st));right:calc(1rem + var(--sr));margin:0;padding:.48rem .7rem;background:rgba(8,17,23,.82);border:1px solid rgba(255,255,255,.7);color:#fff;font-size:.68rem;letter-spacing:.12em;backdrop-filter:blur(8px)}
+.mp-status{padding:.55rem .7rem;background:#eef2f4;border-left:3px solid #e5242b;font-size:.75rem;font-weight:800;letter-spacing:.08em;margin:.5rem 0}
+.mp-player-list{display:grid;gap:.35rem;margin:.5rem 0 1rem;text-align:left}
+.mp-player{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.25rem .55rem;padding:.55rem .65rem;border:1px solid #d9dee1;background:#f8fafb;font-size:.82rem}.mp-player-detail{grid-column:2 / 4;color:#64717a;font-size:.68rem;font-variant-numeric:tabular-nums}.mp-tabs{display:flex;gap:.25rem;border-bottom:2px solid #d9dee1;margin:.8rem 0 .6rem}.mp-tab-btn{flex:1;margin:0;padding:.65rem .35rem;border:0;border-bottom:3px solid transparent;clip-path:none;color:#59656c;background:#eef2f4;font-size:.72rem}.mp-tab-btn[aria-selected="true"]{background:#14181b;color:#fff;border-bottom-color:#e5242b}.mp-tab-panel{padding:.2rem 0 .6rem;text-align:left}.mp-tab-panel[hidden]{display:none}.mp-host-complete{margin-top:1.1rem;padding-top:.7rem;border-top:2px solid #d9dee1}.mp-help{font-size:.75rem;color:#65727a}
+.mp-dot{width:.62rem;height:.62rem;border-radius:50%;background:#1fd16b;flex:none}.mp-player small{margin-left:auto;color:#64717a;font-size:.62rem;letter-spacing:.08em}
+#panel textarea{display:block;width:100%;box-sizing:border-box;resize:vertical;min-height:4rem;padding:.55rem;border:1px solid #aeb9bf;background:#f8fafb;color:#14181b;font: .72rem/1.4 ui-monospace,monospace;user-select:text;-webkit-user-select:text;touch-action:pan-y;margin:.45rem 0}
 </style><script>
 (function(){
   function showStartupError(message){
@@ -155,6 +162,7 @@ body.mouse-look,body.mouse-look canvas{cursor:none!important}
 </div>
 <div id="ov"><div id="panel"><h1>SKY<span>LINER</span></h1><p><b>Ready to run</b></p><p>Loading runner interface…</p><noscript><p>JavaScript is required to play SKYLINER.</p></noscript></div></div>
 <div id="touch"><div id="jb"><div id="jk"></div></div><div class="tb" id="bj" data-t="jump">UP</div><div class="tb" id="bs" data-t="slide">DOWN</div><div class="tb" id="bt" data-t="turn">EXTRA</div><div class="tb" id="bg" data-t="gear">GEAR</div><div class="tb eq" id="bro" data-t="rope">ROPE</div><div class="tb" id="bi" data-t="interact">INTERACT</div><div class="tb" id="bv" data-t="vision">VIS</div><div class="tb" id="br" data-t="respawn">RESET</div><div class="tb sm" id="btr" data-t="trialRestart">REDO</div><div class="tb sm" id="bte" data-t="trialEnd">END</div><div class="tb" id="bp" data-t="pause">II</div></div>
+<button id="mpHud" type="button">RUNNERS · 1</button>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" crossorigin="anonymous"></script>
 <script>
 // ---------- settings ----------
@@ -1203,6 +1211,7 @@ const r=.35,G=22,cityStart=new THREE.Vector3(startB.x,startB.ht+.02,startB.z+sta
 let yaw=tut.on?-Math.PI/2:0,pitch=0,h=1.8,ground=false,coyote=0,mom=0,slideT=0,rollT=0,wallT=1.6,climbT=1,wcd=0,roll=0,wallrun=false,wasWall=false,climbing=false,
   started=false,t0=0,done=false,fov=75,bob=0,stepD=0,turnRem=0,cpIdx=-1,shake=0,toastT=0,hp=100,hurtT=0,hurtCool=0,stagger=0,rollBuf=0,vaultBuf=0,hang=null,vault=null,trial=null,trialCool=0,zip=null,zipCool=0,curRamp=null,streetT=0,climbTurn=false,jumpT=0,landT=0,hopT=0,hopSide=0,safeT=0,slideMin=0,jumpLead=1,jumpBuf=0,nearTrial=null,eyeH=1.65,lad=null,ladCool=0,flow=0,glide=false,climbV=5,slideRun=0,wrRun=0,clRun=0,wrSeen=false,wrHop=false,wingOn=false,wYaw=0,bankW=0,hookPt=null,hookAir=false,airHookCd=0,dashCd=0,ropeLos=0,tutIdx=-1,tutStepT=0,glassN=0,gTag='',gearOn=false,rope=null,ropeG=0,ropeCool=0,aim=null,airT=0,padT=0,padSev=0,dmgT=0,dmgDur=1,dmgSev=0,rollStill=false,cpActive=null,bagCount=0;const cn={nx:0,nz:0},safe=start.clone(),STR=1.2;
 const keys={},edge={};
+let skylinerFreeroam=false;
 const ovp=(x,y,z,hh,b,e=0)=>x+r+e>b.min.x&&x-r-e<b.max.x&&y+hh>b.min.y&&y<b.max.y&&z+r+e>b.min.z&&z-r-e<b.max.z;
 const hit=(x,y,z,hh)=>nearBoxes(x,z).some(b=>ovp(x,y,z,hh,b));
 function probeWall(e=.2){
@@ -1618,7 +1627,7 @@ document.addEventListener('pointerlockerror',()=>{locked=false;toast('Mouse lock
 R.domElement.addEventListener('click',()=>{if(playing&&!set.touch&&!set.cursorCam&&!locked)requestGamePointerLock()});
 function play(){
   initAudio();musicStart();if(done&&!campaignRun)reset();done=false;
-  playing=true;ovEl.style.display='none';for(const k in edge)edge[k]=false;
+  playing=true;ovEl.style.display='none';document.getElementById('mpHud').style.display=skylinerFreeroam?'block':'none';for(const k in edge)edge[k]=false;
   if(!started){started=true;t0=performance.now()}
   touchUI.style.display=set.touch?'block':'none';
   mouseFallback=!set.touch&&set.cursorCam;mouseArmed=false;mouseStickX=mouseStickY=0;
@@ -1635,10 +1644,22 @@ function pause(){
 const openGearAddons=new Set();
 function menu(view,msg){
   playing=false;for(const k in keys)keys[k]=false;touchUI.style.display='none';if(document.pointerLockElement)document.exitPointerLock();locked=false;mouseFallback=false;mouseArmed=false;mouseAim.style.display='none';document.body.classList.remove('mouse-look');
-  ovEl.style.display='flex';
-  if(view==='modes'){P.innerHTML='<h2>Game modes</h2><p>Choose how you want to run through Veyra.</p><button id="modeCampaign">Campaign</button><button id="modeFree" class="alt">Freeroam</button><button id="modeTraining" class="alt">Tutorial</button><button id="modeBack" class="alt">Back</button>';P.querySelector('#modeCampaign').onclick=()=>{if(localStorage.getItem('sr_tut')!=='1'){tut.on=true;tut.done={};tut.ev={};start.copy(trainStart);p.copy(trainStart);respawn.copy(trainStart);safe.copy(trainStart);play();toast('Complete training to unlock campaign')}else menu('campaign')};P.querySelector('#modeFree').onclick=()=>{dialogueCutscene=null;dialogueUI.classList.remove('active');done=false;tut.on=false;campaignRun=null;trial=null;start.copy(cityStart);p.copy(cityStart);respawn.copy(cityStart);safe.copy(cityStart);v.set(0,0,0);mom=0;yaw=0;pitch=0;play();toast('Freeroam · Find green courier beacons or time-trial beacons')};P.querySelector('#modeTraining').onclick=()=>{campaignRun=null;trial=null;tut.on=true;tut.done={};tut.ev={};start.copy(trainStart);p.copy(trainStart);respawn.copy(trainStart);safe.copy(trainStart);yaw=-Math.PI/2;v.set(0,0,0);play()};P.querySelector('#modeBack').onclick=()=>menu('main');return}
+  ovEl.style.display='flex';document.getElementById('mpHud').style.display='none';
+  if(view==='multiplayer'){
+    if(!skylinerFreeroam){P.innerHTML='<h2>MULTIPLAYER UNAVAILABLE</h2><p>Multiplayer is only available in Freeroam.</p><button id="mpBack">Back</button>';P.querySelector('#mpBack').onclick=()=>menu('main');return}
+    P.innerHTML='<h2>FREEROAM · MULTIPLAYER</h2><p>Invite-only sessions · Direct WebRTC connections · Up to 6 runners including the host.</p><div class="mp-status" id="mpStatus">'+(mpRole==='host'?'HOST SESSION':mpRole==='guest'?'CONNECTED TO HOST':'NOT CONNECTED')+'</div><nav class="mp-tabs" role="tablist" aria-label="Multiplayer sections"><button type="button" class="mp-tab-btn" data-mptab="stats" role="tab" aria-selected="true">STATS</button><button type="button" class="mp-tab-btn" data-mptab="host" role="tab" aria-selected="false">HOST</button><button type="button" class="mp-tab-btn" data-mptab="join" role="tab" aria-selected="false">JOIN</button></nav><section class="mp-tab-panel" data-mppanel="stats"><h3>RUNNER ROSTER</h3><div class="mp-player-list" id="mpPlayers"></div><p class="mp-help">Live runner status, movement speed, and city coordinates.</p></section><section class="mp-tab-panel" data-mppanel="host" hidden><h3>HOST · INVITE A RUNNER</h3><p>Create a fresh invite code for each person. Send it to them privately.</p><textarea id="mpOfferOut" rows="3" readonly placeholder="Your invite code appears here"></textarea><button id="mpCreateInvite">Create invite</button><button id="mpCopyOffer" class="alt">Copy invite</button><div class="mp-host-complete"><h3>HOST · COMPLETE CONNECTION</h3><p>When a friend sends their answer code back, paste it here.</p><textarea id="mpAnswerIn" rows="3" placeholder="Paste the friend’s SKY-ANSWER code"></textarea><button id="mpConnectAnswer">Connect runner</button></div></section><section class="mp-tab-panel" data-mppanel="join" hidden><h3>JOIN · ENTER AN INVITE</h3><p>Paste the host’s invite code to generate your answer.</p><textarea id="mpOfferIn" rows="3" placeholder="Paste your friend’s SKY-INVITE code"></textarea><button id="mpJoinOffer">Generate answer</button><textarea id="mpAnswerOut" rows="3" readonly placeholder="Your answer code appears here"></textarea><button id="mpCopyAnswer" class="alt">Copy answer</button></section><p class="mp-help">Each invite is a separate direct connection. Some network configurations may prevent a direct connection.</p><button id="mpResume">Resume Freeroam</button><button id="mpDisconnect" class="alt">Disconnect all</button><button id="mpBack" class="alt">Back to menu</button>';
+    const $=id=>P.querySelector('#'+id);$('mpStatus').textContent=mpRole==='host'?'HOST SESSION':mpRole==='guest'?'CONNECTED TO HOST':'NOT CONNECTED';mpRenderPlayers();
+    const setMpTab=name=>{P.querySelectorAll('[data-mptab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.mptab===name)));P.querySelectorAll('[data-mppanel]').forEach(p=>p.hidden=p.dataset.mppanel!==name)};
+    P.querySelectorAll('[data-mptab]').forEach(b=>b.onclick=()=>setMpTab(b.dataset.mptab));
+    $('mpCreateInvite').onclick=async()=>{try{$('mpOfferOut').value=await mpCreateInvite();$('mpStatus').textContent='INVITE READY · SEND THE CODE';}catch(e){$('mpStatus').textContent='Could not create invite: '+e.message}};
+    $('mpJoinOffer').onclick=async()=>{try{$('mpAnswerOut').value=await mpJoinInvite($('mpOfferIn').value.trim());$('mpStatus').textContent='ANSWER READY · SEND IT BACK TO THE HOST';}catch(e){$('mpStatus').textContent='Could not join: '+e.message}};
+    $('mpConnectAnswer').onclick=async()=>{try{await mpCompleteInvite($('mpAnswerIn').value.trim());$('mpStatus').textContent='RUNNER CONNECTED';mpRenderPlayers()}catch(e){$('mpStatus').textContent='Could not connect: '+e.message}};
+    $('mpCopyOffer').onclick=()=>mpCopy($('mpOfferOut').value);$('mpCopyAnswer').onclick=()=>mpCopy($('mpAnswerOut').value);
+    $('mpResume').onclick=()=>play();$('mpDisconnect').onclick=()=>{mpDisconnectAll();mpRenderPlayers();$('mpStatus').textContent='DISCONNECTED'};$('mpBack').onclick=()=>menu('main');return
+  }
+  if(view==='modes'){P.innerHTML='<h2>Game modes</h2><p>Choose how you want to run through Veyra.</p><button id="modeCampaign">Campaign</button><button id="modeFree" class="alt">Freeroam</button><button id="modeTraining" class="alt">Tutorial</button><button id="modeBack" class="alt">Back</button>';P.querySelector('#modeCampaign').onclick=()=>{skylinerFreeroam=false;mpDisconnectAll();if(localStorage.getItem('sr_tut')!=='1'){tut.on=true;tut.done={};tut.ev={};start.copy(trainStart);p.copy(trainStart);respawn.copy(trainStart);safe.copy(trainStart);play();toast('Complete training to unlock campaign')}else menu('campaign')};P.querySelector('#modeFree').onclick=()=>{skylinerFreeroam=true;dialogueCutscene=null;dialogueUI.classList.remove('active');done=false;tut.on=false;campaignRun=null;trial=null;start.copy(cityStart);p.copy(cityStart);respawn.copy(cityStart);safe.copy(cityStart);v.set(0,0,0);mom=0;yaw=0;pitch=0;play();toast('Freeroam · Find green courier beacons or time-trial beacons')};P.querySelector('#modeTraining').onclick=()=>{skylinerFreeroam=false;mpDisconnectAll();campaignRun=null;trial=null;tut.on=true;tut.done={};tut.ev={};start.copy(trainStart);p.copy(trainStart);respawn.copy(trainStart);safe.copy(trainStart);yaw=-Math.PI/2;v.set(0,0,0);play()};P.querySelector('#modeBack').onclick=()=>menu('main');return}
 
-  if(view==='runchoice'){P.innerHTML='<h2>Choose your run</h2><p>Campaign progression or open-city movement?</p><button id="runCampaign">Campaign</button><button id="runFree" class="alt">Freeroam</button><button id="runBack" class="alt">Back</button>';P.querySelector('#runCampaign').onclick=()=>{if(localStorage.getItem('sr_tut')!=='1'){tut.on=true;tut.done={};start.copy(trainStart);p.copy(trainStart);respawn.copy(trainStart);play();toast('Finish the tutorial to unlock campaign')}else menu('campaign')};P.querySelector('#runFree').onclick=()=>{dialogueCutscene=null;dialogueUI.classList.remove('active');done=false;campaignRun=null;tut.on=false;trial=null;towerCampaignFinale=false;start.copy(cityStart);p.copy(cityStart);respawn.copy(cityStart);safe.copy(cityStart);v.set(0,0,0);mom=0;play();toast('Freeroam · Deliveries and time trials available from the start')};P.querySelector('#runBack').onclick=()=>menu('main');return}
+  if(view==='runchoice'){P.innerHTML='<h2>Choose your run</h2><p>Campaign progression or open-city movement?</p><button id="runCampaign">Campaign</button><button id="runFree" class="alt">Freeroam</button><button id="runBack" class="alt">Back</button>';P.querySelector('#runCampaign').onclick=()=>{skylinerFreeroam=false;mpDisconnectAll();if(localStorage.getItem('sr_tut')!=='1'){tut.on=true;tut.done={};start.copy(trainStart);p.copy(trainStart);respawn.copy(trainStart);play();toast('Finish the tutorial to unlock campaign')}else menu('campaign')};P.querySelector('#runFree').onclick=()=>{skylinerFreeroam=true;dialogueCutscene=null;dialogueUI.classList.remove('active');done=false;campaignRun=null;tut.on=false;trial=null;towerCampaignFinale=false;start.copy(cityStart);p.copy(cityStart);respawn.copy(cityStart);safe.copy(cityStart);v.set(0,0,0);mom=0;play();toast('Freeroam · Deliveries and time trials available from the start')};P.querySelector('#runBack').onclick=()=>menu('main');return}
   if(view==='deliveries'){P.innerHTML='<h2>Veyra courier network</h2><p><b>'+currency+' GM</b> · '+completedDeliveries.length+' completed deliveries</p><p>Deliveries are currently available in Freeroam only. Find a civilian courier marked by a green beacon on a rooftop. Approach and interact to accept their package, then race across the skyline to the green drop beacon. Longer routes pay more. Every two completed deliveries add another courier to the city, up to 20 total. Couriers return in new locations after a short cooldown.</p>'+(delivery?'<p><b>ACTIVE DELIVERY</b><br>'+delivery.from+' · '+delivery.distance+' m route · '+delivery.reward+' GM reward</p>':'<p>ACTIVE CONTRACTS · 0<br>Look for a green courier beacon in Freeroam.</p>')+'<button id="deliveryBack" class="alt">Back</button>';P.querySelector('#deliveryBack').onclick=()=>menu('main');return}
   if(view==='inv'){
     const row=g=>{const owned=isGearUnlocked(g[0]),main=MAIN_GEAR_KEYS.includes(g[0]),cost=gearPrice(g[0]),canBuy=currency>=cost;const status=hasGear(g[0])?'Equipped':owned?'Equip':main?(g[0]==='rope'?'UNLOCK · CHAPTER 8':g[0]==='dash'?'UNLOCK · CHAPTER 10':'UNLOCK · CHAPTER 11'):(canBuy?'BUY · '+cost+' GM':'NEED '+cost+' GM');return '<div class=gr><div><b>'+g[1]+'</b><br><small>'+g[2]+'</small></div><button data-g="'+g[0]+'" class="'+(hasGear(g[0])?'':'alt')+'" '+(!owned&&!main&&!canBuy?'disabled':'')+'>'+status+'</button></div>'};
@@ -1659,6 +1680,7 @@ function menu(view,msg){
     P.querySelector('#charBack').onclick=()=>menu('main');return
   }
   if(view==='campaign'){
+    skylinerFreeroam=false;mpDisconnectAll();
     const trainingDone=localStorage.getItem('sr_tut')==='1';
     const trainingRow='<div class="chapter-row"><div><b>00 · TRAINING</b><small>TRAINING TOWER · '+(trainingDone?'COMPLETED':'REQUIRED BEFORE CHAPTER 1')+'</small></div><button class="alt" id="campaignTut">'+(trainingDone?'REPLAY':'START TUTORIAL')+'</button></div>';
     const rows=CAMPAIGN.map((m,i)=>{const unlocked=trainingDone&&(i===0||completedCampaign.includes(i-1)),done=completedCampaign.includes(i);return '<div class="chapter-row"><div><b>'+m.title+'</b><small>'+m.location+' · '+m.style+' · '+(done?'COMPLETED':unlocked?'AVAILABLE':'LOCKED')+'</small></div><button class="alt" data-chapter="'+i+'" '+(unlocked?'':'disabled')+'>'+(done?'REPLAY':unlocked?'BRIEFING':'LOCKED')+'</button></div>'}).join('');
@@ -1668,9 +1690,10 @@ function menu(view,msg){
     P.querySelector('#campaignBack').onclick=()=>menu('main');return
   }
   if(view==='briefing'){
+    skylinerFreeroam=false;mpDisconnectAll();
     const m=CAMPAIGN[selectedCampaign];
     P.innerHTML='<h2>'+m.act+'</h2><h1>'+m.title+'</h1><p><b>'+m.location+' · '+m.time+'</b></p><p><b>'+m.style+'</b></p><p class="story-copy">'+m.brief+'</p><p><b>OBJECTIVE:</b> '+m.finish+'</p><button id="beginChapter">Start mission</button><button id="briefBack" class="alt">Back</button>';
-    P.querySelector('#beginChapter').onclick=()=>{if(localStorage.getItem('sr_tut')!=='1'){toast('Complete tutorial first');return}campaignEnemies.forEach(e=>{e.started=false;e.cursor=0;e.hit=0});chaseTrail=[];chaseClock=0;chaseRecord=0;chaseWarmup=0;resetPursuitHeli();if(campaignTutorialWasOn===null)campaignTutorialWasOn=tut.on;tut.on=false;campaignRun={index:selectedCampaign,step:1};const q=m.route[0];start.copy(q);p.copy(q);respawn.copy(q);safe.copy(q);v.set(0,0,0);yaw=0;pitch=0;mom=0;trial=null;play();beginDialogue(m.radio.slice(0,1))};
+    P.querySelector('#beginChapter').onclick=()=>{skylinerFreeroam=false;mpDisconnectAll();if(localStorage.getItem('sr_tut')!=='1'){toast('Complete tutorial first');return}campaignEnemies.forEach(e=>{e.started=false;e.cursor=0;e.hit=0});chaseTrail=[];chaseClock=0;chaseRecord=0;chaseWarmup=0;resetPursuitHeli();if(campaignTutorialWasOn===null)campaignTutorialWasOn=tut.on;tut.on=false;campaignRun={index:selectedCampaign,step:1};const q=m.route[0];start.copy(q);p.copy(q);respawn.copy(q);safe.copy(q);v.set(0,0,0);yaw=0;pitch=0;mom=0;trial=null;play();beginDialogue(m.radio.slice(0,1))};
     P.querySelector('#briefBack').onclick=()=>menu('campaign');return
   }
   if(view==='chapterComplete'){
@@ -1688,6 +1711,7 @@ function menu(view,msg){
     P.querySelector('#postBack').onclick=()=>menu('main');return
   }
   if(view==='towerExpansion'){
+    skylinerFreeroam=false;mpDisconnectAll();
     const unlocked=towerUnlocked();P.innerHTML='<h2>AETHER RELAY NETWORK</h2><h1>THE MERIDIAN</h1><p class="story-copy">'+(unlocked?'The 11 campaign chapters are complete. Five dormant relays have awakened across Veyra. Restore them to expose AETHER’s original command tower.':'Complete all 11 campaign chapters to unlock the relay network.')+'</p><p><b>'+towerRelaysDone.length+'/5 RELAYS RESTORED</b></p><p>Each relay is on the roof of a major spire. Reach its beacon and interact to recover an encrypted archive and restore the signal.</p><p><b>FINAL OPERATION:</b> Climb the 276-metre AETHER Crown, breach its root core, then reach the helicopter before the tower collapses.</p><button id="towerGo" '+(unlocked?'':'disabled')+'>'+(towerFinalDone?'REPLAY THE MERIDIAN':'ENTER VEYRA')+'</button><button id="towerBack" class="alt">Back</button>';
     P.querySelector('#towerGo').onclick=()=>{towerRun=null;towerHeli.visible=false;start.copy(cityStart);p.copy(cityStart);respawn.copy(cityStart);safe.copy(cityStart);v.set(0,0,0);mom=0;trial=null;campaignRun=null;play();toast('AETHER RELAY NETWORK · RESTORE ALL FIVE RELAYS')};P.querySelector('#towerBack').onclick=()=>menu('main');return
   }
@@ -1719,14 +1743,14 @@ function menu(view,msg){
     P.querySelector('#bk').onclick=()=>menu('main');
   }else{
     P.innerHTML=`<h1>SKY<span>LINER</span></h1><p><b>${msg||(started?'Paused':'Ready to run')}</b></p>
-    <button id=pl>${started&&!done?'Resume':'Run'}</button><button id=gm class=alt>Game modes</button><button id=iv class=alt>Inventory</button><button id=ch class=alt>Character</button><button id=st class=alt>Settings</button><button id=ca class=alt>Campaign</button><button id=dl class=alt>Deliveries · ${currency} GM</button><button id=tg class=alt>Training grounds</button><button id=cg class=alt>City start</button><button id=tu class=alt>Tutorial: ${tut.on?'on':'off'}</button>${tut.on?'<button id=ts class=alt>Skip tutorial step</button>':''}${trial?'<button id=tr class=alt>Restart trial</button><button id=te class=alt>End trial</button>':''}<button id=vs class=alt>Runner vision: ${set.vision?'on':'off'}</button><button id=rt class=alt>Return to start roof</button>${started?'<button id=rs class=alt>Restart</button>':''}
+    <button id=pl>${started&&!done?'Resume':'Run'}</button>${skylinerFreeroam?'<button id=mp class=alt>Freeroam multiplayer</button>':''}<button id=gm class=alt>Game modes</button><button id=iv class=alt>Inventory</button><button id=ch class=alt>Character</button><button id=st class=alt>Settings</button><button id=ca class=alt>Campaign</button><button id=dl class=alt>Deliveries · ${currency} GM</button><button id=tg class=alt>Training grounds</button><button id=cg class=alt>City start</button><button id=tu class=alt>Tutorial: ${tut.on?'on':'off'}</button>${tut.on?'<button id=ts class=alt>Skip tutorial step</button>':''}${trial?'<button id=tr class=alt>Restart trial</button><button id=te class=alt>End trial</button>':''}<button id=vs class=alt>Runner vision: ${set.vision?'on':'off'}</button><button id=rt class=alt>Return to start roof</button>${started?'<button id=rs class=alt>Restart</button>':''}
     <p><small>Runner bags ${bagCount}/${bags.length} · ${currency} GRIDMARKS · ${storageOK?'gear, bags, character, campaign, delivery and trial records save in this browser':'saving is blocked in this browser'}</small></p>`;
-    P.querySelector('#pl').onclick=()=>{if(started&&!done)play();else menu('modes')};P.querySelector('#gm').onclick=()=>menu('modes');P.querySelector('#st').onclick=()=>menu('set');P.querySelector('#iv').onclick=()=>menu('inv');P.querySelector('#ch').onclick=()=>menu('character');P.querySelector('#ca').onclick=()=>menu('campaign');P.querySelector('#dl').onclick=()=>menu('deliveries');
+    P.querySelector('#pl').onclick=()=>{if(started&&!done)play();else menu('modes')};const mpb=P.querySelector('#mp');if(mpb)mpb.onclick=()=>menu('multiplayer');P.querySelector('#gm').onclick=()=>menu('modes');P.querySelector('#st').onclick=()=>menu('set');P.querySelector('#iv').onclick=()=>menu('inv');P.querySelector('#ch').onclick=()=>menu('character');P.querySelector('#ca').onclick=()=>menu('campaign');P.querySelector('#dl').onclick=()=>menu('deliveries');
     P.querySelector('#vs').onclick=()=>{set.vision=!set.vision;setVision();save();menu('main')};
     P.querySelector('#rt').onclick=()=>{p.copy(start);respawn.copy(start);safe.copy(start);v.set(0,0,0);trial=null;menu('main')};
-    P.querySelector('#tu').onclick=()=>{tut.on=!tut.on;if(tut.on){tut.done={};tut.ev={}}else{try{localStorage.setItem('sr_tut','1')}catch(e){}}menu('main')};
+    P.querySelector('#tu').onclick=()=>{tut.on=!tut.on;if(tut.on){skylinerFreeroam=false;mpDisconnectAll();tut.done={};tut.ev={}}else{try{localStorage.setItem('sr_tut','1')}catch(e){}}menu('main')};
     const go=vec=>{if(campaignTutorialWasOn!==null){leaveCampaignMode();campaignRun=null}start.copy(vec);p.copy(vec);respawn.copy(vec);safe.copy(vec);v.set(0,0,0);trial=null;yaw=vec===trainStart?-Math.PI/2:0;pitch=0;mom=0;play()};
-    P.querySelector('#tg').onclick=()=>go(trainStart);P.querySelector('#cg').onclick=()=>go(cityStart);
+    P.querySelector('#tg').onclick=()=>{skylinerFreeroam=false;mpDisconnectAll();go(trainStart)};P.querySelector('#cg').onclick=()=>go(cityStart);
     const ts2=P.querySelector('#ts');if(ts2)ts2.onclick=()=>{skipTutStep();play()};
     const tr=P.querySelector('#tr'),te=P.querySelector('#te');if(tr)tr.onclick=()=>{restartTrial();play()};if(te)te.onclick=()=>{endTrial();menu('main')};
     const rs=P.querySelector('#rs');if(rs)rs.onclick=()=>{reset();play()};
@@ -2167,6 +2191,50 @@ worldMap.addEventListener('wheel',e=>{e.preventDefault();const r=worldMap.getBou
 worldMap.addEventListener('dblclick',e=>{const r=worldMap.getBoundingClientRect();mapZoomAt(1.5,(e.clientX-r.left)*mapDpr,(e.clientY-r.top)*mapDpr)});
 window.addEventListener('keydown',e=>{if(mapOpen&&e.key==='Escape'){e.preventDefault();mapCloseMenu()}});
 window.addEventListener('resize',()=>{if(mapOpen)mapResize()});
+// ---------- invite-only Freeroam multiplayer ----------
+let mpRole=null,mpHostPeer=null,mpPending=new Map(),mpConnections=new Map(),mpPlayers=new Map(),mpLocalId='local',mpLastSend=0;
+const mpIce={iceServers:[{urls:'stun:stun.l.google.com:19302'}]};
+function mpId(){return (crypto.randomUUID?crypto.randomUUID():Math.random().toString(36).slice(2)+Date.now().toString(36)).replace(/-/g,'')}
+function mpEncode(o){return 'SKY-'+(o.type==='offer'?'INVITE':'ANSWER')+':'+btoa(encodeURIComponent(JSON.stringify(o)))}
+function mpDecode(code){
+ const raw=String(code||'').trim().replace(/^["']|["']$/g,'').replace(/\s+/g,'');
+ if(!raw)throw new Error('Paste an invite or answer code first');
+ const m=raw.match(/^(?:SKY[-_ ]?)?(INVITE|ANSWER):(.+)$/i);
+ let payload=raw,kind=null;if(m){kind=m[1].toLowerCase();payload=m[2]}else if(/^SKY/i.test(raw))throw new Error('Code must start with SKY-INVITE: or SKY-ANSWER:');
+ let o;
+ try{
+  const b64=payload.replace(/-/g,'+').replace(/_/g,'/');
+  const binary=atob(b64.padEnd(Math.ceil(b64.length/4)*4,'='));
+  try{o=JSON.parse(decodeURIComponent(binary))}catch(_){o=JSON.parse(binary)}
+ }catch(e){throw new Error('Code could not be read. Copy the entire code without editing it.')}
+ if(!o||!o.sessionId||!o.description||!o.type)throw new Error('Code is incomplete or not a Skyliner connection code');
+ if(kind&&((kind==='invite'&&o.type!=='offer')||(kind==='answer'&&o.type!=='answer')))throw new Error(kind==='invite'?'This is an answer code. Paste it in the host tab instead.':'This is an invite code. Paste it in the join tab instead.');
+ return o
+}
+function mpWaitIce(pc){return new Promise(resolve=>{if(pc.iceGatheringState==='complete')return resolve();let done=false;const finish=()=>{if(done)return;done=true;pc.removeEventListener('icegatheringstatechange',check);resolve()};const check=()=>{if(pc.iceGatheringState==='complete')finish()};pc.addEventListener('icegatheringstatechange',check);setTimeout(finish,10000)})}
+function mpLocalState(){return{id:mpLocalId,name:character.name||'Runner',outfit:character.outfit||'#252b32',accent:character.accent||'#e5242b',x:p.x,y:p.y,z:p.z,yaw,speed:Math.hypot(v.x,v.z)}}
+function mpSend(dc,data){if(dc&&dc.readyState==='open')try{dc.send(JSON.stringify(data))}catch(e){}}
+function mpRenderPlayers(){
+ const el=document.getElementById('mpPlayers');if(!el)return;
+ const rows=[{name:character.name||'You',local:true,speed:Math.hypot(v.x,v.z),x:p.x,z:p.z},...Array.from(mpPlayers.values()).map(q=>({name:q.name||'Runner',speed:q.remoteSpeed||0,x:q.group.position.x,z:q.group.position.z}))];
+ el.replaceChildren();
+ rows.forEach((q,i)=>{const row=document.createElement('div');row.className='mp-player';const dot=document.createElement('span');dot.className='mp-dot';const name=document.createElement('b');name.textContent=q.name;const info=document.createElement('small');info.textContent=i===0?(mpRole==='host'?'HOST · YOU':'YOU'):'CONNECTED';const detail=document.createElement('span');detail.className='mp-player-detail';detail.textContent=Math.round(q.speed)+' m/s · '+Math.round(q.x)+', '+Math.round(q.z);row.append(dot,name,info,detail);el.appendChild(row)});
+ const count=document.getElementById('mpHud');if(count)count.textContent='RUNNERS · '+rows.length;
+}
+function mpSetPlayer(q){if(!q||!q.id||q.id===mpLocalId)return;let a=mpPlayers.get(q.id);if(!a){const color=parseInt(String(q.accent||'#e5242b').replace('#',''),16)||0xe5242b;a=makeStoryActor(String(q.name||'Runner').slice(0,18),color,false);mpPlayers.set(q.id,a)}a.remoteId=q.id;a.name=String(q.name||'Runner').slice(0,18);a.group.visible=true;a.group.position.set(Number(q.x)||0,Number(q.y)||0,Number(q.z)||0);a.group.rotation.y=Number(q.yaw)||0;a.remoteSpeed=Number(q.speed)||0;mpRenderPlayers()}
+function mpRemovePlayer(id){const a=mpPlayers.get(id);if(a){S.remove(a.group);a.group.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material.dispose()}});mpPlayers.delete(id);mpRenderPlayers()}}
+function mpBroadcast(data,except){if(mpRole==='host'){for(const [id,c] of mpConnections)if(id!==except)mpSend(c.dc,data)}else if(mpRole==='guest'&&mpHostPeer)mpSend(mpHostPeer.dc,data)}
+function mpOnPacket(peerId,data){let q;try{q=JSON.parse(data)}catch(e){return}if(q.type==='state'){if(mpRole==='host'){const c=mpConnections.get(peerId);if(c)c.remoteId=q.id}mpSetPlayer(q);if(mpRole==='host')mpBroadcast(q,peerId)}else if(q.type==='leave'){mpRemovePlayer(q.id);if(mpRole==='host')mpBroadcast(q,peerId)}}
+function mpBind(peerId,pc,dc){const entry={pc,dc};mpConnections.set(peerId,entry);dc.onopen=()=>{if(peerId==='host'){mpHostPeer=entry;mpRole='guest'}else if(!mpRole)mpRole='host';mpSend(dc,{type:'state',...mpLocalState()});if(mpRole==='host'){mpSend(dc,{type:'state',...mpLocalState()});for(const q of mpPlayers.values())mpSend(dc,{type:'state',id:q.remoteId,name:q.name,x:q.group.position.x,y:q.group.position.y,z:q.group.position.z,yaw:q.group.rotation.y,accent:'#e5242b'})}mpRenderPlayers()};dc.onmessage=e=>mpOnPacket(peerId,e.data);dc.onclose=()=>{if(peerId==='host'){mpHostPeer=null;mpRole=null;mpDisconnectAll(false);toast('Host connection closed')}else{const q=mpConnections.get(peerId);if(q&&q.remoteId){mpRemovePlayer(q.remoteId);if(mpRole==='host')mpBroadcast({type:'leave',id:q.remoteId},peerId)}mpConnections.delete(peerId)}mpRenderPlayers()};pc.onconnectionstatechange=()=>{if(pc.connectionState==='failed'||pc.connectionState==='closed'){if(dc.readyState!=='closed')dc.close();if(peerId!=='host')mpConnections.delete(peerId)}}}
+async function mpCreateInvite(){if(!skylinerFreeroam)throw new Error('Freeroam only');if(mpRole==='guest')throw new Error('Guests cannot create host invites');if(mpConnections.size>=5)throw new Error('Session is full (6 runners maximum)');mpRole='host';const sessionId=mpId(),pc=new RTCPeerConnection(mpIce),dc=pc.createDataChannel('skyliner',{ordered:false,maxRetransmits:0});mpBind(sessionId,pc,dc);mpPending.set(sessionId,{pc,dc});const offer=await pc.createOffer();await pc.setLocalDescription(offer);await mpWaitIce(pc);return mpEncode({type:'offer',sessionId,description:pc.localDescription})}
+async function mpJoinInvite(code){if(!skylinerFreeroam)throw new Error('Freeroam only');const offer=mpDecode(code);if(offer.type!=='offer')throw new Error('That is not an invite');if(mpRole==='host'||mpConnections.size)mpDisconnectAll();mpRole='guest';mpLocalId=mpId();const pc=new RTCPeerConnection(mpIce),peerId='host';mpHostPeer={pc,dc:null};mpConnections.set(peerId,mpHostPeer);pc.ondatachannel=e=>{mpHostPeer.dc=e.channel;mpBind(peerId,pc,e.channel)};await pc.setRemoteDescription(new RTCSessionDescription(offer.description));const answer=await pc.createAnswer();await pc.setLocalDescription(answer);await mpWaitIce(pc);return mpEncode({type:'answer',sessionId:offer.sessionId,description:pc.localDescription})}
+async function mpCompleteInvite(code){if(mpRole!=='host')throw new Error('Create an invite first');const answer=mpDecode(code);if(answer.type!=='answer')throw new Error('That is not an answer');const pending=mpPending.get(answer.sessionId);if(!pending)throw new Error('No matching pending invite. Use the answer for one of your current invites.');await pending.pc.setRemoteDescription(new RTCSessionDescription(answer.description));mpPending.delete(answer.sessionId)}
+function mpDisconnectAll(clearRole=true){for(const q of mpConnections.values()){try{mpSend(q.dc,{type:'leave',id:mpLocalId});q.dc.close();q.pc.close()}catch(e){}}for(const q of mpPending.values())try{q.pc.close()}catch(e){}mpConnections.clear();mpPending.clear();mpHostPeer=null;for(const id of [...mpPlayers.keys()])mpRemovePlayer(id);if(clearRole){mpRole=null;mpLocalId='local'}}
+async function mpCopy(value){if(!value)return;try{await navigator.clipboard.writeText(value);toast('Code copied')}catch(e){const t=document.createElement('textarea');t.value=value;document.body.appendChild(t);t.select();try{document.execCommand('copy');toast('Code copied')}catch(_){toast('Select and copy the code manually')}t.remove()}}
+document.getElementById('mpHud').onclick=()=>menu('multiplayer');
+function mpTick(now){if(!skylinerFreeroam||!mpRole||now-mpLastSend<100)return;mpLastSend=now;const packet={type:'state',...mpLocalState()};mpBroadcast(packet);}
+// ---------- end multiplayer ----------
+
 // ---------- loop ----------
 const hud=document.getElementById('hud'),vig=document.getElementById('vig');let last=performance.now();
 function loop(now){
@@ -2174,6 +2242,7 @@ function loop(now){
   const dt=Math.min(.033,(now-last)/1000);last=now;
   const live=playing&&!done&&!mapOpen&&!layoutEditing;
   if(live){
+  if(skylinerFreeroam)mpTick(now);
   towerRelayTick(dt);
   if(!dialogueCutscene||(campaignRun&&campaignRun.index===12)){const sub=Math.hypot(v.x,v.z)>16?2:1;for(let q=0;q<sub;q++)step(dt/sub)}campaignActorsTick(dialogueCutscene?0:dt);if(dialogueCutscene){const da=dialogueActorForLine(dialogueCutscene.lines[dialogueCutscene.index]||'')||dialogueCutscene.actor;if(da){da.group.visible=true;dialogueCutscene.actor=da}}deliveryTick(dt); // courier contacts and drop-off route
   if(toastT>0){toastT-=dt;if(toastT<=0)document.getElementById('toast').style.opacity=0}
