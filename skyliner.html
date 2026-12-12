@@ -131,7 +131,6 @@ body.mouse-look,body.mouse-look canvas{cursor:none!important}
 .chapter-row{display:flex;justify-content:space-between;align-items:center;gap:.6rem;border-bottom:1px solid #d9dee1;padding:.35rem 0}
 .chapter-row small{display:block;color:#65727a}
 
-#mpHud{display:none;position:fixed;z-index:9;top:calc(1rem + var(--st));right:calc(1rem + var(--sr));margin:0;padding:.48rem .7rem;background:rgba(8,17,23,.82);border:1px solid rgba(255,255,255,.7);color:#fff;font-size:.68rem;letter-spacing:.12em;backdrop-filter:blur(8px)}
 .mp-status{padding:.55rem .7rem;background:#eef2f4;border-left:3px solid #e5242b;font-size:.75rem;font-weight:800;letter-spacing:.08em;margin:.5rem 0}
 .mp-player-list{display:grid;gap:.35rem;margin:.5rem 0 1rem;text-align:left}
 .mp-player{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.25rem .55rem;padding:.55rem .65rem;border:1px solid #d9dee1;background:#f8fafb;font-size:.82rem}.mp-player-detail{grid-column:2 / 4;color:#64717a;font-size:.68rem;font-variant-numeric:tabular-nums}.mp-tabs{display:flex;gap:.25rem;border-bottom:2px solid #d9dee1;margin:.8rem 0 .6rem}.mp-tab-btn{flex:1;margin:0;padding:.65rem .35rem;border:0;border-bottom:3px solid transparent;clip-path:none;color:#59656c;background:#eef2f4;font-size:.72rem}.mp-tab-btn[aria-selected="true"]{background:#14181b;color:#fff;border-bottom-color:#e5242b}.mp-tab-panel{padding:.2rem 0 .6rem;text-align:left}.mp-tab-panel[hidden]{display:none}.mp-host-complete{margin-top:1.1rem;padding-top:.7rem;border-top:2px solid #d9dee1}.mp-help{font-size:.75rem;color:#65727a}
@@ -162,7 +161,6 @@ body.mouse-look,body.mouse-look canvas{cursor:none!important}
 </div>
 <div id="ov"><div id="panel"><h1>SKY<span>LINER</span></h1><p><b>Ready to run</b></p><p>Loading runner interface…</p><noscript><p>JavaScript is required to play SKYLINER.</p></noscript></div></div>
 <div id="touch"><div id="jb"><div id="jk"></div></div><div class="tb" id="bj" data-t="jump">UP</div><div class="tb" id="bs" data-t="slide">DOWN</div><div class="tb" id="bt" data-t="turn">EXTRA</div><div class="tb" id="bg" data-t="gear">GEAR</div><div class="tb eq" id="bro" data-t="rope">ROPE</div><div class="tb" id="bi" data-t="interact">INTERACT</div><div class="tb" id="bv" data-t="vision">VIS</div><div class="tb" id="br" data-t="respawn">RESET</div><div class="tb sm" id="btr" data-t="trialRestart">REDO</div><div class="tb sm" id="bte" data-t="trialEnd">END</div><div class="tb" id="bp" data-t="pause">II</div></div>
-<button id="mpHud" type="button">RUNNERS · 1</button>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" crossorigin="anonymous"></script>
 <script>
 // ---------- settings ----------
@@ -1627,7 +1625,7 @@ document.addEventListener('pointerlockerror',()=>{locked=false;toast('Mouse lock
 R.domElement.addEventListener('click',()=>{if(playing&&!set.touch&&!set.cursorCam&&!locked)requestGamePointerLock()});
 function play(){
   initAudio();musicStart();if(done&&!campaignRun)reset();done=false;
-  playing=true;ovEl.style.display='none';document.getElementById('mpHud').style.display=skylinerFreeroam?'block':'none';for(const k in edge)edge[k]=false;
+  playing=true;ovEl.style.display='none';for(const k in edge)edge[k]=false;
   if(!started){started=true;t0=performance.now()}
   touchUI.style.display=set.touch?'block':'none';
   mouseFallback=!set.touch&&set.cursorCam;mouseArmed=false;mouseStickX=mouseStickY=0;
@@ -1644,7 +1642,7 @@ function pause(){
 const openGearAddons=new Set();
 function menu(view,msg){
   playing=false;for(const k in keys)keys[k]=false;touchUI.style.display='none';if(document.pointerLockElement)document.exitPointerLock();locked=false;mouseFallback=false;mouseArmed=false;mouseAim.style.display='none';document.body.classList.remove('mouse-look');
-  ovEl.style.display='flex';document.getElementById('mpHud').style.display='none';
+  ovEl.style.display='flex';
   if(view==='multiplayer'){
     if(!skylinerFreeroam){P.innerHTML='<h2>MULTIPLAYER UNAVAILABLE</h2><p>Multiplayer is only available in Freeroam.</p><button id="mpBack">Back</button>';P.querySelector('#mpBack').onclick=()=>menu('main');return}
     P.innerHTML='<h2>FREEROAM · MULTIPLAYER</h2><p>Invite-only sessions · Direct WebRTC connections · Up to 6 runners including the host.</p><div class="mp-status" id="mpStatus">'+(mpRole==='host'?'HOST SESSION':mpRole==='guest'?'CONNECTED TO HOST':'NOT CONNECTED')+'</div><nav class="mp-tabs" role="tablist" aria-label="Multiplayer sections"><button type="button" class="mp-tab-btn" data-mptab="stats" role="tab" aria-selected="true">STATS</button><button type="button" class="mp-tab-btn" data-mptab="host" role="tab" aria-selected="false">HOST</button><button type="button" class="mp-tab-btn" data-mptab="join" role="tab" aria-selected="false">JOIN</button></nav><section class="mp-tab-panel" data-mppanel="stats"><h3>RUNNER ROSTER</h3><div class="mp-player-list" id="mpPlayers"></div><p class="mp-help">Live runner status, movement speed, and city coordinates.</p></section><section class="mp-tab-panel" data-mppanel="host" hidden><h3>HOST · INVITE A RUNNER</h3><p>Create a fresh invite code for each person. Send it to them privately.</p><textarea id="mpOfferOut" rows="3" readonly placeholder="Your invite code appears here"></textarea><button id="mpCreateInvite">Create invite</button><button id="mpCopyOffer" class="alt">Copy invite</button><div class="mp-host-complete"><h3>HOST · COMPLETE CONNECTION</h3><p>When a friend sends their answer code back, paste it here.</p><textarea id="mpAnswerIn" rows="3" placeholder="Paste the friend’s SKY-ANSWER code"></textarea><button id="mpConnectAnswer">Connect runner</button></div></section><section class="mp-tab-panel" data-mppanel="join" hidden><h3>JOIN · ENTER AN INVITE</h3><p>Paste the host’s invite code to generate your answer.</p><textarea id="mpOfferIn" rows="3" placeholder="Paste your friend’s SKY-INVITE code"></textarea><button id="mpJoinOffer">Generate answer</button><textarea id="mpAnswerOut" rows="3" readonly placeholder="Your answer code appears here"></textarea><button id="mpCopyAnswer" class="alt">Copy answer</button></section><p class="mp-help">Each invite is a separate direct connection. Some network configurations may prevent a direct connection.</p><button id="mpResume">Resume Freeroam</button><button id="mpDisconnect" class="alt">Disconnect all</button><button id="mpBack" class="alt">Back to menu</button>';
@@ -2219,7 +2217,6 @@ function mpRenderPlayers(){
  const rows=[{name:character.name||'You',local:true,speed:Math.hypot(v.x,v.z),x:p.x,z:p.z},...Array.from(mpPlayers.values()).map(q=>({name:q.name||'Runner',speed:q.remoteSpeed||0,x:q.group.position.x,z:q.group.position.z}))];
  el.replaceChildren();
  rows.forEach((q,i)=>{const row=document.createElement('div');row.className='mp-player';const dot=document.createElement('span');dot.className='mp-dot';const name=document.createElement('b');name.textContent=q.name;const info=document.createElement('small');info.textContent=i===0?(mpRole==='host'?'HOST · YOU':'YOU'):'CONNECTED';const detail=document.createElement('span');detail.className='mp-player-detail';detail.textContent=Math.round(q.speed)+' m/s · '+Math.round(q.x)+', '+Math.round(q.z);row.append(dot,name,info,detail);el.appendChild(row)});
- const count=document.getElementById('mpHud');if(count)count.textContent='RUNNERS · '+rows.length;
 }
 function makeMultiplayerAvatar(name,appearance){
  const group=new THREE.Group(),materials={shirt:new THREE.MeshLambertMaterial({color:appearance.outfit||'#252b32'}),trim:new THREE.MeshLambertMaterial({color:appearance.accent||'#e5242b'}),skin:new THREE.MeshLambertMaterial({color:appearance.skin||'#d8a283'}),pants:new THREE.MeshLambertMaterial({color:({athletic:'#3a434a',stealth:'#151b22',urban:'#626b72',tech:'#1f4058'})[appearance.style]||'#3a434a'}),glove:new THREE.MeshLambertMaterial({color:0x1f2428}),shoe:new THREE.MeshLambertMaterial({color:0x15191c}),hair:new THREE.MeshLambertMaterial({color:0x25201c}),eye:new THREE.MeshBasicMaterial({color:0x17191d})};
@@ -2254,7 +2251,7 @@ async function mpJoinInvite(code){if(!skylinerFreeroam)throw new Error('Freeroam
 async function mpCompleteInvite(code){if(mpRole!=='host')throw new Error('Create an invite first');const answer=mpDecode(code);if(answer.type!=='answer')throw new Error('That is not an answer');const pending=mpPending.get(answer.sessionId);if(!pending)throw new Error('No matching pending invite. Use the answer for one of your current invites.');await pending.pc.setRemoteDescription(new RTCSessionDescription(answer.description));mpPending.delete(answer.sessionId)}
 function mpDisconnectAll(clearRole=true){for(const q of mpConnections.values()){try{mpSend(q.dc,{type:'leave',id:mpLocalId});q.dc.close();q.pc.close()}catch(e){}}for(const q of mpPending.values())try{q.pc.close()}catch(e){}mpConnections.clear();mpPending.clear();mpHostPeer=null;for(const id of [...mpPlayers.keys()])mpRemovePlayer(id);if(clearRole){mpRole=null;mpLocalId='local'}}
 async function mpCopy(value){if(!value)return;try{await navigator.clipboard.writeText(value);toast('Code copied')}catch(e){const t=document.createElement('textarea');t.value=value;document.body.appendChild(t);t.select();try{document.execCommand('copy');toast('Code copied')}catch(_){toast('Select and copy the code manually')}t.remove()}}
-document.getElementById('mpHud').onclick=()=>menu('multiplayer');
+
 function mpTick(now){if(!skylinerFreeroam||!mpRole||now-mpLastSend<100)return;mpLastSend=now;const packet={type:'state',...mpLocalState()};mpBroadcast(packet);}
 // ---------- end multiplayer ----------
 
