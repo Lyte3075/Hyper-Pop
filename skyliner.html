@@ -2202,8 +2202,11 @@ function mpDecode(code){
  const m=raw.match(/^(?:SKY[-_ ]?)?(INVITE|ANSWER):(.+)$/i);
  let payload=raw,kind=null;if(m){kind=m[1].toLowerCase();payload=m[2]}else if(/^SKY/i.test(raw))throw new Error('Code must start with SKY-INVITE: or SKY-ANSWER:');
  let o;
- try{const b64=payload.replace(/-/g,'+').replace(/_/g,'/');const binary=atob(b64.padEnd(Math.ceil(b64.length/4)*4,'='));const decoded=decodeURIComponent(Array.from(binary).map(c=>'%'+c.charCodeAt(0).toString(16).padStart(2,'0')).join(''));o=JSON.parse(decoded)}
- catch(e){try{o=JSON.parse(atob(payload.replace(/-/g,'+').replace(/_/g,'/')))}catch(_){throw new Error('Code could not be read. Copy the entire code without editing it.')}}
+ try{
+  const b64=payload.replace(/-/g,'+').replace(/_/g,'/');
+  const binary=atob(b64.padEnd(Math.ceil(b64.length/4)*4,'='));
+  try{o=JSON.parse(decodeURIComponent(binary))}catch(_){o=JSON.parse(binary)}
+ }catch(e){throw new Error('Code could not be read. Copy the entire code without editing it.')}
  if(!o||!o.sessionId||!o.description||!o.type)throw new Error('Code is incomplete or not a Skyliner connection code');
  if(kind&&((kind==='invite'&&o.type!=='offer')||(kind==='answer'&&o.type!=='answer')))throw new Error(kind==='invite'?'This is an answer code. Paste it in the host tab instead.':'This is an invite code. Paste it in the join tab instead.');
  return o
