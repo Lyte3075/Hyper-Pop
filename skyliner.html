@@ -2240,7 +2240,7 @@ function makeMultiplayerAvatar(name,appearance){
  box(.14,.16,.14,0,1.75,0,materials.skin);
  sphere(.22,.27,.2,0,1.96,-.005,materials.skin);
  sphere(.225,.12,.205,0,2.105,.012,materials.hair);
- for(const side of [-1,1])box(.035,.025,.018,side*.075,1.98,-.19,materials.eye);
+ for(const side of [-1,1])box(.035,.025,.018,side*.075,1.98,-.21,materials.eye);
  group.visible=true;S.add(group);
  return{name,group,remoteSpeed:0,avatarMaterials:materials,appearance};
 }
