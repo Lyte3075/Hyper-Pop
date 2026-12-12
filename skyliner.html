@@ -1678,6 +1678,7 @@ function menu(view,msg){
     P.querySelector('#charBack').onclick=()=>menu('main');return
   }
   if(view==='campaign'){
+    skylinerFreeroam=false;mpDisconnectAll();
     const trainingDone=localStorage.getItem('sr_tut')==='1';
     const trainingRow='<div class="chapter-row"><div><b>00 · TRAINING</b><small>TRAINING TOWER · '+(trainingDone?'COMPLETED':'REQUIRED BEFORE CHAPTER 1')+'</small></div><button class="alt" id="campaignTut">'+(trainingDone?'REPLAY':'START TUTORIAL')+'</button></div>';
     const rows=CAMPAIGN.map((m,i)=>{const unlocked=trainingDone&&(i===0||completedCampaign.includes(i-1)),done=completedCampaign.includes(i);return '<div class="chapter-row"><div><b>'+m.title+'</b><small>'+m.location+' · '+m.style+' · '+(done?'COMPLETED':unlocked?'AVAILABLE':'LOCKED')+'</small></div><button class="alt" data-chapter="'+i+'" '+(unlocked?'':'disabled')+'>'+(done?'REPLAY':unlocked?'BRIEFING':'LOCKED')+'</button></div>'}).join('');
@@ -1687,6 +1688,7 @@ function menu(view,msg){
     P.querySelector('#campaignBack').onclick=()=>menu('main');return
   }
   if(view==='briefing'){
+    skylinerFreeroam=false;mpDisconnectAll();
     const m=CAMPAIGN[selectedCampaign];
     P.innerHTML='<h2>'+m.act+'</h2><h1>'+m.title+'</h1><p><b>'+m.location+' · '+m.time+'</b></p><p><b>'+m.style+'</b></p><p class="story-copy">'+m.brief+'</p><p><b>OBJECTIVE:</b> '+m.finish+'</p><button id="beginChapter">Start mission</button><button id="briefBack" class="alt">Back</button>';
     P.querySelector('#beginChapter').onclick=()=>{skylinerFreeroam=false;mpDisconnectAll();if(localStorage.getItem('sr_tut')!=='1'){toast('Complete tutorial first');return}campaignEnemies.forEach(e=>{e.started=false;e.cursor=0;e.hit=0});chaseTrail=[];chaseClock=0;chaseRecord=0;chaseWarmup=0;resetPursuitHeli();if(campaignTutorialWasOn===null)campaignTutorialWasOn=tut.on;tut.on=false;campaignRun={index:selectedCampaign,step:1};const q=m.route[0];start.copy(q);p.copy(q);respawn.copy(q);safe.copy(q);v.set(0,0,0);yaw=0;pitch=0;mom=0;trial=null;play();beginDialogue(m.radio.slice(0,1))};
@@ -1707,6 +1709,7 @@ function menu(view,msg){
     P.querySelector('#postBack').onclick=()=>menu('main');return
   }
   if(view==='towerExpansion'){
+    skylinerFreeroam=false;mpDisconnectAll();
     const unlocked=towerUnlocked();P.innerHTML='<h2>AETHER RELAY NETWORK</h2><h1>THE MERIDIAN</h1><p class="story-copy">'+(unlocked?'The 11 campaign chapters are complete. Five dormant relays have awakened across Veyra. Restore them to expose AETHER’s original command tower.':'Complete all 11 campaign chapters to unlock the relay network.')+'</p><p><b>'+towerRelaysDone.length+'/5 RELAYS RESTORED</b></p><p>Each relay is on the roof of a major spire. Reach its beacon and interact to recover an encrypted archive and restore the signal.</p><p><b>FINAL OPERATION:</b> Climb the 276-metre AETHER Crown, breach its root core, then reach the helicopter before the tower collapses.</p><button id="towerGo" '+(unlocked?'':'disabled')+'>'+(towerFinalDone?'REPLAY THE MERIDIAN':'ENTER VEYRA')+'</button><button id="towerBack" class="alt">Back</button>';
     P.querySelector('#towerGo').onclick=()=>{towerRun=null;towerHeli.visible=false;start.copy(cityStart);p.copy(cityStart);respawn.copy(cityStart);safe.copy(cityStart);v.set(0,0,0);mom=0;trial=null;campaignRun=null;play();toast('AETHER RELAY NETWORK · RESTORE ALL FIVE RELAYS')};P.querySelector('#towerBack').onclick=()=>menu('main');return
   }
@@ -1743,9 +1746,9 @@ function menu(view,msg){
     P.querySelector('#pl').onclick=()=>{if(started&&!done)play();else menu('modes')};const mpb=P.querySelector('#mp');if(mpb)mpb.onclick=()=>menu('multiplayer');P.querySelector('#gm').onclick=()=>menu('modes');P.querySelector('#st').onclick=()=>menu('set');P.querySelector('#iv').onclick=()=>menu('inv');P.querySelector('#ch').onclick=()=>menu('character');P.querySelector('#ca').onclick=()=>menu('campaign');P.querySelector('#dl').onclick=()=>menu('deliveries');
     P.querySelector('#vs').onclick=()=>{set.vision=!set.vision;setVision();save();menu('main')};
     P.querySelector('#rt').onclick=()=>{p.copy(start);respawn.copy(start);safe.copy(start);v.set(0,0,0);trial=null;menu('main')};
-    P.querySelector('#tu').onclick=()=>{tut.on=!tut.on;if(tut.on){tut.done={};tut.ev={}}else{try{localStorage.setItem('sr_tut','1')}catch(e){}}menu('main')};
+    P.querySelector('#tu').onclick=()=>{tut.on=!tut.on;if(tut.on){skylinerFreeroam=false;mpDisconnectAll();tut.done={};tut.ev={}}else{try{localStorage.setItem('sr_tut','1')}catch(e){}}menu('main')};
     const go=vec=>{if(campaignTutorialWasOn!==null){leaveCampaignMode();campaignRun=null}start.copy(vec);p.copy(vec);respawn.copy(vec);safe.copy(vec);v.set(0,0,0);trial=null;yaw=vec===trainStart?-Math.PI/2:0;pitch=0;mom=0;play()};
-    P.querySelector('#tg').onclick=()=>go(trainStart);P.querySelector('#cg').onclick=()=>go(cityStart);
+    P.querySelector('#tg').onclick=()=>{skylinerFreeroam=false;mpDisconnectAll();go(trainStart)};P.querySelector('#cg').onclick=()=>go(cityStart);
     const ts2=P.querySelector('#ts');if(ts2)ts2.onclick=()=>{skipTutStep();play()};
     const tr=P.querySelector('#tr'),te=P.querySelector('#te');if(tr)tr.onclick=()=>{restartTrial();play()};if(te)te.onclick=()=>{endTrial();menu('main')};
     const rs=P.querySelector('#rs');if(rs)rs.onclick=()=>{reset();play()};
