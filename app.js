@@ -5,7 +5,7 @@
   var path = location.pathname;
 
   // Standalone experiences. Do not initialize Hyper-Pop globals on these pages.
-  if (/^\/(?:volitility\/volitility|skyliner|skyline-runner)\.html\/?$/.test(path)) return;
+  if (/^\/(?:volitility\/volitility|skyliner|skyline-runner|karas-ide)\.html\/?$/.test(path)) return;
   var HP_BUILD_VERSION='terminal-nav-2026-11-20-a';
   var soundtrackDisabled = document.body && document.body.dataset.noSoundtrack === 'true';
   if (!soundtrackDisabled && !document.getElementById('hp-sound-orb')) {
@@ -163,7 +163,7 @@
     async function navigateHyperPop(url,addHistory=true){
       const target=new URL(url,location.href);
       // Leave standalone experiences through a full navigation so the Hyper-Pop runtime is unloaded.
-      if (/^\/volitility\/volitility\.html\/?$/.test(target.pathname)) { location.href=target.href; return; }
+      if (/^\/(?:volitility\/volitility|karas-ide)\.html\/?$/.test(target.pathname)) { location.href=target.href; return; }
       if(target.origin!==location.origin||!target.pathname.startsWith(new URL('.',location.href).pathname)){location.href=target.href;return}
       if(target.href===currentUrl)return;
       const current=new URL(currentUrl);
