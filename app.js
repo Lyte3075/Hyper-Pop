@@ -5,8 +5,8 @@
   var path = location.pathname;
 
   // Standalone experiences. Do not initialize Hyper-Pop globals on these pages.
-  if (/^\/(?:volitility\/volitility|chess\/index|skyliner|skyline-runner|rooftop-runner|karas-ide|neon-drift)\.html\/?$/.test(path)) return;
-  var HP_BUILD_VERSION='terminal-nav-2026-11-20-a';
+  if (/\/(?:volitility\/volitility|chess\/index|skyliner|skyline-runner|rooftop-runner|karas-ide|neon-drift)\.html\/?$/i.test(path)) return;
+  var HP_BUILD_VERSION='standalone-guards-2026-12-14-b';
   var soundtrackDisabled = document.body && document.body.dataset.noSoundtrack === 'true';
   if (!soundtrackDisabled && !document.getElementById('hp-sound-orb')) {
     var fallbackStyle = document.createElement('style');
@@ -163,7 +163,7 @@
     async function navigateHyperPop(url,addHistory=true){
       const target=new URL(url,location.href);
       // Leave standalone experiences through a full navigation so the Hyper-Pop runtime is unloaded.
-      if (/^\/(?:volitility\/volitility|chess\/index|skyline-runner|skyliner|rooftop-runner|karas-ide|neon-drift)\.html\/?$/.test(target.pathname)) { location.href=target.href; return; }
+      if (/\/(?:volitility\/volitility|chess\/index|skyline-runner|skyliner|rooftop-runner|karas-ide|neon-drift)\.html\/?$/i.test(target.pathname)) { location.href=target.href; return; }
       if(target.origin!==location.origin||!target.pathname.startsWith(new URL('.',location.href).pathname)){location.href=target.href;return}
       if(target.href===currentUrl)return;
       const current=new URL(currentUrl);
