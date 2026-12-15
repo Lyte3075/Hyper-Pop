@@ -2226,15 +2226,36 @@ Welcome to the **Web IDE**!
     el.textContent = `💾 Saved (${kb} KB)`;
   }
 
+  function serializeFilesForStorage(filesMap) {
+    const out = {};
+    for (const [k, f] of Object.entries(filesMap || {})) {
+      if (!f || f.isObjectUrl || (f.isBinary && (f.size || 0) > 512 * 1024)) continue;
+      out[k] = { content: f.content, lang: f.lang, isBinary: !!f.isBinary, mime: f.mime, size: f.size };
+    }
+    return out;
+  }
+
+  function cloneFilesMap(filesMap) {
+    const out = {};
+    for (const [k, f] of Object.entries(filesMap || {})) {
+      if (f) out[k] = { ...f };
+    }
+    return out;
+  }
+
   function saveState() {
     try {
+      const serBranches = {};
+      for (const [bName, bData] of Object.entries(state.branches || {})) {
+        if (bData) serBranches[bName] = { snapshot: serializeFilesForStorage(bData.snapshot), commits: bData.commits };
+      }
       localStorage.setItem(STORAGE_KEY, JSON.stringify({
-        files: state.files,
-        committed: state.committed,
+        files: serializeFilesForStorage(state.files),
+        committed: serializeFilesForStorage(state.committed),
         commits: state.commits,
         staged: state.staged,
         branch: state.branch,
-        branches: state.branches,
+        branches: serBranches,
         stashes: state.stashes,
         tags: state.tags,
         remotes: state.remotes,
@@ -2266,8 +2287,27 @@ Welcome to the **Web IDE**!
   function isImageFilename(path) {
     return /\.(png|jpe?g|gif|webp|ico|bmp|avif|tiff?)$/i.test(path || '');
   }
+  function isVideoFilename(path) {
+    return /\.(mp4|webm|ogg|mov|m4v|ogv)$/i.test(path || '');
+  }
   function isBinaryFilename(path) {
-    return /\.(png|jpe?g|gif|webp|ico|bmp|avif|tiff?|woff2?|ttf|otf|eot|pdf|zip|tar|gz|7z|rar|mp4|mp3|wav|ogg|webm|exe|dll|so|wasm|bin)$/i.test(path || '');
+    return /\.(png|jpe?g|gif|webp|ico|bmp|avif|tiff?|woff2?|ttf|otf|eot|pdf|zip|tar|gz|7z|rar|mp4|mp3|wav|ogg|ogv|webm|mov|m4v|m4a|aac|flac|exe|dll|so|wasm|bin)$/i.test(path || '');
+  }
+  function inferMime(path, rawType) {
+    if (rawType && rawType !== 'application/octet-stream') return rawType;
+    const ext = (path.split('.').pop() || '').toLowerCase();
+    const m = {
+      mp4: 'video/mp4', m4v: 'video/mp4', webm: 'video/webm', ogg: 'video/ogg', ogv: 'video/ogg', mov: 'video/quicktime',
+      mp3: 'audio/mpeg', wav: 'audio/wav', m4a: 'audio/mp4', aac: 'audio/aac', flac: 'audio/flac',
+      png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp', ico: 'image/x-icon', bmp: 'image/bmp', avif: 'image/avif'
+    };
+    return m[ext] || rawType || 'application/octet-stream';
+  }
+  function normalizeDataUrlMime(dataUrl, mime) {
+    if (typeof dataUrl === 'string' && mime && dataUrl.startsWith('data:application/octet-stream;')) {
+      return 'data:' + mime + ';' + dataUrl.slice('data:application/octet-stream;'.length);
+    }
+    return dataUrl;
   }
 
   function detectLang(path) {
@@ -2314,14 +2354,16 @@ Welcome to the **Web IDE**!
       json: '#cbcb41', md: '#519aba', py: '#3572A5', lua: '#51a0cf', go: '#00ADD8',
       rs: '#dea584', sql: '#e38c00', sh: '#89e051', yml: '#cb171e',
       yaml: '#cb171e', c: '#555555', cpp: '#f34b7d', java: '#b07219',
-      png: '#b48ead', jpg: '#b48ead', jpeg: '#b48ead', gif: '#b48ead', webp: '#b48ead', svg: '#ffb13b', ico: '#b48ead', bmp: '#b48ead'
+      png: '#b48ead', jpg: '#b48ead', jpeg: '#b48ead', gif: '#b48ead', webp: '#b48ead', svg: '#ffb13b', ico: '#b48ead', bmp: '#b48ead',
+      mp4: '#f43f5e', webm: '#f43f5e', mov: '#f43f5e', m4v: '#f43f5e', ogv: '#f43f5e', ogg: '#f43f5e'
     };
     const labels = {
       js: 'JS', jsx: 'JX', ts: 'TS', tsx: 'TX', html: '<>', xml: 'XM',
       css: '#', scss: '#', json: '{}', md: 'M↓', py: 'PY', lua: 'LU', go: 'GO',
       rs: 'RS', sql: 'SQ', sh: '$_', yml: 'YM', yaml: 'YM', c: 'C',
       cpp: 'C+', java: 'JV',
-      png: 'IM', jpg: 'IM', jpeg: 'IM', gif: 'IM', webp: 'IM', svg: 'SV', ico: 'IC', bmp: 'IM'
+      png: 'IM', jpg: 'IM', jpeg: 'IM', gif: 'IM', webp: 'IM', svg: 'SV', ico: 'IC', bmp: 'IM',
+      mp4: 'VD', webm: 'VD', mov: 'VD', m4v: 'VD', ogv: 'VD', ogg: 'VD'
     };
     const c = colors[ext] || '#858585';
     const l = labels[ext] || '•';
@@ -3032,8 +3074,10 @@ ORDER BY total DESC;
     }
 
     const file = state.files[state.activeFile];
-    const isImgData = typeof file.content === 'string' && file.content.startsWith('data:image/');
-    const isBin = !!(file.isBinary || isImgData || isBinaryFilename(state.activeFile));
+    const mediaSrc = file.blobUrl || file.content || '';
+    const isImgData = typeof mediaSrc === 'string' && (mediaSrc.startsWith('data:image/') || (file.mime && file.mime.startsWith('image/')));
+    const isVidData = typeof mediaSrc === 'string' && (mediaSrc.startsWith('data:video/') || (file.mime && file.mime.startsWith('video/')));
+    const isBin = !!(file.isBinary || isImgData || isVidData || isBinaryFilename(state.activeFile));
     const binViewer = $('binary-viewer');
 
     if (isBin) {
@@ -3045,7 +3089,7 @@ ORDER BY total DESC;
       if (isImageFilename(state.activeFile) || isImgData) {
         binViewer.innerHTML = `
           <div style="padding:14px;border-radius:8px;border:1px solid var(--border-color);background-image:linear-gradient(45deg,#252529 25%,transparent 25%),linear-gradient(-45deg,#252529 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#252529 75%),linear-gradient(-45deg,transparent 75%,#252529 75%);background-size:16px 16px;background-position:0 0,0 8px,8px -8px,-8px 0">
-            <img id="bin-img-el" src="${file.content}" alt="${escapeHtml(state.activeFile)}" style="display:block;max-width:min(100%,680px);max-height:58vh;object-fit:contain;border-radius:4px" />
+            <img id="bin-img-el" alt="${escapeHtml(state.activeFile)}" style="display:block;max-width:min(100%,680px);max-height:58vh;object-fit:contain;border-radius:4px" />
           </div>
           <div style="font-size:12.5px;color:var(--text-muted);text-align:center">
             <strong style="color:var(--text-bright)">${escapeHtml(state.activeFile)}</strong>
@@ -3059,8 +3103,30 @@ ORDER BY total DESC;
           const m = $('bin-img-meta');
           if (m) m.textContent = ` — ${imgEl.naturalWidth} × ${imgEl.naturalHeight} px • ${kb} KB`;
         };
+        imgEl.src = mediaSrc;
         $('bin-dl-btn').addEventListener('click', exportActiveFile);
         $('status-lang').textContent = 'Image';
+      } else if (isVideoFilename(state.activeFile) || isVidData) {
+        binViewer.innerHTML = `
+          <video id="bin-vid-el" controls playsinline preload="metadata" style="display:block;max-width:min(100%,760px);max-height:58vh;border-radius:8px;border:1px solid var(--border-color);background:#000"></video>
+          <div style="font-size:12.5px;color:var(--text-muted);text-align:center">
+            <strong style="color:var(--text-bright)">${escapeHtml(state.activeFile)}</strong>
+            <span id="bin-vid-meta"> — ${escapeHtml(file.mime || 'video')} • ${kb} KB</span>
+          </div>
+          <div style="display:flex;gap:8px">
+            <button class="vscode-btn" id="bin-vid-preview-btn">Open in Preview</button>
+            <button class="vscode-btn secondary" id="bin-dl-btn">Download Video</button>
+          </div>`;
+        const vidEl = $('bin-vid-el');
+        vidEl.onloadedmetadata = () => {
+          const m = $('bin-vid-meta');
+          const dur = isFinite(vidEl.duration) ? `${vidEl.duration.toFixed(1)}s • ` : '';
+          if (m) m.textContent = ` — ${vidEl.videoWidth} × ${vidEl.videoHeight} px • ${dur}${kb} KB`;
+        };
+        vidEl.src = mediaSrc;
+        $('bin-vid-preview-btn').addEventListener('click', previewSingleFile);
+        $('bin-dl-btn').addEventListener('click', exportActiveFile);
+        $('status-lang').textContent = 'Video';
       } else {
         binViewer.innerHTML = `
           <div style="font-size:32px">📦</div>
@@ -3427,9 +3493,16 @@ ORDER BY total DESC;
           return;
         }
         if (isBinaryFilename(item.path)) {
-          const blob = await rawRes.blob();
-          const dataUrl = await blobToDataUrl(blob);
-          fetchedFiles[item.path] = { content: dataUrl, lang: 'binary', isBinary: true, mime: blob.type || 'application/octet-stream', size: blob.size };
+          const rawBlob = await rawRes.blob();
+          const mime = inferMime(item.path, rawBlob.type);
+          const typedBlob = rawBlob.type === mime ? rawBlob : new Blob([rawBlob], { type: mime });
+          if (isVideoFilename(item.path) || typedBlob.size > 512 * 1024) {
+            const blobUrl = URL.createObjectURL(typedBlob);
+            fetchedFiles[item.path] = { content: '', blobUrl, blob: typedBlob, lang: 'binary', isBinary: true, isObjectUrl: true, mime, size: typedBlob.size };
+          } else {
+            const dataUrl = normalizeDataUrlMime(await blobToDataUrl(typedBlob), mime);
+            fetchedFiles[item.path] = { content: dataUrl, lang: 'binary', isBinary: true, mime, size: typedBlob.size };
+          }
         } else {
           const text = await rawRes.text();
           fetchedFiles[item.path] = { content: text, lang: detectLang(item.path) };
@@ -3446,14 +3519,14 @@ ORDER BY total DESC;
       if (!count) return { err: 'fatal: failed to download repository files.' };
 
       state.files = fetchedFiles;
-      state.committed = JSON.parse(JSON.stringify(fetchedFiles));
+      state.committed = cloneFilesMap(fetchedFiles);
       state.staged = [];
       state.dirty = {};
       state.branch = branch;
       state.remotes.origin = `https://github.com/${gh.owner}/${gh.repo}.git`;
       const hash = (treeData.sha || Math.random().toString(16).slice(2, 9)).slice(0, 7);
       state.commits = [{ hash, msg: `Cloned ${gh.owner}/${gh.repo}@${branch}`, branch, date: new Date().toLocaleTimeString() }];
-      state.branches = { [branch]: { snapshot: JSON.parse(JSON.stringify(fetchedFiles)), commits: [...state.commits] } };
+      state.branches = { [branch]: { snapshot: cloneFilesMap(fetchedFiles), commits: [...state.commits] } };
       const allPaths = Object.keys(fetchedFiles).sort();
       const entryPriority = [
         k => /^src\/App\.(jsx|tsx|vue|js|ts)$/i.test(k),
@@ -3994,8 +4067,12 @@ ORDER BY total DESC;
     if (file.lang === 'markdown') return renderMarkdownHtml(file.content);
     if (file.lang === 'html') return file.content;
     if (file.isBinary) {
-      if (/^(png|jpe?g|gif|webp|ico|bmp)$/i.test(ext)) {
-        return `<!DOCTYPE html><html><body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#141416;color:#e4e4e7;font-family:sans-serif"><div style="text-align:center;padding:16px"><img src="${file.content}" style="max-width:90vw;max-height:80vh;border-radius:8px;border:1px solid #2e2e34"/><div style="margin-top:8px;font-size:12px;color:#a1a1aa">${escapeHtml(path)} (${((file.size || 0)/1024).toFixed(1)} KB)</div></div></body></html>`;
+      const mediaSrc = file.blobUrl || file.content || '';
+      if (isImageFilename(path) || mediaSrc.startsWith('data:image/') || (file.mime && file.mime.startsWith('image/'))) {
+        return `<!DOCTYPE html><html><body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#141416;color:#e4e4e7;font-family:sans-serif"><div style="text-align:center;padding:16px"><img src="${mediaSrc}" style="max-width:90vw;max-height:80vh;border-radius:8px;border:1px solid #2e2e34"/><div style="margin-top:8px;font-size:12px;color:#a1a1aa">${escapeHtml(path)} (${((file.size || 0)/1024).toFixed(1)} KB)</div></div></body></html>`;
+      }
+      if (isVideoFilename(path) || mediaSrc.startsWith('data:video/') || (file.mime && file.mime.startsWith('video/'))) {
+        return `<!DOCTYPE html><html><body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#141416;color:#e4e4e7;font-family:sans-serif"><div style="text-align:center;padding:16px"><video controls autoplay playsinline src="${mediaSrc}" style="max-width:92vw;max-height:80vh;border-radius:8px;border:1px solid #2e2e34;background:#000"></video><div style="margin-top:8px;font-size:12px;color:#a1a1aa">${escapeHtml(path)} (${((file.size || 0)/1024).toFixed(1)} KB)</div></div></body></html>`;
       }
       return `<!DOCTYPE html><html><body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#141416;color:#e4e4e7;font-family:sans-serif"><div style="text-align:center;padding:20px"><h3>Binary File: ${escapeHtml(path)}</h3><p style="color:#a1a1aa">${escapeHtml(file.mime || 'application/octet-stream')} — ${((file.size || 0)/1024).toFixed(1)} KB</p></div></body></html>`;
     }
@@ -4165,8 +4242,19 @@ ORDER BY total DESC;
     doc = doc.replace(/<img\b([^>]*)src=["']([^"']+)["']([^>]*)>/gi, (m, pre, src, post) => {
       const f = state.files[norm(src)];
       if (!f) return m;
-      const val = f.isBinary ? f.content : ('data:image/svg+xml;utf8,' + encodeURIComponent(f.content));
+      const val = f.isBinary ? (f.blobUrl || f.content) : ('data:image/svg+xml;utf8,' + encodeURIComponent(f.content));
       return `<img${pre}src="${val}"${post}>`;
+    });
+    doc = doc.replace(/<(video|source|audio)\b([^>]*)src=["']([^"']+)["']([^>]*)>/gi, (m, tag, pre, src, post) => {
+      const f = state.files[norm(src)];
+      if (!f || !f.isBinary) return m;
+      return `<${tag}${pre}src="${f.blobUrl || f.content}"${post}>`;
+    });
+    doc = doc.replace(/<video\b([^>]*)poster=["']([^"']+)["']([^>]*)>/gi, (m, pre, poster, post) => {
+      const f = state.files[norm(poster)];
+      if (!f) return m;
+      const val = f.isBinary ? (f.blobUrl || f.content) : ('data:image/svg+xml;utf8,' + encodeURIComponent(f.content));
+      return `<video${pre}poster="${val}"${post}>`;
     });
     // Include any unlinked workspace CSS files and non-config JS files so all-files preview works seamlessly
     const linkedPaths = new Set();
@@ -4568,7 +4656,9 @@ ORDER BY total DESC;
     const file = state.files[state.activeFile];
     const name = state.activeFile.split('/').pop();
     let blob;
-    if (file.isBinary && typeof file.content === 'string' && file.content.includes(';base64,')) {
+    if (file.blob) {
+      blob = file.blob;
+    } else if (file.isBinary && typeof file.content === 'string' && file.content.includes(';base64,')) {
       const b64 = file.content.split(';base64,')[1];
       const bin = atob(b64);
       const bytes = new Uint8Array(bin.length);
@@ -4597,23 +4687,25 @@ ORDER BY total DESC;
     return (c ^ 0xffffffff) >>> 0;
   }
 
-  function exportWorkspaceZip() {
+  async function exportWorkspaceZip() {
     const enc = new TextEncoder();
     const localParts = [];
     const centralParts = [];
     let offset = 0;
     const entries = Object.entries(state.files);
 
-    entries.forEach(([path, file]) => {
+    for (const [path, file] of entries) {
       const nameBytes = enc.encode(path);
       let dataBytes;
-      if (file.isBinary && typeof file.content === 'string' && file.content.includes(';base64,')) {
+      if (file.blob) {
+        dataBytes = new Uint8Array(await file.blob.arrayBuffer());
+      } else if (file.isBinary && typeof file.content === 'string' && file.content.includes(';base64,')) {
         const b64 = file.content.split(';base64,')[1];
         const bin = atob(b64);
         dataBytes = new Uint8Array(bin.length);
         for (let i = 0; i < bin.length; i++) dataBytes[i] = bin.charCodeAt(i);
       } else {
-        dataBytes = enc.encode(file.content);
+        dataBytes = enc.encode(file.content || '');
       }
       const crc = crc32(dataBytes);
 
@@ -4644,7 +4736,7 @@ ORDER BY total DESC;
 
       centralParts.push(new Uint8Array(ch), nameBytes);
       offset += 30 + nameBytes.length + dataBytes.length;
-    });
+    }
 
     const centralSize = centralParts.reduce((a, b) => a + b.length, 0);
     const eocd = new ArrayBuffer(22);
@@ -4957,10 +5049,18 @@ ORDER BY total DESC;
       });
       for (const f of files) {
         const targetPath = (f.webkitRelativePath || f.name).replace(/^\/+/, '');
-        const isImgOrBin = isBinaryFilename(targetPath) || (f.type && f.type.startsWith('image/') && !targetPath.toLowerCase().endsWith('.svg'));
+        const isImgOrBin = isBinaryFilename(targetPath) || (f.type && (f.type.startsWith('image/') || f.type.startsWith('video/') || f.type.startsWith('audio/')) && !targetPath.toLowerCase().endsWith('.svg'));
         if (isImgOrBin) {
-          const dataUrl = await readAsDataUrl(f);
-          state.files[targetPath] = { content: dataUrl, lang: 'binary', isBinary: true, mime: f.type || 'application/octet-stream', size: f.size };
+          const mime = inferMime(targetPath, f.type);
+          if (state.files[targetPath]?.blobUrl) URL.revokeObjectURL(state.files[targetPath].blobUrl);
+          if (isVideoFilename(targetPath) || mime.startsWith('video/') || mime.startsWith('audio/') || f.size > 512 * 1024) {
+            const typedBlob = f.type === mime ? f : new Blob([f], { type: mime });
+            const blobUrl = URL.createObjectURL(typedBlob);
+            state.files[targetPath] = { content: '', blobUrl, blob: typedBlob, lang: 'binary', isBinary: true, isObjectUrl: true, mime, size: f.size };
+          } else {
+            const dataUrl = normalizeDataUrlMime(await readAsDataUrl(f), mime);
+            state.files[targetPath] = { content: dataUrl, lang: 'binary', isBinary: true, mime, size: f.size };
+          }
         } else {
           const text = await f.text();
           state.files[targetPath] = { content: text, lang: detectLang(targetPath) };
