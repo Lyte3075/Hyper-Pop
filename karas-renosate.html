@@ -1,0 +1,4201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<title>Kara's Renosate</title>
+<style>
+  :root {
+    --bg-0: #0d0d0f;
+    --bg-1: #141418;
+    --bg-2: #1b1b21;
+    --bg-3: #24242d;
+    --accent: #e01b24;
+    --accent-2: #ff2d3f;
+    --text: #f1f1f4;
+    --text-dim: #9494a3;
+    --border: #2c2c38;
+    --grid-line: #23232e;
+    --success: #22c55e;
+    --warning: #f59e0b;
+    --radius: 6px;
+    --pad: 8px;
+    --font-size: 13.5px;
+    --ui-scale: 1;
+    --glow-intensity: 0.45;
+    --font-sans: "Inter", "SF Pro Display", "SF Pro Text", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+    }
+  }
+
+  * { box-sizing: border-box; scrollbar-width: thin; scrollbar-color: var(--bg-3) var(--bg-0); }
+  ::-webkit-scrollbar { width: 7px; height: 7px; }
+  ::-webkit-scrollbar-track { background: var(--bg-0); }
+  ::-webkit-scrollbar-thumb { background: var(--bg-3); border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+  html, body {
+    margin: 0; padding: 0; height: 100%; width: 100%;
+    background: var(--bg-0); color: var(--text);
+    font-family: var(--font-sans); font-size: calc(var(--font-size) * var(--ui-scale));
+    -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility; letter-spacing: 0.01em;
+    overflow: hidden; user-select: none;
+  }
+
+  button, input, select, textarea {
+    font-family: inherit; font-size: inherit; color: var(--text);
+    background: var(--bg-2); border: 1px solid var(--border);
+    border-radius: var(--radius); outline: none;
+  }
+  button {
+    cursor: pointer; padding: 5px 10px; display: inline-flex; align-items: center;
+    justify-content: center; gap: 5px; transition: background 0.12s, border-color 0.12s, box-shadow 0.12s;
+  }
+  button:hover { background: var(--bg-3); border-color: #3d3d4e; }
+  button:focus-visible, input:focus-visible, select:focus-visible {
+    outline: 2px solid var(--accent-2); outline-offset: 1px;
+  }
+  button.active, button.primary {
+    background: var(--accent); border-color: var(--accent-2); color: #fff;
+    box-shadow: 0 0 calc(14px * var(--glow-intensity)) rgba(224, 27, 36, var(--glow-intensity));
+  }
+  button.primary:hover { background: var(--accent-2); }
+  button.icon-btn { min-width: 34px; min-height: 34px; padding: 4px 8px; }
+  .tabular { font-variant-numeric: tabular-nums; font-family: var(--font-mono); }
+
+  /* App Shell */
+  #app {
+    display: flex; flex-direction: column; height: 100vh; width: 100vw; overflow: auto;
+  }
+
+  /* Top Bar */
+  #topbar {
+    display: flex; align-items: center; gap: 4px; flex-wrap: nowrap;
+    overflow-x: auto; overflow-y: hidden;
+    background: var(--bg-1); border-bottom: 1px solid var(--border);
+    padding: 5px 8px; height: 50px; flex-shrink: 0; z-index: 20;
+  }
+  .brand {
+    display: flex; align-items: center; gap: 6px; font-weight: 700; letter-spacing: 0.2px;
+    padding-right: 6px; border-right: 1px solid var(--border); white-space: nowrap; flex-shrink: 0;
+  }
+  .brand-dot {
+    width: 11px; height: 11px; border-radius: 50%; background: var(--accent-2);
+    box-shadow: 0 0 calc(12px * var(--glow-intensity)) var(--accent-2);
+  }
+  .transport-group {
+    display: flex; align-items: center; gap: 4px; background: var(--bg-0);
+    padding: 3px; border-radius: var(--radius); border: 1px solid var(--border);
+  }
+  .transport-btn { min-width: 34px; min-height: 34px; font-weight: 600; font-size: 13px; padding: 4px 6px; }
+  .lcd-box {
+    display: flex; align-items: center; gap: 6px; background: var(--bg-0);
+    border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 3px 7px; min-height: 36px; flex-shrink: 0;
+  }
+  .lcd-item { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.1; }
+  .lcd-label { font-size: 9px; text-transform: uppercase; color: var(--text-dim); letter-spacing: 0.6px; }
+  .lcd-val { font-size: 14px; font-weight: 700; color: var(--accent-2); }
+  .lcd-input {
+    width: 54px; background: transparent; border: none; color: var(--accent-2);
+    font-weight: 700; font-family: var(--font-mono); font-size: 14px; padding: 0;
+  }
+  .top-spacer { flex: 1; min-width: 8px; }
+  .top-actions { display: flex; align-items: center; gap: 4px; flex-wrap: nowrap; flex-shrink: 0; }
+  .top-actions button { padding: 4px 7px; font-size: 12px; }
+  #master-meter-canvas {
+    width: 52px; height: 24px; background: var(--bg-0); border: 1px solid var(--border);
+    border-radius: 4px;
+  }
+
+  /* Main Workspace Grid */
+  #workspace {
+    flex: 1; display: flex; min-height: 0; overflow: hidden; position: relative;
+  }
+  #workspace.browser-right { flex-direction: row-reverse; }
+
+  /* Sidebar Browser */
+  #browser-panel {
+    width: 260px; min-width: 180px; max-width: 480px;
+    background: var(--bg-1); border-right: 1px solid var(--border);
+    display: flex; flex-direction: column; min-height: 0; flex-shrink: 0;
+  }
+  #workspace.browser-right #browser-panel { border-right: none; border-left: 1px solid var(--border); }
+  #browser-panel.collapsed { display: none; }
+
+  .panel-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 6px 10px; background: var(--bg-2); border-bottom: 1px solid var(--border);
+    font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px;
+    flex-shrink: 0;
+  }
+  .browser-tabs {
+    display: flex; border-bottom: 1px solid var(--border); background: var(--bg-1);
+    overflow-x: auto; flex-shrink: 0;
+  }
+  .browser-tab {
+    flex: 1; padding: 6px 4px; font-size: 11px; border: none; border-radius: 0;
+    background: transparent; color: var(--text-dim); border-bottom: 2px solid transparent;
+    white-space: nowrap;
+  }
+  .browser-tab.active { color: var(--text); border-bottom-color: var(--accent-2); background: var(--bg-2); }
+  .browser-search-wrap { padding: 6px 8px; border-bottom: 1px solid var(--border); flex-shrink: 0; }
+  .browser-search-wrap input { width: 100%; padding: 5px 8px; background: var(--bg-0); }
+  .browser-list {
+    flex: 1; overflow-y: auto; padding: var(--pad); display: flex; flex-direction: column; gap: 4px;
+  }
+  .browser-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    padding: 6px 8px; background: var(--bg-2); border: 1px solid var(--border);
+    border-radius: var(--radius); cursor: grab; font-size: 12px;
+  }
+  .browser-item:hover { border-color: var(--accent); background: var(--bg-3); }
+  .browser-item-info { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+  .browser-item-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 500; }
+  .browser-item-sub { font-size: 10px; color: var(--text-dim); }
+  .wave-thumb { width: 64px; height: 22px; background: var(--bg-0); border-radius: 3px; flex-shrink: 0; }
+
+  /* Splitters */
+  .splitter-v {
+    width: 5px; background: var(--bg-0); cursor: col-resize; flex-shrink: 0;
+    border-left: 1px solid var(--border); border-right: 1px solid var(--border);
+    transition: background 0.15s;
+  }
+  .splitter-v:hover, .splitter-v.dragging { background: var(--accent); }
+  .splitter-h {
+    height: 5px; background: var(--bg-0); cursor: row-resize; flex-shrink: 0;
+    border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+    transition: background 0.15s;
+  }
+  .splitter-h:hover, .splitter-h.dragging { background: var(--accent); }
+
+  /* Center Area */
+  #center-column {
+    flex: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden;
+  }
+  #center-tabs {
+    display: flex; align-items: center; gap: 2px; background: var(--bg-1);
+    border-bottom: 1px solid var(--border); padding: 4px 8px 0; flex-shrink: 0;
+    overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch;
+  }
+  .view-tab {
+    padding: 7px 14px; border: 1px solid transparent; border-bottom: none;
+    border-radius: var(--radius) var(--radius) 0 0; background: transparent;
+    color: var(--text-dim); font-weight: 600; font-size: 12px; white-space: nowrap;
+  }
+  .view-tab.active {
+    background: var(--bg-2); color: var(--text); border-color: var(--border);
+    box-shadow: inset 0 2px 0 var(--accent-2);
+  }
+  #center-views {
+    flex: 1; position: relative; min-height: 0; overflow: hidden; background: var(--bg-0);
+  }
+  .view-pane {
+    position: absolute; inset: 0; display: none; flex-direction: column; min-height: 0; overflow: auto;
+  }
+  .view-pane.active { display: flex; }
+
+  /* Docked Bottom Mixer */
+  #bottom-dock {
+    height: 230px; min-height: 140px; max-height: 60vh;
+    background: var(--bg-1); border-top: 1px solid var(--border);
+    display: flex; flex-direction: column; flex-shrink: 0;
+  }
+  #bottom-dock.collapsed { display: none; }
+
+  /* Channel Rack */
+  .rack-toolbar, .editor-toolbar {
+    display: flex; align-items: center; gap: 8px; padding: 6px 10px; flex-wrap: wrap;
+    background: var(--bg-2); border-bottom: 1px solid var(--border); flex-shrink: 0;
+  }
+  .rack-list {
+    flex: 1; overflow: auto; padding: var(--pad); display: flex; flex-direction: column; gap: 6px;
+  }
+  .rack-row {
+    display: flex; align-items: center; gap: 8px; padding: 6px 8px;
+    background: var(--bg-1); border: 1px solid var(--border); border-radius: var(--radius);
+    overflow-x: auto; flex-shrink: 0;
+  }
+  .rack-row.selected { border-color: var(--accent); box-shadow: inset 3px 0 0 var(--accent-2); }
+  .rack-controls {
+    display: flex; align-items: center; gap: 6px; width: 250px; flex-shrink: 0;
+  }
+  .rack-name-btn {
+    flex: 1; text-align: left; justify-content: flex-start; font-weight: 600;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 5px 8px;
+  }
+  .mute-led {
+    width: 14px; height: 14px; border-radius: 50%; padding: 0; min-width: 14px;
+    background: var(--success); border: 1px solid #000;
+  }
+  .mute-led.muted { background: #3b3b48; }
+  .steps-grid {
+    display: grid; gap: 3px; flex: 1; min-width: 320px; align-items: center;
+  }
+  .step-btn {
+    height: 28px; min-width: 16px; padding: 0; border-radius: 3px;
+    background: var(--bg-2); border: 1px solid var(--border); position: relative;
+  }
+  .step-btn.beat-alt { background: #22222c; }
+  .step-btn.on {
+    background: var(--accent); border-color: var(--accent-2);
+    box-shadow: 0 0 calc(8px * var(--glow-intensity)) var(--accent);
+  }
+  .step-btn.playhead { outline: 2px solid #fff; outline-offset: -2px; }
+  .step-vel-bar {
+    position: absolute; bottom: 0; left: 0; right: 0; background: rgba(255,255,255,0.35);
+    pointer-events: none;
+  }
+
+  /* Canvas Editors (Piano Roll & Playlist) */
+  .canvas-wrap {
+    flex: 1; position: relative; min-height: 0; overflow: auto;
+    background: var(--bg-0); touch-action: pan-x pan-y; -webkit-overflow-scrolling: touch;
+  }
+  .canvas-wrap canvas {
+    display: block; position: sticky; left: 0; top: 0; width: 100%; height: 100%;
+    touch-action: none;
+  }
+  .canvas-wrap.pan-mode canvas { touch-action: pan-x pan-y; cursor: grab; }
+  .canvas-scroll-spacer { position: absolute; top: 0; left: 0; pointer-events: none; }
+
+  /* Mixer */
+  .mixer-container {
+    flex: 1; display: flex; min-height: 0; overflow: hidden;
+  }
+  .mixer-strips {
+    flex: 1; display: flex; gap: 4px; padding: 8px; overflow-x: auto; align-items: stretch;
+  }
+  .mixer-strip {
+    width: 78px; min-width: 78px; background: var(--bg-2); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 6px 4px; display: flex; flex-direction: column;
+    align-items: center; gap: 5px; cursor: pointer;
+  }
+  .mixer-strip.selected { border-color: var(--accent-2); background: var(--bg-3); }
+  .mixer-strip-name { font-size: 11px; font-weight: 600; text-align: center; width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .mixer-fader-wrap {
+    flex: 1; display: flex; align-items: center; gap: 4px; min-height: 80px; width: 100%; justify-content: center;
+  }
+  .mixer-fader {
+    writing-mode: vertical-lr; direction: rtl; width: 22px; height: 100%; min-height: 75px;
+    accent-color: var(--accent-2); cursor: ns-resize;
+  }
+  .mixer-meter { width: 8px; height: 100%; min-height: 75px; background: var(--bg-0); border-radius: 2px; border: 1px solid var(--border); }
+  .mixer-fx-rack {
+    width: 280px; min-width: 240px; background: var(--bg-1); border-left: 1px solid var(--border);
+    display: flex; flex-direction: column; overflow-y: auto; padding: 8px; gap: 6px;
+  }
+  .fx-slot {
+    background: var(--bg-2); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 6px 8px; display: flex; flex-direction: column; gap: 6px;
+  }
+  .fx-slot-head { display: flex; align-items: center; justify-content: space-between; gap: 4px; font-weight: 600; font-size: 12px; }
+  .fx-params { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; font-size: 11px; }
+  .fx-param { display: flex; flex-direction: column; gap: 2px; }
+  .fx-param input[type="range"] { width: 100%; accent-color: var(--accent-2); }
+
+  /* Plugins & Custom Panels */
+  .plugin-grid {
+    flex: 1; overflow-y: auto; padding: 12px; display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 10px; align-content: start;
+  }
+  .plugin-card {
+    background: var(--bg-1); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 12px; display: flex; flex-direction: column; gap: 8px;
+  }
+  .badge {
+    display: inline-block; padding: 2px 6px; border-radius: 4px; font-size: 10px;
+    text-transform: uppercase; background: var(--bg-3); color: var(--text-dim); font-weight: 600;
+  }
+  .badge.accent { background: rgba(224,27,36,0.2); color: var(--accent-2); border: 1px solid var(--accent); }
+
+  /* Status Bar */
+  #statusbar {
+    height: 26px; background: var(--bg-1); border-top: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; padding: 0 10px;
+    font-size: 11px; color: var(--text-dim); flex-shrink: 0; gap: 12px;
+  }
+
+  @keyframes recPulse {
+    0%, 100% { box-shadow: 0 0 6px var(--accent-2); }
+    50% { box-shadow: 0 0 18px var(--accent-2); }
+  }
+  #btn-rec.active { animation: recPulse 1s infinite; }
+
+  /* BandLab-style Playlist Track Headers */
+  .playlist-body { flex: 1; display: flex; min-height: 0; overflow-y: auto; overflow-x: hidden; }
+  .playlist-headers {
+    width: 170px; min-width: 150px; background: var(--bg-1); border-right: 1px solid var(--border);
+    display: flex; flex-direction: column; flex-shrink: 0; overflow-y: auto; overflow-x: hidden;
+  }
+  .playlist-headers-top {
+    height: 26px; background: var(--bg-2); border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; padding: 0 8px; font-size: 11px; font-weight: 600; color: var(--text-dim);
+  }
+  .playlist-track-hdr {
+    height: 52px; border-bottom: 1px solid var(--border); padding: 4px 8px;
+    display: flex; flex-direction: column; justify-content: center; gap: 4px;
+  }
+  .playlist-track-hdr-top { display: flex; align-items: center; justify-content: space-between; gap: 4px; font-size: 11px; font-weight: 600; }
+  .playlist-track-hdr-ctrls { display: flex; align-items: center; gap: 4px; }
+  .mini-btn { padding: 1px 5px; font-size: 10px; min-width: 20px; }
+
+  /* Virtual Piano & Drum Pad Dock */
+  #instrument-dock {
+    height: 150px; background: var(--bg-1); border-top: 1px solid var(--border);
+    display: flex; flex-direction: column; flex-shrink: 0; z-index: 15;
+  }
+  #instrument-dock.collapsed { display: none; }
+  .inst-dock-bar {
+    display: flex; align-items: center; gap: 8px; padding: 4px 10px;
+    background: var(--bg-2); border-bottom: 1px solid var(--border); flex-wrap: wrap;
+  }
+  .piano-keys-wrap {
+    flex: 1; position: relative; display: flex; overflow-x: auto; overflow-y: hidden;
+    background: #0a0a0d; padding: 4px 8px; user-select: none; touch-action: none;
+  }
+  .piano-keyboard { position: relative; display: flex; height: 100%; min-width: 680px; flex: 1; }
+  .pkey-white {
+    flex: 1; height: 100%; background: #ececf2; color: #1a1a22; border: 1px solid #888899;
+    border-radius: 0 0 4px 4px; display: flex; flex-direction: column; justify-content: flex-end;
+    align-items: center; padding-bottom: 6px; font-size: 10px; font-weight: 600; cursor: pointer;
+    position: relative; z-index: 1;
+  }
+  .pkey-white.pressed { background: var(--accent-2); color: #fff; }
+  .pkey-black {
+    position: absolute; top: 0; width: 2.6%; height: 62%; background: #18181f; color: #ccc;
+    border: 1px solid #000; border-radius: 0 0 4px 4px; z-index: 2; cursor: pointer;
+    display: flex; align-items: flex-end; justify-content: center; padding-bottom: 4px; font-size: 9px;
+  }
+  .pkey-black.pressed { background: var(--accent); color: #fff; }
+  .drum-pads-grid {
+    flex: 1; display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; padding: 8px; overflow-y: auto;
+  }
+  .drum-pad {
+    background: var(--bg-2); border: 1px solid var(--border); border-radius: var(--radius);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 600; cursor: pointer; min-height: 44px;
+  }
+  .drum-pad:hover { border-color: var(--accent); }
+  .drum-pad.pressed { background: var(--accent); color: #fff; box-shadow: 0 0 12px var(--accent); }
+
+  /* Mobile Bottom Nav */
+  #mobile-nav {
+    display: none; background: var(--bg-1); border-top: 1px solid var(--border);
+    height: 52px; flex-shrink: 0;
+  }
+  #mobile-nav button {
+    flex: 1; border: none; border-radius: 0; background: transparent; color: var(--text-dim);
+    font-size: 11px; flex-direction: column; gap: 2px; padding: 4px;
+  }
+  #mobile-nav button.active { color: var(--accent-2); background: var(--bg-2); }
+
+  @media (max-width: 768px) {
+    #browser-panel, .splitter-v, .splitter-h, #bottom-dock { display: none !important; }
+    #browser-panel.mobile-open {
+      display: flex !important; position: fixed; inset: 52px 0 52px 0; width: 100% !important; max-width: 100%; z-index: 40;
+    }
+    #mobile-nav { display: flex; }
+    .brand-title { display: none; }
+    .mixer-fx-rack { width: 200px; min-width: 180px; }
+  }
+
+  /* Modals & Toasts */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.68); z-index: 100;
+    display: none; align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: var(--bg-1); border: 1px solid var(--border); border-radius: calc(var(--radius) + 2px);
+    width: 100%; max-width: 680px; max-height: 88vh; display: flex; flex-direction: column;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.7);
+  }
+  .modal-head {
+    display: flex; align-items: center; justify-content: space-between; padding: 12px 16px;
+    border-bottom: 1px solid var(--border); font-weight: 700; font-size: 15px;
+  }
+  .modal-body { padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+  .modal-foot {
+    padding: 10px 16px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 8px;
+  }
+  .form-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
+  .field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; }
+  .field label { color: var(--text-dim); font-size: 11px; }
+  .field input[type="color"] { width: 100%; height: 32px; padding: 2px; cursor: pointer; }
+  .field input[type="range"] { width: 100%; accent-color: var(--accent-2); }
+
+  #toast-container {
+    position: fixed; bottom: 36px; right: 16px; z-index: 200;
+    display: flex; flex-direction: column; gap: 6px; pointer-events: none;
+  }
+  .toast {
+    background: var(--bg-2); border: 1px solid var(--border); border-left: 4px solid var(--accent-2);
+    color: var(--text); padding: 9px 14px; border-radius: var(--radius); font-size: 12px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.5); pointer-events: auto; max-width: 340px;
+  }
+  .toast.error { border-left-color: #ef4444; }
+  .toast.success { border-left-color: var(--success); }
+
+  .empty-state {
+    padding: 24px; text-align: center; color: var(--text-dim); border: 1px dashed var(--border);
+    border-radius: var(--radius); margin: 12px; font-size: 12px;
+  }
+  .onboarding-banner {
+    background: linear-gradient(90deg, rgba(224,27,36,0.18), rgba(20,20,24,0.95));
+    border-bottom: 1px solid var(--accent); padding: 6px 12px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12px;
+  }
+  .progress-bar-wrap {
+    width: 100%; height: 10px; background: var(--bg-0); border-radius: 5px; overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .progress-bar-fill { height: 100%; width: 0%; background: var(--accent-2); transition: width 0.1s; }
+  code.inline { background: var(--bg-0); padding: 1px 5px; border-radius: 3px; font-family: var(--font-mono); font-size: 11px; }
+  pre.code-block {
+    background: var(--bg-0); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 10px; overflow-x: auto; font-family: var(--font-mono); font-size: 11px; margin: 0;
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- Onboarding Banner -->
+  <div id="onboarding-banner" class="onboarding-banner" role="region" aria-label="Quick Start" style="display:none;">
+    <span><strong>Try this:</strong> Press <kbd>Space</kbd> or click <strong>Play</strong> to hear the demo track, toggle steps in the Channel Rack, or open <strong>Piano Roll</strong> to draw notes.</span>
+    <button id="btn-dismiss-onboarding" aria-label="Dismiss quick start">Got it</button>
+  </div>
+
+  <!-- Top Transport & Toolbar -->
+  <header id="topbar" role="banner">
+    <div class="brand">
+      <span class="brand-dot" aria-hidden="true"></span>
+      <span class="brand-title">Kara's Renosate</span>
+    </div>
+
+    <div class="transport-group" role="group" aria-label="Transport Controls">
+      <button id="btn-play" class="transport-btn" title="Play / Pause (Space)" aria-label="Play or Pause">&#9654;</button>
+      <button id="btn-stop" class="transport-btn" title="Stop (S)" aria-label="Stop">&#9632;</button>
+      <button id="btn-rec" class="transport-btn" title="Record Arm (R)" aria-label="Record Arm">&#9679;</button>
+      <button id="btn-loop" class="transport-btn active" title="Loop Toggle (L)" aria-label="Toggle Loop">&#8634;</button>
+      <button id="btn-metronome" class="transport-btn" title="Metronome Click" aria-label="Toggle Metronome" style="font-size:12px;">&#9201;</button>
+      <button id="btn-mic-rec" class="transport-btn" title="Record Audio from Microphone" aria-label="Record Microphone" style="font-size:12px;">&#127908;</button>
+      <button id="btn-mode" class="transport-btn" title="Toggle Pattern / Song Mode (M)" aria-label="Pattern or Song Mode" style="font-size:11px;padding:0 8px;">PAT</button>
+    </div>
+
+    <div class="lcd-box" aria-label="Project Timing and Tempo">
+      <div class="lcd-item">
+        <span class="lcd-label">Position</span>
+        <span id="lcd-pos" class="lcd-val tabular">1:1:00</span>
+      </div>
+      <div class="lcd-item">
+        <label class="lcd-label" for="input-bpm">BPM</label>
+        <input id="input-bpm" class="lcd-input tabular" type="number" min="40" max="240" value="124" title="Tempo (BPM)">
+      </div>
+      <div class="lcd-item">
+        <label class="lcd-label" for="select-timesig">Sig</label>
+        <select id="select-timesig" style="background:transparent;border:none;color:var(--accent-2);font-weight:700;padding:0;" title="Time Signature">
+          <option value="4/4">4/4</option>
+          <option value="3/4">3/4</option>
+          <option value="6/8">6/8</option>
+        </select>
+      </div>
+      <div class="lcd-item">
+        <label class="lcd-label" for="input-swing">Swing</label>
+        <input id="input-swing" class="lcd-input tabular" type="number" min="0" max="80" value="10" style="width:40px;" title="Swing %">
+      </div>
+    </div>
+
+    <div class="lcd-box" title="Master Volume &amp; Level">
+      <div class="lcd-item">
+        <label class="lcd-label" for="master-vol">Master</label>
+        <input id="master-vol" type="range" min="0" max="1.2" step="0.01" value="0.85" style="width:56px;accent-color:var(--accent-2);">
+      </div>
+      <canvas id="master-meter-canvas" width="72" height="26" aria-label="Master Level Meter"></canvas>
+      <div class="lcd-item">
+        <span class="lcd-label">CPU / V</span>
+        <span id="lcd-cpu" class="lcd-val tabular" style="font-size:11px;">1% / 0</span>
+      </div>
+    </div>
+
+    <input id="project-name" type="text" value="Demo_Neon_Pulse" aria-label="Project Name" style="width:82px;padding:4px 6px;font-weight:600;flex-shrink:0;font-size:12px;" title="Project Name">
+
+    <div class="top-spacer"></div>
+
+    <div class="top-actions">
+      <button id="btn-undo" title="Undo (Ctrl+Z)" aria-label="Undo">&#8630; Undo</button>
+      <button id="btn-redo" title="Redo (Ctrl+Y)" aria-label="Redo">&#8631; Redo</button>
+      <button id="btn-toggle-piano-dock" title="Show/Hide Virtual Piano &amp; Pads">🎹 Piano</button>
+      <button id="btn-export" class="primary" title="Export WAV / Stems / MIDI (Ctrl+E)">Export</button>
+      <button id="btn-studio-menu" title="Save, Load, Theme, Layout, Shortcuts &amp; Help">☰ Menu</button>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <div id="workspace">
+    <!-- Left Sidebar Browser -->
+    <aside id="browser-panel" aria-label="Sound and Plugin Browser">
+      <div class="panel-header">
+        <span>Browser</span>
+        <button id="btn-upload-sample" title="Upload Audio Samples (.wav, .mp3, .ogg, .flac, .m4a)" style="padding:2px 7px;font-size:11px;">+ Upload</button>
+      </div>
+      <div class="browser-tabs" role="tablist">
+        <button class="browser-tab active" data-btab="instruments" role="tab">Synth</button>
+        <button class="browser-tab" data-btab="samples" role="tab">Samples</button>
+        <button class="browser-tab" data-btab="plugins" role="tab">Plugins</button>
+        <button class="browser-tab" data-btab="presets" role="tab">Presets</button>
+        <button class="browser-tab" data-btab="projects" role="tab">Projects</button>
+      </div>
+      <div class="browser-search-wrap">
+        <input id="browser-search" type="search" placeholder="Search browser..." aria-label="Search browser">
+      </div>
+      <div id="browser-list" class="browser-list" aria-label="Browser Items"></div>
+      <input id="sample-file-input" type="file" multiple accept=".wav,.mp3,.ogg,.flac,.m4a,audio/*" style="display:none;">
+    </aside>
+
+    <div id="splitter-browser" class="splitter-v" role="separator" aria-orientation="vertical" aria-label="Resize Browser"></div>
+
+    <!-- Center Column -->
+    <main id="center-column">
+      <nav id="center-tabs" role="tablist" aria-label="Workspace Views">
+        <button class="view-tab active" data-view="rack" role="tab">Channel Rack</button>
+        <button class="view-tab" data-view="piano" role="tab">Piano Roll</button>
+        <button class="view-tab" data-view="playlist" role="tab">Playlist</button>
+        <button class="view-tab" data-view="mixer" role="tab">Mixer</button>
+        <button class="view-tab" data-view="plugins" role="tab">Extensions</button>
+      </nav>
+
+      <div id="center-views">
+        <!-- Channel Rack View -->
+        <section id="view-rack" class="view-pane active" aria-label="Channel Rack">
+          <div class="rack-toolbar">
+            <label>Pattern:
+              <select id="select-pattern" aria-label="Active Pattern"></select>
+            </label>
+            <button id="btn-add-pattern" title="New Pattern">+ Pattern</button>
+            <label>Steps:
+              <select id="select-steps" aria-label="Steps per pattern">
+                <option value="16">16</option>
+                <option value="32">32</option>
+              </select>
+            </label>
+            <button id="btn-add-channel" class="primary">+ Add Channel</button>
+            <button id="btn-open-inst-editor" title="Edit Selected Instrument">Instrument Settings</button>
+          </div>
+          <div id="rack-list" class="rack-list"></div>
+        </section>
+
+        <!-- Piano Roll View -->
+        <section id="view-piano" class="view-pane" aria-label="Piano Roll">
+          <div class="editor-toolbar">
+            <label>Channel:
+              <select id="piano-channel-select" aria-label="Piano Roll Channel"></select>
+            </label>
+            <label>Snap:
+              <select id="piano-snap-select" aria-label="Piano Roll Snap">
+                <option value="0.25">1/16</option>
+                <option value="0.5">1/8</option>
+                <option value="1">1/4</option>
+                <option value="0.125">1/32</option>
+                <option value="0">Free</option>
+              </select>
+            </label>
+            <button id="btn-piano-quantize" title="Quantize Notes">Quantize</button>
+            <button id="btn-piano-copy" title="Copy Selected Notes">Copy</button>
+            <button id="btn-piano-paste" title="Paste Notes">Paste</button>
+            <button id="btn-piano-clear" title="Clear Channel Notes">Clear</button>
+            <button id="btn-piano-pan" title="Toggle Pan/Scroll Mode (or Middle-Click Drag)">✋ Pan</button>
+            <span style="font-size:11px;color:var(--text-dim);">Click/Drag: Draw | Right-Click/Alt+Click: Delete | Drag edge: Resize | Wheel/Pinch: Zoom</span>
+          </div>
+          <div id="piano-canvas-wrap" class="canvas-wrap">
+            <canvas id="piano-canvas" aria-label="Piano Roll Grid"></canvas>
+            <div id="piano-scroll-spacer" class="canvas-scroll-spacer" style="width:3600px;height:2100px;"></div>
+          </div>
+        </section>
+
+        <!-- Playlist / Timeline View -->
+        <section id="view-playlist" class="view-pane" aria-label="Playlist Timeline">
+          <div class="editor-toolbar">
+            <button id="tool-draw" class="active" title="Draw / Move Clip">Draw</button>
+            <button id="tool-razor" title="Split Clip (Razor)">Split</button>
+            <button id="tool-pan" title="Pan / Scroll Mode (or Middle-Click Drag)">✋ Pan</button>
+            <label>Snap:
+              <select id="playlist-snap-select" aria-label="Playlist Snap">
+                <option value="1">1 Beat</option>
+                <option value="4" selected>1 Bar</option>
+                <option value="0.5">1/2 Beat</option>
+                <option value="0">Free</option>
+              </select>
+            </label>
+            <button id="btn-add-pat-clip" title="Place Active Pattern Clip">+ Place Pattern</button>
+            <button id="btn-set-loop" title="Set Loop Region (Bars 1-4)">Loop 1-4</button>
+            <span style="font-size:11px;color:var(--text-dim);">Drag Ruler: Scrub Playhead | Drop Samples/Patterns onto tracks | Wheel/Pinch: Zoom</span>
+          </div>
+          <div class="playlist-body">
+            <div id="playlist-headers" class="playlist-headers" aria-label="Studio Track Headers"></div>
+            <div id="playlist-canvas-wrap" class="canvas-wrap">
+              <canvas id="playlist-canvas" aria-label="Playlist Timeline Grid"></canvas>
+              <div id="playlist-scroll-spacer" class="canvas-scroll-spacer" style="width:3600px;height:700px;"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Mixer View (Full Tab) -->
+        <section id="view-mixer" class="view-pane" aria-label="Mixer">
+          <div id="mixer-tab-host" class="mixer-container"></div>
+        </section>
+
+        <!-- Extensions / Plugin Manager View -->
+        <section id="view-plugins" class="view-pane" aria-label="Extensions Manager">
+          <div class="rack-toolbar">
+            <button id="btn-plugin-file" class="primary">Install from File (.js/.json)</button>
+            <button id="btn-plugin-paste">Paste Extension Code</button>
+            <input id="plugin-url-input" type="url" placeholder="https://example.com/plugin.krenosate.js" style="width:240px;padding:5px 8px;">
+            <button id="btn-plugin-url">Load URL</button>
+            <input id="plugin-file-input" type="file" accept=".js,.json" style="display:none;">
+          </div>
+          <div id="plugin-grid" class="plugin-grid"></div>
+        </section>
+      </div>
+
+      <div id="splitter-bottom" class="splitter-h" role="separator" aria-orientation="horizontal" aria-label="Resize Bottom Mixer"></div>
+
+      <!-- Optional Docked Bottom Mixer -->
+      <section id="bottom-dock" class="collapsed" aria-label="Docked Mixer">
+        <div class="panel-header">
+          <span>Docked Mixer</span>
+          <button id="btn-close-dock" style="padding:2px 6px;font-size:11px;">Hide</button>
+        </div>
+        <div id="mixer-dock-host" class="mixer-container"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Virtual Piano & Instrument Pads Dock (BandLab-style) -->
+  <section id="instrument-dock" class="collapsed" aria-label="Virtual Piano and Instrument Pads">
+    <div class="inst-dock-bar">
+      <strong style="font-size:12px;">Play Instrument:</strong>
+      <select id="dock-channel-select" aria-label="Playable Instrument Channel" style="max-width:160px;"></select>
+      <button id="dock-mode-piano" class="active" style="padding:3px 8px;font-size:11px;">Virtual Piano</button>
+      <button id="dock-mode-pads" style="padding:3px 8px;font-size:11px;">Drum Pads</button>
+      <span id="dock-oct-controls" style="display:inline-flex;align-items:center;gap:4px;font-size:11px;">
+        Octave: <button id="btn-oct-down" style="padding:2px 7px;">-</button>
+        <span id="dock-oct-label" class="tabular">C3</span>
+        <button id="btn-oct-up" style="padding:2px 7px;">+</button>
+      </span>
+      <label style="font-size:11px;display:inline-flex;align-items:center;gap:4px;">Vel:
+        <input id="dock-vel" type="range" min="0.2" max="1" step="0.05" value="0.85" style="width:70px;accent-color:var(--accent-2);">
+      </label>
+      <span style="font-size:11px;color:var(--text-dim);">Use mouse, touch, or QWERTY keys (Z–M / Q–U). Arm &#9679; + Play to record!</span>
+      <div style="flex:1;"></div>
+      <button id="btn-close-inst-dock" style="padding:2px 6px;font-size:11px;">Hide</button>
+    </div>
+    <div id="dock-piano-wrap" class="piano-keys-wrap">
+      <div id="virtual-piano-keyboard" class="piano-keyboard"></div>
+    </div>
+    <div id="dock-pads-wrap" class="drum-pads-grid" style="display:none;"></div>
+  </section>
+
+  <!-- Status Bar -->
+  <footer id="statusbar" role="status">
+    <span id="status-hint">Ready. Drop audio files anywhere in Browser or Playlist.</span>
+    <span id="status-info" class="tabular">Snap: 1/16 | Zoom: 100% | Offline Ready</span>
+  </footer>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav id="mobile-nav" aria-label="Mobile Navigation">
+    <button data-mview="browser">Browser</button>
+    <button data-mview="rack" class="active">Rack</button>
+    <button data-mview="piano">Piano</button>
+    <button data-mview="playlist">Playlist</button>
+    <button data-mview="mixer">Mixer</button>
+    <button data-mview="plugins">Plugins</button>
+  </nav>
+</div>
+
+<!-- Hidden File Inputs -->
+<input id="project-file-input" type="file" accept=".json,.krenosate.json" style="display:none;">
+<input id="theme-file-input" type="file" accept=".json" style="display:none;">
+<input id="layout-file-input" type="file" accept=".json" style="display:none;">
+
+<!-- Reusable Modal -->
+<div id="modal-backdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="modal">
+    <div class="modal-head">
+      <span id="modal-title">Modal</span>
+      <button id="modal-close" aria-label="Close modal">&#10005;</button>
+    </div>
+    <div id="modal-body" class="modal-body"></div>
+    <div id="modal-foot" class="modal-foot"></div>
+  </div>
+</div>
+
+<!-- Toast Notifications -->
+<div id="toast-container" aria-live="polite"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* =========================================================================
+   * 1. STORAGE & UTILITIES
+   * ========================================================================= */
+  const Storage = {
+    get(key, fallback = null) {
+      try {
+        const raw = localStorage.getItem('kr_' + key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (e) { return fallback; }
+    },
+    set(key, val) {
+      try {
+        localStorage.setItem('kr_' + key, JSON.stringify(val));
+        return true;
+      } catch (e) { return false; }
+    },
+    remove(key) {
+      try { localStorage.removeItem('kr_' + key); } catch (e) {}
+    }
+  };
+
+  function uid(prefix = 'id') {
+    return prefix + '_' + Math.random().toString(36).slice(2, 9);
+  }
+
+  function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
+
+  function midiToFreq(midi) { return 440 * Math.pow(2, (midi - 69) / 12); }
+
+  function midiToName(midi) {
+    const names = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+    return names[midi % 12] + (Math.floor(midi / 12) - 1);
+  }
+
+  function downloadBlob(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+  }
+
+  function toast(message, type = 'info') {
+    const container = document.getElementById('toast-container');
+    if (!container) return;
+    const el = document.createElement('div');
+    el.className = 'toast ' + type;
+    el.textContent = message;
+    container.appendChild(el);
+    setTimeout(() => { el.remove(); }, 3800);
+  }
+
+  /* =========================================================================
+   * 2. THEME MANAGER
+   * ========================================================================= */
+  const ThemeManager = {
+    presets: {
+      'Crimson Night': {
+        '--bg-0': '#0d0d0f', '--bg-1': '#141418', '--bg-2': '#1b1b21', '--bg-3': '#24242d',
+        '--accent': '#e01b24', '--accent-2': '#ff2d3f', '--text': '#f1f1f4', '--text-dim': '#9494a3',
+        '--border': '#2c2c38', '--grid-line': '#23232e',
+        '--radius': '6px', '--pad': '8px', '--font-size': '13.5px', '--ui-scale': '1', '--glow-intensity': '0.45'
+      },
+      'Ember': {
+        '--bg-0': '#110d0b', '--bg-1': '#191310', '--bg-2': '#241b16', '--bg-3': '#31251e',
+        '--accent': '#ea580c', '--accent-2': '#fb923c', '--text': '#faf5f0', '--text-dim': '#b09e93',
+        '--border': '#3d2e26', '--grid-line': '#2b201a',
+        '--radius': '6px', '--pad': '8px', '--font-size': '13.5px', '--ui-scale': '1', '--glow-intensity': '0.5'
+      },
+      'Midnight Blue': {
+        '--bg-0': '#090d16', '--bg-1': '#101624', '--bg-2': '#172033', '--bg-3': '#202c45',
+        '--accent': '#2563eb', '--accent-2': '#60a5fa', '--text': '#eef2ff', '--text-dim': '#8b9dc3',
+        '--border': '#283654', '--grid-line': '#1b263d',
+        '--radius': '8px', '--pad': '8px', '--font-size': '13.5px', '--ui-scale': '1', '--glow-intensity': '0.45'
+      },
+      'High Contrast': {
+        '--bg-0': '#000000', '--bg-1': '#0a0a0a', '--bg-2': '#141414', '--bg-3': '#222222',
+        '--accent': '#ff002b', '--accent-2': '#ff4d6a', '--text': '#ffffff', '--text-dim': '#cccccc',
+        '--border': '#555555', '--grid-line': '#333333',
+        '--radius': '2px', '--pad': '8px', '--font-size': '14px', '--ui-scale': '1', '--glow-intensity': '0.6'
+      }
+    },
+    current: null,
+    init() {
+      const saved = Storage.get('theme');
+      this.current = saved ? { ...this.presets['Crimson Night'], ...saved } : { ...this.presets['Crimson Night'] };
+      this.apply(this.current);
+    },
+    apply(vars) {
+      this.current = { ...this.current, ...vars };
+      const root = document.documentElement;
+      for (const [k, v] of Object.entries(this.current)) {
+        root.style.setProperty(k, v);
+      }
+      Storage.set('theme', this.current);
+    },
+    applyPreset(name) {
+      if (this.presets[name]) {
+        this.apply(this.presets[name]);
+        toast(`Theme applied: ${name}`, 'success');
+      }
+    }
+  };
+
+  /* =========================================================================
+   * 3. UNDO MANAGER
+   * ========================================================================= */
+  const UndoManager = {
+    undoStack: [],
+    redoStack: [],
+    max: 40,
+    snapshot(label = 'Edit') {
+      const snap = Project.serializeStateOnly();
+      this.undoStack.push({ label, snap });
+      if (this.undoStack.length > this.max) this.undoStack.shift();
+      this.redoStack = [];
+    },
+    undo() {
+      if (!this.undoStack.length) return toast('Nothing to undo');
+      const current = Project.serializeStateOnly();
+      const prev = this.undoStack.pop();
+      this.redoStack.push({ label: prev.label, snap: current });
+      Project.restoreStateOnly(prev.snap);
+      UI.refreshAll();
+      toast(`Undid: ${prev.label}`);
+    },
+    redo() {
+      if (!this.redoStack.length) return toast('Nothing to redo');
+      const current = Project.serializeStateOnly();
+      const next = this.redoStack.pop();
+      this.undoStack.push({ label: next.label, snap: current });
+      Project.restoreStateOnly(next.snap);
+      UI.refreshAll();
+      toast(`Redid: ${next.label}`);
+    }
+  };
+
+  /* =========================================================================
+   * 4. EFFECT & INSTRUMENT DEFINITIONS (NATIVE WEB AUDIO)
+   * ========================================================================= */
+  const EffectLibrary = {
+    registry: new Map(),
+    register(def) { this.registry.set(def.id, def); },
+    createNodeGraph(ctx, fxState, irBuffer) {
+      const def = this.registry.get(fxState.type);
+      if (def && def.create) {
+        return def.create(ctx, fxState.params, irBuffer);
+      }
+      const g = ctx.createGain();
+      return { input: g, output: g, update: () => {}, destroy: () => {} };
+    }
+  };
+
+  function buildImpulseResponse(ctx, duration = 1.8, decay = 2.4) {
+    const rate = ctx.sampleRate;
+    const len = Math.floor(rate * duration);
+    const buf = ctx.createBuffer(2, len, rate);
+    for (let ch = 0; ch < 2; ch++) {
+      const data = buf.getChannelData(ch);
+      for (let i = 0; i < len; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, decay);
+      }
+    }
+    return buf;
+  }
+
+  EffectLibrary.register({
+    id: 'gain', name: 'Gain',
+    defaults: { gain: 1.0 },
+    params: [{ key: 'gain', label: 'Gain', min: 0, max: 2, step: 0.01 }],
+    create(ctx, p) {
+      const g = ctx.createGain();
+      g.gain.value = p.gain ?? 1;
+      return { input: g, output: g, update(np) { g.gain.setTargetAtTime(np.gain ?? 1, ctx.currentTime, 0.01); } };
+    }
+  });
+
+  EffectLibrary.register({
+    id: 'eq3', name: '3-Band EQ',
+    defaults: { low: 0, mid: 0, high: 0 },
+    params: [
+      { key: 'low', label: 'Low dB', min: -12, max: 12, step: 0.5 },
+      { key: 'mid', label: 'Mid dB', min: -12, max: 12, step: 0.5 },
+      { key: 'high', label: 'High dB', min: -12, max: 12, step: 0.5 }
+    ],
+    create(ctx, p) {
+      const low = ctx.createBiquadFilter(); low.type = 'lowshelf'; low.frequency.value = 180; low.gain.value = p.low ?? 0;
+      const mid = ctx.createBiquadFilter(); mid.type = 'peaking'; mid.frequency.value = 1000; mid.Q.value = 1.1; mid.gain.value = p.mid ?? 0;
+      const high = ctx.createBiquadFilter(); high.type = 'highshelf'; high.frequency.value = 5500; high.gain.value = p.high ?? 0;
+      low.connect(mid); mid.connect(high);
+      return {
+        input: low, output: high,
+        update(np) {
+          low.gain.setTargetAtTime(np.low ?? 0, ctx.currentTime, 0.02);
+          mid.gain.setTargetAtTime(np.mid ?? 0, ctx.currentTime, 0.02);
+          high.gain.setTargetAtTime(np.high ?? 0, ctx.currentTime, 0.02);
+        }
+      };
+    }
+  });
+
+  EffectLibrary.register({
+    id: 'compressor', name: 'Compressor',
+    defaults: { threshold: -18, ratio: 4, attack: 0.01, release: 0.2 },
+    params: [
+      { key: 'threshold', label: 'Thresh', min: -50, max: 0, step: 1 },
+      { key: 'ratio', label: 'Ratio', min: 1, max: 20, step: 0.5 },
+      { key: 'attack', label: 'Attack', min: 0.001, max: 0.2, step: 0.005 },
+      { key: 'release', label: 'Release', min: 0.02, max: 1, step: 0.02 }
+    ],
+    create(ctx, p) {
+      const c = ctx.createDynamicsCompressor();
+      c.threshold.value = p.threshold ?? -18;
+      c.ratio.value = p.ratio ?? 4;
+      c.attack.value = p.attack ?? 0.01;
+      c.release.value = p.release ?? 0.2;
+      return {
+        input: c, output: c,
+        update(np) {
+          c.threshold.value = np.threshold ?? -18;
+          c.ratio.value = np.ratio ?? 4;
+          c.attack.value = np.attack ?? 0.01;
+          c.release.value = np.release ?? 0.2;
+        }
+      };
+    }
+  });
+
+  EffectLibrary.register({
+    id: 'delay', name: 'Stereo Delay',
+    defaults: { time: 0.32, feedback: 0.38, mix: 0.3 },
+    params: [
+      { key: 'time', label: 'Time s', min: 0.05, max: 1.0, step: 0.01 },
+      { key: 'feedback', label: 'Feedback', min: 0, max: 0.85, step: 0.01 },
+      { key: 'mix', label: 'Mix', min: 0, max: 1, step: 0.01 }
+    ],
+    create(ctx, p) {
+      const input = ctx.createGain(), output = ctx.createGain();
+      const dry = ctx.createGain(), wet = ctx.createGain();
+      const del = ctx.createDelay(2.0), fb = ctx.createGain();
+      del.delayTime.value = p.time ?? 0.32;
+      fb.gain.value = p.feedback ?? 0.38;
+      const mix = p.mix ?? 0.3;
+      dry.gain.value = 1 - mix; wet.gain.value = mix;
+      input.connect(dry); dry.connect(output);
+      input.connect(del); del.connect(fb); fb.connect(del); del.connect(wet); wet.connect(output);
+      return {
+        input, output,
+        update(np) {
+          del.delayTime.setTargetAtTime(np.time ?? 0.32, ctx.currentTime, 0.02);
+          fb.gain.setTargetAtTime(np.feedback ?? 0.38, ctx.currentTime, 0.02);
+          const m = np.mix ?? 0.3;
+          dry.gain.setTargetAtTime(1 - m, ctx.currentTime, 0.02);
+          wet.gain.setTargetAtTime(m, ctx.currentTime, 0.02);
+        }
+      };
+    }
+  });
+
+  EffectLibrary.register({
+    id: 'reverb', name: 'Reverb',
+    defaults: { mix: 0.28 },
+    params: [{ key: 'mix', label: 'Wet Mix', min: 0, max: 1, step: 0.01 }],
+    create(ctx, p, irBuffer) {
+      const input = ctx.createGain(), output = ctx.createGain();
+      const dry = ctx.createGain(), wet = ctx.createGain();
+      const conv = ctx.createConvolver();
+      conv.buffer = irBuffer || buildImpulseResponse(ctx);
+      const mix = p.mix ?? 0.28;
+      dry.gain.value = 1 - mix; wet.gain.value = mix;
+      input.connect(dry); dry.connect(output);
+      input.connect(conv); conv.connect(wet); wet.connect(output);
+      return {
+        input, output,
+        update(np) {
+          const m = np.mix ?? 0.28;
+          dry.gain.setTargetAtTime(1 - m, ctx.currentTime, 0.02);
+          wet.gain.setTargetAtTime(m, ctx.currentTime, 0.02);
+        }
+      };
+    }
+  });
+
+  EffectLibrary.register({
+    id: 'distortion', name: 'Distortion',
+    defaults: { drive: 18, mix: 0.5 },
+    params: [
+      { key: 'drive', label: 'Drive', min: 1, max: 80, step: 1 },
+      { key: 'mix', label: 'Mix', min: 0, max: 1, step: 0.01 }
+    ],
+    create(ctx, p) {
+      const input = ctx.createGain(), output = ctx.createGain();
+      const dry = ctx.createGain(), wet = ctx.createGain();
+      const shaper = ctx.createWaveShaper();
+      const makeCurve = (amount) => {
+        const n = 512, curve = new Float32Array(n);
+        for (let i = 0; i < n; i++) {
+          const x = (i * 2) / n - 1;
+          curve[i] = ((3 + amount) * x * 20 * (Math.PI / 180)) / (Math.PI + amount * Math.abs(x));
+        }
+        return curve;
+      };
+      shaper.curve = makeCurve(p.drive ?? 18);
+      shaper.oversample = '2x';
+      const mix = p.mix ?? 0.5;
+      dry.gain.value = 1 - mix; wet.gain.value = mix;
+      input.connect(dry); dry.connect(output);
+      input.connect(shaper); shaper.connect(wet); wet.connect(output);
+      return {
+        input, output,
+        update(np) {
+          shaper.curve = makeCurve(np.drive ?? 18);
+          const m = np.mix ?? 0.5;
+          dry.gain.setTargetAtTime(1 - m, ctx.currentTime, 0.02);
+          wet.gain.setTargetAtTime(m, ctx.currentTime, 0.02);
+        }
+      };
+    }
+  });
+
+  EffectLibrary.register({
+    id: 'chorus', name: 'Chorus',
+    defaults: { rate: 1.5, depth: 0.004, mix: 0.45 },
+    params: [
+      { key: 'rate', label: 'Rate Hz', min: 0.2, max: 6, step: 0.1 },
+      { key: 'depth', label: 'Depth', min: 0.001, max: 0.012, step: 0.001 },
+      { key: 'mix', label: 'Mix', min: 0, max: 1, step: 0.01 }
+    ],
+    create(ctx, p) {
+      const input = ctx.createGain(), output = ctx.createGain();
+      const dry = ctx.createGain(), wet = ctx.createGain();
+      const del = ctx.createDelay(0.1); del.delayTime.value = 0.015;
+      const lfo = ctx.createOscillator(), lfoGain = ctx.createGain();
+      lfo.frequency.value = p.rate ?? 1.5;
+      lfoGain.gain.value = p.depth ?? 0.004;
+      lfo.connect(lfoGain); lfoGain.connect(del.delayTime); lfo.start();
+      const mix = p.mix ?? 0.45;
+      dry.gain.value = 1 - mix; wet.gain.value = mix;
+      input.connect(dry); dry.connect(output);
+      input.connect(del); del.connect(wet); wet.connect(output);
+      return {
+        input, output,
+        update(np) {
+          lfo.frequency.setTargetAtTime(np.rate ?? 1.5, ctx.currentTime, 0.02);
+          lfoGain.gain.setTargetAtTime(np.depth ?? 0.004, ctx.currentTime, 0.02);
+          const m = np.mix ?? 0.45;
+          dry.gain.setTargetAtTime(1 - m, ctx.currentTime, 0.02);
+          wet.gain.setTargetAtTime(m, ctx.currentTime, 0.02);
+        },
+        destroy() { try { lfo.stop(); lfo.disconnect(); } catch (e) {} }
+      };
+    }
+  });
+
+  EffectLibrary.register({
+    id: 'filter', name: 'Filter / LFO',
+    defaults: { cutoff: 2400, q: 2.5, lfoRate: 1.2, lfoDepth: 600 },
+    params: [
+      { key: 'cutoff', label: 'Cutoff Hz', min: 80, max: 12000, step: 20 },
+      { key: 'q', label: 'Res Q', min: 0.5, max: 15, step: 0.2 },
+      { key: 'lfoRate', label: 'LFO Hz', min: 0.1, max: 10, step: 0.1 },
+      { key: 'lfoDepth', label: 'LFO Amt', min: 0, max: 4000, step: 25 }
+    ],
+    create(ctx, p) {
+      const f = ctx.createBiquadFilter();
+      f.type = 'lowpass'; f.frequency.value = p.cutoff ?? 2400; f.Q.value = p.q ?? 2.5;
+      const lfo = ctx.createOscillator(), lfoGain = ctx.createGain();
+      lfo.frequency.value = p.lfoRate ?? 1.2;
+      lfoGain.gain.value = p.lfoDepth ?? 600;
+      lfo.connect(lfoGain); lfoGain.connect(f.frequency); lfo.start();
+      return {
+        input: f, output: f,
+        update(np) {
+          f.frequency.setTargetAtTime(np.cutoff ?? 2400, ctx.currentTime, 0.02);
+          f.Q.setTargetAtTime(np.q ?? 2.5, ctx.currentTime, 0.02);
+          lfo.frequency.setTargetAtTime(np.lfoRate ?? 1.2, ctx.currentTime, 0.02);
+          lfoGain.gain.setTargetAtTime(np.lfoDepth ?? 600, ctx.currentTime, 0.02);
+        },
+        destroy() { try { lfo.stop(); lfo.disconnect(); } catch (e) {} }
+      };
+    }
+  });
+
+  /* =========================================================================
+   * 5. INSTRUMENT SYNTHESIS ENGINE
+   * ========================================================================= */
+  const InstrumentLibrary = {
+    custom: new Map(),
+    register(def) { this.custom.set(def.id, def); },
+
+    trigger(ctx, destNode, channel, midiNote, velocity, time, durationSec, sampleBuffers) {
+      const vel = clamp(velocity, 0.01, 1);
+      const p = channel.params || {};
+      const type = channel.type;
+
+      if (this.custom.has(type)) {
+        const def = this.custom.get(type);
+        if (def && def.trigger) {
+          def.trigger(ctx, destNode, { midiNote, velocity: vel, time, duration: durationSec, params: p });
+          return;
+        }
+      }
+
+      if (type === 'subtractive') {
+        const osc1 = ctx.createOscillator();
+        const osc2 = ctx.createOscillator();
+        osc1.type = p.osc1Wave || 'sawtooth';
+        osc2.type = p.osc2Wave || 'square';
+        const freq = midiToFreq(midiNote);
+        osc1.frequency.setValueAtTime(freq, time);
+        osc2.frequency.setValueAtTime(freq * Math.pow(2, (p.osc2Semi || 0) / 12), time);
+        osc2.detune.setValueAtTime(p.detune ?? 8, time);
+
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        const baseCutoff = p.cutoff ?? 1600;
+        const envAmt = p.filterEnv ?? 1800;
+        filter.Q.setValueAtTime(p.res ?? 2.5, time);
+        filter.frequency.setValueAtTime(baseCutoff, time);
+        filter.frequency.linearRampToValueAtTime(clamp(baseCutoff + envAmt * vel, 60, 18000), time + (p.fAttack ?? 0.02));
+        filter.frequency.exponentialRampToValueAtTime(clamp(baseCutoff, 60, 18000), time + (p.fAttack ?? 0.02) + (p.fDecay ?? 0.25));
+
+        const amp = ctx.createGain();
+        const a = p.attack ?? 0.01, d = p.decay ?? 0.15, s = p.sustain ?? 0.55, r = p.release ?? 0.18;
+        const peak = 0.28 * vel;
+        amp.gain.setValueAtTime(0.0001, time);
+        amp.gain.linearRampToValueAtTime(peak, time + a);
+        amp.gain.linearRampToValueAtTime(Math.max(0.0001, peak * s), time + a + d);
+        const relStart = time + Math.max(0.04, durationSec);
+        amp.gain.setValueAtTime(Math.max(0.0001, peak * s), relStart);
+        amp.gain.exponentialRampToValueAtTime(0.0001, relStart + r);
+
+        osc1.connect(filter); osc2.connect(filter);
+        filter.connect(amp); amp.connect(destNode);
+        osc1.start(time); osc2.start(time);
+        osc1.stop(relStart + r + 0.03); osc2.stop(relStart + r + 0.03);
+      } else if (type === 'fm') {
+        const carrier = ctx.createOscillator();
+        const mod = ctx.createOscillator();
+        const modGain = ctx.createGain();
+        const amp = ctx.createGain();
+        const freq = midiToFreq(midiNote);
+        carrier.type = 'sine';
+        mod.type = 'sine';
+        carrier.frequency.setValueAtTime(freq, time);
+        mod.frequency.setValueAtTime(freq * (p.ratio ?? 2), time);
+        const modDepth = freq * (p.modIndex ?? 2.2) * vel;
+        modGain.gain.setValueAtTime(modDepth, time);
+        modGain.gain.exponentialRampToValueAtTime(0.01, time + (p.modDecay ?? 0.28));
+
+        const a = p.attack ?? 0.005, d = p.decay ?? 0.35, r = p.release ?? 0.2;
+        amp.gain.setValueAtTime(0.0001, time);
+        amp.gain.linearRampToValueAtTime(0.32 * vel, time + a);
+        const end = time + Math.max(0.05, durationSec);
+        amp.gain.exponentialRampToValueAtTime(0.0001, end + d + r);
+
+        mod.connect(modGain); modGain.connect(carrier.frequency);
+        carrier.connect(amp); amp.connect(destNode);
+        mod.start(time); carrier.start(time);
+        mod.stop(end + d + r + 0.03); carrier.stop(end + d + r + 0.03);
+      } else if (type === 'drum') {
+        const mode = p.drumMode || 'kick';
+        if (mode === 'kick') {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(p.pitch ?? 145, time);
+          osc.frequency.exponentialRampToValueAtTime(42, time + 0.09);
+          gain.gain.setValueAtTime(0.85 * vel, time);
+          gain.gain.exponentialRampToValueAtTime(0.0001, time + (p.decay ?? 0.32));
+          osc.connect(gain); gain.connect(destNode);
+          osc.start(time); osc.stop(time + (p.decay ?? 0.32) + 0.02);
+        } else if (mode === 'snare') {
+          const bufSize = Math.floor(ctx.sampleRate * 0.25);
+          const buf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+          const data = buf.getChannelData(0);
+          for (let i = 0; i < bufSize; i++) data[i] = Math.random() * 2 - 1;
+          const noise = ctx.createBufferSource(); noise.buffer = buf;
+          const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 900;
+          const nGain = ctx.createGain();
+          nGain.gain.setValueAtTime(0.45 * vel, time);
+          nGain.gain.exponentialRampToValueAtTime(0.0001, time + 0.18);
+          noise.connect(hp); hp.connect(nGain); nGain.connect(destNode);
+          noise.start(time); noise.stop(time + 0.2);
+
+          const osc = ctx.createOscillator(), oGain = ctx.createGain();
+          osc.type = 'triangle'; osc.frequency.setValueAtTime(190, time);
+          osc.frequency.exponentialRampToValueAtTime(95, time + 0.07);
+          oGain.gain.setValueAtTime(0.4 * vel, time);
+          oGain.gain.exponentialRampToValueAtTime(0.0001, time + 0.12);
+          osc.connect(oGain); oGain.connect(destNode);
+          osc.start(time); osc.stop(time + 0.14);
+        } else if (mode === 'hihat') {
+          const bufSize = Math.floor(ctx.sampleRate * 0.1);
+          const buf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+          const data = buf.getChannelData(0);
+          for (let i = 0; i < bufSize; i++) data[i] = Math.random() * 2 - 1;
+          const noise = ctx.createBufferSource(); noise.buffer = buf;
+          const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 6500;
+          const g = ctx.createGain();
+          g.gain.setValueAtTime(0.28 * vel, time);
+          g.gain.exponentialRampToValueAtTime(0.0001, time + (p.decay ?? 0.07));
+          noise.connect(hp); hp.connect(g); g.connect(destNode);
+          noise.start(time); noise.stop(time + 0.1);
+        } else {
+          const osc = ctx.createOscillator(), g = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(p.pitch ?? 260, time);
+          osc.frequency.exponentialRampToValueAtTime(110, time + 0.12);
+          g.gain.setValueAtTime(0.5 * vel, time);
+          g.gain.exponentialRampToValueAtTime(0.0001, time + 0.18);
+          osc.connect(g); g.connect(destNode);
+          osc.start(time); osc.stop(time + 0.2);
+        }
+      } else if (type === 'sampler') {
+        const buf = sampleBuffers.get(channel.sampleId);
+        if (!buf) return;
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+        const semi = (midiNote - 60) + (p.pitch ?? 0);
+        src.playbackRate.setValueAtTime(Math.pow(2, semi / 12), time);
+        const amp = ctx.createGain();
+        const a = p.attack ?? 0.005, r = p.release ?? 0.15;
+        amp.gain.setValueAtTime(0.0001, time);
+        amp.gain.linearRampToValueAtTime(0.75 * vel, time + a);
+        const startOffset = clamp(p.offset ?? 0, 0, Math.max(0, buf.duration - 0.02));
+        const end = time + Math.min(buf.duration - startOffset, Math.max(0.08, durationSec));
+        amp.gain.setValueAtTime(0.75 * vel, end);
+        amp.gain.exponentialRampToValueAtTime(0.0001, end + r);
+        src.connect(amp); amp.connect(destNode);
+        src.start(time, startOffset);
+        src.stop(end + r + 0.02);
+      }
+    }
+  };
+
+  /* =========================================================================
+   * 6. AUDIO ENGINE (LIVE + OFFLINE GRAPH)
+   * ========================================================================= */
+  const AudioEngine = {
+    ctx: null,
+    masterGain: null,
+    limiter: null,
+    analyser: null,
+    irBuffer: null,
+    trackNodes: new Map(),
+    sampleBuffers: new Map(),
+    activeVoices: 0,
+
+    ensureContext() {
+      if (!this.ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) {
+          toast('Web Audio API is not supported in this browser.', 'error');
+          return null;
+        }
+        this.ctx = new AC();
+        this.masterGain = this.ctx.createGain();
+        this.masterGain.gain.value = Project.masterVolume;
+
+        this.limiter = this.ctx.createDynamicsCompressor();
+        this.limiter.threshold.value = -1.5;
+        this.limiter.ratio.value = 12;
+        this.limiter.attack.value = 0.003;
+        this.limiter.release.value = 0.1;
+
+        this.analyser = this.ctx.createAnalyser();
+        this.analyser.fftSize = 1024;
+
+        this.irBuffer = buildImpulseResponse(this.ctx);
+
+        this.masterGain.connect(this.limiter);
+        this.limiter.connect(this.analyser);
+        this.analyser.connect(this.ctx.destination);
+        this.rebuildMixerGraph();
+      }
+      if (this.ctx.state === 'suspended') {
+        this.ctx.resume().catch(() => {});
+      }
+      return this.ctx;
+    },
+
+    rebuildMixerGraph() {
+      if (!this.ctx) return;
+      for (const tn of this.trackNodes.values()) {
+        tn.fxInstances.forEach(fx => { try { fx.destroy && fx.destroy(); } catch (e) {} });
+        try { tn.input.disconnect(); tn.gain.disconnect(); tn.pan.disconnect(); } catch (e) {}
+      }
+      this.trackNodes.clear();
+
+      const anySolo = Project.mixerTracks.some(t => t.index > 0 && t.solo);
+      for (const track of Project.mixerTracks) {
+        const input = this.ctx.createGain();
+        const pan = this.ctx.createStereoPanner ? this.ctx.createStereoPanner() : this.ctx.createGain();
+        const gain = this.ctx.createGain();
+        const analyser = this.ctx.createAnalyser();
+        analyser.fftSize = 256;
+
+        if (pan.pan) pan.pan.value = track.pan || 0;
+        const muted = track.mute || (track.index > 0 && anySolo && !track.solo);
+        gain.gain.value = muted ? 0 : (track.volume ?? 0.85);
+
+        let head = input;
+        const fxInstances = [];
+        for (const fx of track.effects) {
+          if (fx.bypass) continue;
+          try {
+            const inst = EffectLibrary.createNodeGraph(this.ctx, fx, this.irBuffer);
+            head.connect(inst.input);
+            head = inst.output;
+            fxInstances.push(inst);
+          } catch (e) {
+            toast(`Effect error (${fx.type}): ${e.message}`, 'error');
+          }
+        }
+
+        head.connect(pan);
+        pan.connect(gain);
+        gain.connect(analyser);
+        if (track.index === 0) {
+          analyser.connect(this.masterGain);
+        } else {
+          const masterTrack = this.trackNodes.get(0);
+          analyser.connect(masterTrack ? masterTrack.input : this.masterGain);
+        }
+        this.trackNodes.set(track.index, { input, pan, gain, analyser, fxInstances });
+      }
+    },
+
+    updateTrackParams() {
+      if (!this.ctx) return;
+      const anySolo = Project.mixerTracks.some(t => t.index > 0 && t.solo);
+      for (const track of Project.mixerTracks) {
+        const tn = this.trackNodes.get(track.index);
+        if (!tn) continue;
+        const muted = track.mute || (track.index > 0 && anySolo && !track.solo);
+        tn.gain.gain.setTargetAtTime(muted ? 0 : (track.volume ?? 0.85), this.ctx.currentTime, 0.015);
+        if (tn.pan.pan) tn.pan.pan.setTargetAtTime(track.pan || 0, this.ctx.currentTime, 0.015);
+      }
+    },
+
+    triggerNote(channel, midiNote, velocity, time, durationSec = 0.22) {
+      const ctx = this.ensureContext();
+      if (!ctx) return;
+      if (channel.mute) return;
+      const anyChSolo = Project.channels.some(c => c.solo);
+      if (anyChSolo && !channel.solo) return;
+
+      const tn = this.trackNodes.get(channel.mixerTrack) || this.trackNodes.get(0);
+      const dest = tn ? tn.input : this.masterGain;
+
+      const chGain = ctx.createGain();
+      chGain.gain.value = channel.volume ?? 0.85;
+      chGain.connect(dest);
+
+      this.activeVoices++;
+      setTimeout(() => { this.activeVoices = Math.max(0, this.activeVoices - 1); }, Math.max(100, durationSec * 1000 + 200));
+
+      InstrumentLibrary.trigger(ctx, chGain, channel, midiNote, velocity, time, durationSec, this.sampleBuffers);
+      PluginManager.emit('onNote', { channel, midiNote, velocity, time, durationSec });
+    },
+
+    triggerAudioClip(clip, time, offsetSec = 0, durationSec = null) {
+      const ctx = this.ensureContext();
+      if (!ctx) return;
+      const buf = this.sampleBuffers.get(clip.sampleId);
+      if (!buf) return;
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      const tn = this.trackNodes.get(clip.mixerTrack || 1) || this.trackNodes.get(0);
+      src.connect(tn ? tn.input : this.masterGain);
+      const dur = durationSec ? Math.min(durationSec, buf.duration - offsetSec) : (buf.duration - offsetSec);
+      if (dur > 0) {
+        src.start(time, clamp(offsetSec, 0, buf.duration), dur);
+      }
+    }
+  };
+
+  /* =========================================================================
+   * 7. PROJECT DATA MODEL & DEMO SONG
+   * ========================================================================= */
+  const Project = {
+    name: 'Demo_Neon_Pulse',
+    bpm: 124,
+    timeSigNum: 4,
+    timeSigDen: 4,
+    swing: 10,
+    masterVolume: 0.85,
+    mode: 'song',
+    loopEnabled: true,
+    loopStartBar: 0,
+    loopEndBar: 4,
+    activePatternId: 'pat_1',
+    selectedChannelId: 'ch_kick',
+    selectedMixerTrack: 0,
+    channels: [],
+    patterns: [],
+    playlistTracks: 8,
+    clips: [],
+    mixerTracks: [],
+    samples: [],
+
+    initDemo() {
+      this.name = 'Demo_Neon_Pulse';
+      this.bpm = 124;
+      this.timeSigNum = 4;
+      this.timeSigDen = 4;
+      this.swing = 10;
+      this.masterVolume = 0.85;
+      this.mode = 'song';
+      this.loopEnabled = true;
+      this.loopStartBar = 0;
+      this.loopEndBar = 4;
+
+      this.mixerTracks = Array.from({ length: 9 }, (_, i) => ({
+        index: i,
+        name: i === 0 ? 'Master' : `Insert ${i}`,
+        volume: i === 0 ? 0.9 : 0.82,
+        pan: 0,
+        mute: false,
+        solo: false,
+        effects: i === 5 ? [
+          { id: uid('fx'), type: 'eq3', bypass: false, params: { low: -2, mid: 2, high: 3 } },
+          { id: uid('fx'), type: 'delay', bypass: false, params: { time: 0.24, feedback: 0.32, mix: 0.25 } }
+        ] : i === 0 ? [
+          { id: uid('fx'), type: 'compressor', bypass: false, params: { threshold: -14, ratio: 3, attack: 0.01, release: 0.18 } }
+        ] : []
+      }));
+
+      this.channels = [
+        { id: 'ch_kick', name: 'Crimson Kick', type: 'drum', volume: 0.92, pan: 0, mute: false, solo: false, mixerTrack: 1, params: { drumMode: 'kick', pitch: 150, decay: 0.34 } },
+        { id: 'ch_snare', name: 'Snappy Snare', type: 'drum', volume: 0.82, pan: 0, mute: false, solo: false, mixerTrack: 2, params: { drumMode: 'snare' } },
+        { id: 'ch_hat', name: 'Crisp Hi-Hat', type: 'drum', volume: 0.68, pan: 0.15, mute: false, solo: false, mixerTrack: 3, params: { drumMode: 'hihat', decay: 0.06 } },
+        { id: 'ch_bass', name: 'Sub Saw Bass', type: 'subtractive', volume: 0.82, pan: 0, mute: false, solo: false, mixerTrack: 4, params: { osc1Wave: 'sawtooth', osc2Wave: 'square', osc2Semi: -12, detune: 6, cutoff: 750, filterEnv: 1400, res: 3.5, attack: 0.008, decay: 0.14, sustain: 0.5, release: 0.12 } },
+        { id: 'ch_lead', name: 'FM Neon Pluck', type: 'fm', volume: 0.78, pan: -0.1, mute: false, solo: false, mixerTrack: 5, params: { ratio: 2, modIndex: 2.4, modDecay: 0.25, attack: 0.004, decay: 0.3, release: 0.2 } }
+      ];
+      this.selectedChannelId = 'ch_kick';
+
+      const makeSteps = (indices, vel = 0.85) => {
+        const arr = Array.from({ length: 16 }, () => ({ on: false, vel: 0.8 }));
+        indices.forEach(idx => { if (arr[idx]) arr[idx] = { on: true, vel }; });
+        return arr;
+      };
+
+      this.patterns = [
+        {
+          id: 'pat_1',
+          name: 'Pattern 1 (Main Groove)',
+          stepsCount: 16,
+          steps: {
+            ch_kick: makeSteps([0, 4, 8, 12], 0.95),
+            ch_snare: makeSteps([4, 12], 0.88),
+            ch_hat: makeSteps([0, 2, 4, 6, 8, 10, 12, 14], 0.72),
+            ch_bass: makeSteps([], 0.85),
+            ch_lead: makeSteps([], 0.8)
+          },
+          notes: {
+            ch_bass: [
+              { id: uid('n'), midi: 36, start: 0, dur: 0.75, vel: 0.9 },
+              { id: uid('n'), midi: 36, start: 1, dur: 0.5, vel: 0.8 },
+              { id: uid('n'), midi: 39, start: 1.5, dur: 0.5, vel: 0.85 },
+              { id: uid('n'), midi: 43, start: 2, dur: 0.75, vel: 0.9 },
+              { id: uid('n'), midi: 41, start: 3, dur: 0.75, vel: 0.85 }
+            ],
+            ch_lead: [
+              { id: uid('n'), midi: 60, start: 0, dur: 0.5, vel: 0.85 },
+              { id: uid('n'), midi: 63, start: 0.5, dur: 0.5, vel: 0.8 },
+              { id: uid('n'), midi: 67, start: 1, dur: 0.5, vel: 0.9 },
+              { id: uid('n'), midi: 72, start: 1.5, dur: 0.75, vel: 0.95 },
+              { id: uid('n'), midi: 70, start: 2.5, dur: 0.5, vel: 0.82 },
+              { id: uid('n'), midi: 67, start: 3, dur: 0.75, vel: 0.85 }
+            ]
+          }
+        },
+        {
+          id: 'pat_2',
+          name: 'Pattern 2 (Lift)',
+          stepsCount: 16,
+          steps: {
+            ch_kick: makeSteps([0, 4, 8, 12, 14], 0.95),
+            ch_snare: makeSteps([4, 12, 15], 0.9),
+            ch_hat: makeSteps([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], 0.65)
+          },
+          notes: {
+            ch_bass: [
+              { id: uid('n'), midi: 41, start: 0, dur: 1, vel: 0.9 },
+              { id: uid('n'), midi: 43, start: 2, dur: 1, vel: 0.9 },
+              { id: uid('n'), midi: 48, start: 3, dur: 0.75, vel: 0.92 }
+            ],
+            ch_lead: [
+              { id: uid('n'), midi: 65, start: 0, dur: 0.5, vel: 0.85 },
+              { id: uid('n'), midi: 68, start: 0.5, dur: 0.5, vel: 0.85 },
+              { id: uid('n'), midi: 72, start: 1, dur: 0.5, vel: 0.9 },
+              { id: uid('n'), midi: 75, start: 2, dur: 1, vel: 0.95 },
+              { id: uid('n'), midi: 74, start: 3, dur: 0.75, vel: 0.88 }
+            ]
+          }
+        }
+      ];
+      this.activePatternId = 'pat_1';
+
+      this.clips = [
+        { id: uid('clip'), kind: 'pattern', patternId: 'pat_1', track: 0, startBeat: 0, durationBeats: 4, name: 'Main Groove', color: '#e01b24' },
+        { id: uid('clip'), kind: 'pattern', patternId: 'pat_1', track: 0, startBeat: 4, durationBeats: 4, name: 'Main Groove', color: '#e01b24' },
+        { id: uid('clip'), kind: 'pattern', patternId: 'pat_2', track: 0, startBeat: 8, durationBeats: 4, name: 'Lift', color: '#ff2d3f' },
+        { id: uid('clip'), kind: 'pattern', patternId: 'pat_1', track: 0, startBeat: 12, durationBeats: 4, name: 'Main Groove', color: '#e01b24' }
+      ];
+    },
+
+    getActivePattern() {
+      return this.patterns.find(p => p.id === this.activePatternId) || this.patterns[0];
+    },
+
+    getSelectedChannel() {
+      return this.channels.find(c => c.id === this.selectedChannelId) || this.channels[0];
+    },
+
+    serializeStateOnly() {
+      return JSON.stringify({
+        name: this.name, bpm: this.bpm, timeSigNum: this.timeSigNum, timeSigDen: this.timeSigDen,
+        swing: this.swing, masterVolume: this.masterVolume, mode: this.mode,
+        loopEnabled: this.loopEnabled, loopStartBar: this.loopStartBar, loopEndBar: this.loopEndBar,
+        activePatternId: this.activePatternId, selectedChannelId: this.selectedChannelId,
+        channels: this.channels, patterns: this.patterns, clips: this.clips, mixerTracks: this.mixerTracks
+      });
+    },
+
+    restoreStateOnly(jsonStr) {
+      const d = typeof jsonStr === 'string' ? JSON.parse(jsonStr) : jsonStr;
+      Object.assign(this, d);
+      AudioEngine.rebuildMixerGraph();
+    }
+  };
+
+  /* =========================================================================
+   * 8. LOOKAHEAD SCHEDULER
+   * ========================================================================= */
+  const Recorder = {
+    activeNotes: new Map(), // midi -> { startBeat, vel, channelId }
+    mediaRecorder: null,
+    micChunks: [],
+    isMicRecording: false,
+
+    noteOn(midi, vel = 0.85) {
+      const ch = Project.getSelectedChannel();
+      if (!ch) return;
+      const ctx = AudioEngine.ensureContext();
+      AudioEngine.triggerNote(ch, midi, vel, ctx ? ctx.currentTime : 0, 0.35);
+      UI.highlightPianoKey(midi, true);
+
+      if (Scheduler.isRecording && Scheduler.isPlaying) {
+        const pat = Project.getActivePattern();
+        if (!pat) return;
+        const patBeats = (pat.stepsCount || 16) * 0.25;
+        const localBeat = Scheduler.currentBeat % patBeats;
+        const snap = UI.pianoSnap > 0 ? UI.pianoSnap : 0.125;
+        const qBeat = Math.round(localBeat / snap) * snap;
+        this.activeNotes.set(midi, { startBeat: qBeat % patBeats, vel, channelId: ch.id, timeMs: performance.now() });
+      }
+    },
+
+    noteOff(midi) {
+      UI.highlightPianoKey(midi, false);
+      const rec = this.activeNotes.get(midi);
+      if (!rec) return;
+      this.activeNotes.delete(midi);
+      const pat = Project.getActivePattern();
+      if (!pat) return;
+      if (!pat.notes[rec.channelId]) pat.notes[rec.channelId] = [];
+      const durSec = Math.max(0.12, (performance.now() - rec.timeMs) / 1000);
+      const durBeats = Math.max(0.25, Math.round((durSec * (Project.bpm / 60)) * 4) / 4);
+      UndoManager.snapshot('Record Note');
+      pat.notes[rec.channelId].push({
+        id: uid('n'), midi, start: rec.startBeat, dur: durBeats, vel: rec.vel
+      });
+      UI.drawPianoRoll();
+    },
+
+    async toggleMicRecord() {
+      const btn = document.getElementById('btn-mic-rec');
+      if (this.isMicRecording && this.mediaRecorder) {
+        this.mediaRecorder.stop();
+        this.isMicRecording = false;
+        btn.classList.remove('active');
+        toast('Finishing microphone recording...');
+        return;
+      }
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
+        toast('Microphone recording is not supported in this browser/context.', 'error');
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        this.micChunks = [];
+        this.mediaRecorder = new MediaRecorder(stream);
+        this.mediaRecorder.ondataavailable = (e) => { if (e.data.size > 0) this.micChunks.push(e.data); };
+        this.mediaRecorder.onstop = async () => {
+          stream.getTracks().forEach(t => t.stop());
+          const blob = new Blob(this.micChunks, { type: 'audio/webm' });
+          const ctx = AudioEngine.ensureContext();
+          try {
+            const arr = await blob.arrayBuffer();
+            const buf = await ctx.decodeAudioData(arr);
+            const id = uid('smp');
+            const name = `Mic_Take_${Project.samples.length + 1}.webm`;
+            AudioEngine.sampleBuffers.set(id, buf);
+            Project.samples.push({ id, name, duration: buf.duration, sampleRate: buf.sampleRate });
+            UndoManager.snapshot('Record Mic Clip');
+            Project.clips.push({
+              id: uid('clip'), kind: 'audio', sampleId: id, track: 1,
+              startBeat: Math.floor(Scheduler.currentBeat),
+              durationBeats: Math.max(1, (buf.duration * Project.bpm) / 60),
+              name, color: '#ef4444', mixerTrack: 1
+            });
+            UI.renderBrowser();
+            UI.drawPlaylist();
+            toast(`Recorded & added "${name}" to Playlist!`, 'success');
+          } catch (err) {
+            toast('Could not decode recorded audio: ' + err.message, 'error');
+          }
+        };
+        this.mediaRecorder.start();
+        this.isMicRecording = true;
+        btn.classList.add('active');
+        if (!Scheduler.isPlaying) Scheduler.play();
+        toast('Recording microphone... Click Mic again to stop.', 'success');
+      } catch (err) {
+        toast('Microphone access denied or unavailable: ' + err.message, 'error');
+      }
+    }
+  };
+
+  const Scheduler = {
+    isPlaying: false,
+    isRecording: false,
+    metronomeEnabled: false,
+    currentBeat: 0,
+    nextStepBeat: 0,
+    timerId: null,
+    lookaheadMs: 25,
+    scheduleAheadSec: 0.12,
+    scheduledStepIndex: 0,
+    _lastTickTime: null,
+
+    play() {
+      const ctx = AudioEngine.ensureContext();
+      if (!ctx) return;
+      if (this.isPlaying) {
+        this.pause();
+        return;
+      }
+      this.isPlaying = true;
+      this._lastTickTime = ctx.currentTime;
+      this.nextStepBeat = this.currentBeat;
+      this.scheduledStepIndex = Math.floor(this.currentBeat * 4);
+      this.timerId = setInterval(() => this.tick(), this.lookaheadMs);
+      UI.updateTransportButtons();
+      PluginManager.emit('onPlay', { beat: this.currentBeat });
+    },
+
+    pause() {
+      this.isPlaying = false;
+      this._lastTickTime = null;
+      if (this.timerId) { clearInterval(this.timerId); this.timerId = null; }
+      UI.updateTransportButtons();
+      PluginManager.emit('onStop', { beat: this.currentBeat, paused: true });
+    },
+
+    stop() {
+      this.isPlaying = false;
+      this._lastTickTime = null;
+      if (this.timerId) { clearInterval(this.timerId); this.timerId = null; }
+      this.currentBeat = 0;
+      this.nextStepBeat = 0;
+      this.scheduledStepIndex = 0;
+      UI.updateTransportButtons();
+      UI.updatePlayheadVisuals();
+      PluginManager.emit('onStop', { beat: 0, paused: false });
+    },
+
+    tick() {
+      const ctx = AudioEngine.ctx;
+      if (!ctx || !this.isPlaying) return;
+      const secPerBeat = 60 / Project.bpm;
+      const stepBeats = 0.25;
+      const stepSec = stepBeats * secPerBeat;
+
+      const now = ctx.currentTime;
+      if (!this._lastTickTime) this._lastTickTime = now;
+      const dt = now - this._lastTickTime;
+      this._lastTickTime = now;
+      this.currentBeat += dt / secPerBeat;
+
+      const beatsPerBar = Project.timeSigNum * (4 / Project.timeSigDen);
+      const loopStartBeat = Project.loopStartBar * beatsPerBar;
+      const loopEndBeat = Math.max(loopStartBeat + beatsPerBar, Project.loopEndBar * beatsPerBar);
+
+      if (Project.mode === 'pattern') {
+        const pat = Project.getActivePattern();
+        const patBeats = (pat.stepsCount || 16) * 0.25;
+        if (this.currentBeat >= patBeats) {
+          if (Project.loopEnabled) {
+            this.currentBeat = this.currentBeat % patBeats;
+            this.nextStepBeat = 0;
+            this.scheduledStepIndex = 0;
+          } else {
+            this.stop(); return;
+          }
+        }
+      } else {
+        if (Project.loopEnabled && this.currentBeat >= loopEndBeat) {
+          this.currentBeat = loopStartBeat + (this.currentBeat - loopEndBeat);
+          this.nextStepBeat = this.currentBeat;
+          this.scheduledStepIndex = Math.floor(this.currentBeat * 4);
+        }
+      }
+
+      while (this.nextStepBeat < this.currentBeat + (this.scheduleAheadSec / secPerBeat)) {
+        const beatOffset = this.nextStepBeat - this.currentBeat;
+        const swingOffset = (this.scheduledStepIndex % 2 === 1) ? (Project.swing / 100) * (stepSec * 0.45) : 0;
+        const schedTime = Math.max(now, now + beatOffset * secPerBeat + swingOffset);
+
+        this.scheduleBeatSlice(this.nextStepBeat, this.scheduledStepIndex, schedTime, secPerBeat);
+        PluginManager.emit('onTick', { beat: this.nextStepBeat, step: this.scheduledStepIndex, time: schedTime });
+
+        this.nextStepBeat += stepBeats;
+        this.scheduledStepIndex++;
+      }
+
+      UI.updatePlayheadVisuals();
+    },
+
+    playMetronome(stepIdx, time) {
+      if (!this.metronomeEnabled || stepIdx % 4 !== 0) return;
+      const ctx = AudioEngine.ctx;
+      if (!ctx) return;
+      const osc = ctx.createOscillator(), g = ctx.createGain();
+      const beatInBar = Math.floor(stepIdx / 4) % Project.timeSigNum;
+      osc.frequency.value = beatInBar === 0 ? 1320 : 880;
+      g.gain.setValueAtTime(0.22, time);
+      g.gain.exponentialRampToValueAtTime(0.0001, time + 0.05);
+      osc.connect(g); g.connect(AudioEngine.masterGain);
+      osc.start(time); osc.stop(time + 0.06);
+    },
+
+    scheduleBeatSlice(beat, stepIdx, time, secPerBeat) {
+      this.playMetronome(stepIdx, time);
+      if (Project.mode === 'pattern') {
+        const pat = Project.getActivePattern();
+        if (!pat) return;
+        const stepInPat = stepIdx % (pat.stepsCount || 16);
+        this.triggerPatternSlice(pat, stepInPat, beat, time, secPerBeat);
+      } else {
+        for (const clip of Project.clips) {
+          if (beat >= clip.startBeat - 0.0001 && beat < clip.startBeat + clip.durationBeats - 0.0001) {
+            const localBeat = beat - clip.startBeat;
+            if (clip.kind === 'pattern') {
+              const pat = Project.patterns.find(p => p.id === clip.patternId);
+              if (pat) {
+                const patBeats = (pat.stepsCount || 16) * 0.25;
+                const wrappedBeat = localBeat % patBeats;
+                const stepInPat = Math.round(wrappedBeat / 0.25) % (pat.stepsCount || 16);
+                this.triggerPatternSlice(pat, stepInPat, wrappedBeat, time, secPerBeat);
+              }
+            } else if (clip.kind === 'audio' && Math.abs(localBeat) < 0.01) {
+              AudioEngine.triggerAudioClip(clip, time, clip.offsetSec || 0, clip.durationBeats * secPerBeat);
+            }
+          }
+        }
+      }
+    },
+
+    triggerPatternSlice(pat, stepInPat, beatInPat, time, secPerBeat) {
+      for (const ch of Project.channels) {
+        const steps = pat.steps[ch.id];
+        if (steps && steps[stepInPat] && steps[stepInPat].on) {
+          AudioEngine.triggerNote(ch, 60, steps[stepInPat].vel ?? 0.85, time, 0.22);
+        }
+        const notes = pat.notes[ch.id];
+        if (notes) {
+          for (const n of notes) {
+            if (Math.abs(n.start - beatInPat) < 0.01) {
+              AudioEngine.triggerNote(ch, n.midi, n.vel ?? 0.85, time, Math.max(0.08, n.dur * secPerBeat));
+            }
+          }
+        }
+      }
+    }
+  };
+
+  /* =========================================================================
+   * 9. EXTENSION / PLUGIN SYSTEM (KaraRenosate API)
+   * ========================================================================= */
+  const PluginManager = {
+    plugins: [],
+    listeners: new Map(),
+    customPanels: [],
+    customBrowserItems: [],
+    menuCommands: [],
+
+    on(event, fn) {
+      if (!this.listeners.has(event)) this.listeners.set(event, new Set());
+      this.listeners.get(event).add(fn);
+    },
+    off(event, fn) {
+      if (this.listeners.has(event)) this.listeners.get(event).delete(fn);
+    },
+    emit(event, payload) {
+      const set = this.listeners.get(event);
+      if (!set) return;
+      for (const fn of set) {
+        try { fn(payload); } catch (e) { toast(`Plugin hook error (${event}): ${e.message}`, 'error'); }
+      }
+    },
+
+    installFromCode(source, metaOverride = {}) {
+      try {
+        let manifest = { ...metaOverride };
+        let fn = null;
+        if (source.trim().startsWith('{')) {
+          const parsed = JSON.parse(source);
+          manifest = { ...manifest, ...parsed };
+          if (parsed.source) fn = new Function('KaraRenosate', parsed.source);
+        } else {
+          const exportsObj = {};
+          const wrapped = new Function('KaraRenosate', 'exports', `${source}\n;return typeof manifest !== 'undefined' ? manifest : exports.manifest;`);
+          const res = wrapped(window.KaraRenosate, exportsObj);
+          if (res && typeof res === 'object') manifest = { ...manifest, ...res };
+        }
+        const plugin = {
+          id: manifest.id || uid('plg'),
+          name: manifest.name || 'Custom Extension',
+          version: manifest.version || '1.0.0',
+          author: manifest.author || 'Community',
+          description: manifest.description || 'User installed extension',
+          type: manifest.type || 'utility',
+          enabled: true,
+          source
+        };
+        this.plugins.push(plugin);
+        if (fn) fn(window.KaraRenosate);
+        const saved = Storage.get('custom_plugins', []);
+        if (!metaOverride._fromStorage) {
+          saved.push({ source, meta: { name: plugin.name, version: plugin.version, author: plugin.author, description: plugin.description, type: plugin.type } });
+          Storage.set('custom_plugins', saved);
+        }
+        UI.renderPlugins();
+        UI.renderBrowser();
+        toast(`Installed extension: ${plugin.name}`, 'success');
+      } catch (e) {
+        toast(`Failed to load extension: ${e.message}`, 'error');
+      }
+    },
+
+    togglePlugin(id) {
+      const p = this.plugins.find(x => x.id === id);
+      if (!p) return;
+      p.enabled = !p.enabled;
+      UI.renderPlugins();
+      toast(`${p.name} ${p.enabled ? 'enabled' : 'disabled'}`);
+    },
+
+    removePlugin(id) {
+      const rem = this.plugins.find(x => x.id === id);
+      this.plugins = this.plugins.filter(x => x.id !== id);
+      this.customPanels = this.customPanels.filter(x => x.pluginId !== id);
+      if (rem) {
+        const saved = Storage.get('custom_plugins', []).filter(s => s.source !== rem.source);
+        Storage.set('custom_plugins', saved);
+      }
+      UI.renderPlugins();
+      UI.renderCenterTabs();
+      toast('Extension removed');
+    },
+
+    installBuiltins() {
+      EffectLibrary.register({
+        id: 'bitcrusher',
+        name: 'Bitcrusher (Plugin)',
+        defaults: { bits: 6, drive: 2.5, mix: 0.7 },
+        params: [
+          { key: 'bits', label: 'Bits', min: 2, max: 16, step: 1 },
+          { key: 'drive', label: 'Crunch', min: 1, max: 8, step: 0.5 },
+          { key: 'mix', label: 'Mix', min: 0, max: 1, step: 0.01 }
+        ],
+        create(ctx, p) {
+          const input = ctx.createGain(), output = ctx.createGain();
+          const dry = ctx.createGain(), wet = ctx.createGain();
+          const shaper = ctx.createWaveShaper();
+          const makeQuant = (bits, drive) => {
+            const steps = Math.pow(2, bits);
+            const n = 1024, curve = new Float32Array(n);
+            for (let i = 0; i < n; i++) {
+              const x = clamp(((i * 2) / n - 1) * drive, -1, 1);
+              curve[i] = Math.round(x * steps) / steps;
+            }
+            return curve;
+          };
+          shaper.curve = makeQuant(p.bits ?? 6, p.drive ?? 2.5);
+          const mix = p.mix ?? 0.7;
+          dry.gain.value = 1 - mix; wet.gain.value = mix;
+          input.connect(dry); dry.connect(output);
+          input.connect(shaper); shaper.connect(wet); wet.connect(output);
+          return {
+            input, output,
+            update(np) {
+              shaper.curve = makeQuant(np.bits ?? 6, np.drive ?? 2.5);
+              const m = np.mix ?? 0.7;
+              dry.gain.setTargetAtTime(1 - m, ctx.currentTime, 0.02);
+              wet.gain.setTargetAtTime(m, ctx.currentTime, 0.02);
+            }
+          };
+        }
+      });
+
+      this.plugins.push({
+        id: 'builtin_bitcrusher',
+        name: 'Bitcrusher FX',
+        version: '1.0.0',
+        author: "Kara's Renosate",
+        description: 'Quantizes audio bit depth for lo-fi grit. Available in Mixer Effects.',
+        type: 'effect',
+        enabled: true,
+        builtin: true
+      });
+
+      this.plugins.push({
+        id: 'builtin_melody_gen',
+        name: 'Random Melody Generator',
+        version: '1.0.0',
+        author: "Kara's Renosate",
+        description: 'Generates a 4-beat C-minor pentatonic melody in the selected channel.',
+        type: 'generator',
+        enabled: true,
+        builtin: true,
+        run() {
+          const ch = Project.getSelectedChannel();
+          const pat = Project.getActivePattern();
+          if (!ch || !pat) return;
+          UndoManager.snapshot('Random Melody');
+          const scale = [60, 63, 65, 67, 70, 72, 75];
+          const notes = [];
+          for (let b = 0; b < 4; b += 0.5) {
+            if (Math.random() > 0.25) {
+              notes.push({
+                id: uid('n'),
+                midi: scale[Math.floor(Math.random() * scale.length)],
+                start: b, dur: 0.45, vel: 0.7 + Math.random() * 0.25
+              });
+            }
+          }
+          pat.notes[ch.id] = notes;
+          UI.drawPianoRoll();
+          toast(`Generated ${notes.length} notes for ${ch.name}`, 'success');
+        }
+      });
+
+      this.plugins.push({
+        id: 'builtin_spectrum',
+        name: 'Spectrum Analyzer',
+        version: '1.0.0',
+        author: "Kara's Renosate",
+        description: 'Live FFT Spectrum & Oscilloscope panel in the workspace.',
+        type: 'ui-panel',
+        enabled: true,
+        builtin: true
+      });
+      this.customPanels.push({
+        id: 'panel_spectrum',
+        pluginId: 'builtin_spectrum',
+        title: 'Spectrum',
+        render(container) {
+          container.innerHTML = `<div style="padding:12px;display:flex;flex-direction:column;gap:8px;height:100%;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong>Live Master Spectrum &amp; Oscilloscope</strong>
+              <span class="badge accent">Extension Panel</span>
+            </div>
+            <canvas id="spectrum-plugin-canvas" style="flex:1;width:100%;background:var(--bg-0);border:1px solid var(--border);border-radius:var(--radius);"></canvas>
+          </div>`;
+        }
+      });
+    }
+  };
+
+  window.KaraRenosate = Object.freeze({
+    version: '1.0.0',
+    registerInstrument(def) { InstrumentLibrary.register(def); UI.renderBrowser(); },
+    registerEffect(def) { EffectLibrary.register(def); },
+    addPanel(def) {
+      PluginManager.customPanels.push({ id: uid('cpanel'), ...def });
+      UI.renderCenterTabs();
+    },
+    addBrowserItem(item) { PluginManager.customBrowserItems.push(item); UI.renderBrowser(); },
+    addMenuCommand(cmd) { PluginManager.menuCommands.push(cmd); },
+    registerShortcut(combo, handler, desc) { ShortcutManager.register(combo, handler, desc); },
+    addThemeVariables(vars) { ThemeManager.apply(vars); },
+    on(event, fn) { PluginManager.on(event, fn); },
+    off(event, fn) { PluginManager.off(event, fn); },
+    getState() { return { bpm: Project.bpm, mode: Project.mode, isPlaying: Scheduler.isPlaying, currentBeat: Scheduler.currentBeat }; },
+    toast(msg, type) { toast(msg, type); }
+  });
+
+  /* =========================================================================
+   * 10. EXPORTER (OFFLINE WAV, STEMS, MIDI, PROJECT JSON)
+   * ========================================================================= */
+  const Exporter = {
+    cancelled: false,
+
+    encodeWAV(audioBuffer) {
+      const numCh = audioBuffer.numberOfChannels;
+      const rate = audioBuffer.sampleRate;
+      const len = audioBuffer.length;
+      const dataSize = len * numCh * 2;
+      const buf = new ArrayBuffer(44 + dataSize);
+      const view = new DataView(buf);
+
+      const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
+      writeStr(0, 'RIFF');
+      view.setUint32(4, 36 + dataSize, true);
+      writeStr(8, 'WAVE');
+      writeStr(12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, numCh, true);
+      view.setUint32(24, rate, true);
+      view.setUint32(28, rate * numCh * 2, true);
+      view.setUint16(32, numCh * 2, true);
+      view.setUint16(34, 16, true);
+      writeStr(36, 'data');
+      view.setUint32(40, dataSize, true);
+
+      const channels = [];
+      for (let c = 0; c < numCh; c++) channels.push(audioBuffer.getChannelData(c));
+      let offset = 44;
+      for (let i = 0; i < len; i++) {
+        for (let c = 0; c < numCh; c++) {
+          const sample = clamp(channels[c][i], -1, 1);
+          view.setInt16(offset, sample < 0 ? sample * 0x8000 : sample * 0x7FFF, true);
+          offset += 2;
+        }
+      }
+      return new Blob([buf], { type: 'audio/wav' });
+    },
+
+    async renderOffline({ loopOnly = false, isolateTrack = null, onProgress = () => {} }) {
+      this.cancelled = false;
+      const sampleRate = 44100;
+      const secPerBeat = 60 / Project.bpm;
+      const beatsPerBar = Project.timeSigNum * (4 / Project.timeSigDen);
+
+      let startBeat = 0;
+      let totalBeats = 16;
+      if (loopOnly) {
+        startBeat = Project.loopStartBar * beatsPerBar;
+        totalBeats = Math.max(beatsPerBar, (Project.loopEndBar - Project.loopStartBar) * beatsPerBar);
+      } else {
+        let maxB = 16;
+        Project.clips.forEach(c => { maxB = Math.max(maxB, c.startBeat + c.durationBeats); });
+        totalBeats = maxB;
+      }
+
+      const durationSec = totalBeats * secPerBeat + 0.8;
+      const OfflineAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+      const offCtx = new OfflineAC(2, Math.ceil(durationSec * sampleRate), sampleRate);
+
+      const masterGain = offCtx.createGain();
+      masterGain.gain.value = Project.masterVolume;
+      const limiter = offCtx.createDynamicsCompressor();
+      limiter.threshold.value = -1.5; limiter.ratio.value = 12;
+      masterGain.connect(limiter);
+      limiter.connect(offCtx.destination);
+
+      const irBuf = buildImpulseResponse(offCtx);
+      const trackInputs = new Map();
+      const anySolo = Project.mixerTracks.some(t => t.index > 0 && t.solo);
+
+      for (const track of Project.mixerTracks) {
+        const input = offCtx.createGain();
+        const pan = offCtx.createStereoPanner ? offCtx.createStereoPanner() : offCtx.createGain();
+        const gain = offCtx.createGain();
+        if (pan.pan) pan.pan.value = track.pan || 0;
+        let muted = track.mute || (track.index > 0 && anySolo && !track.solo);
+        if (isolateTrack !== null && track.index > 0 && track.index !== isolateTrack) muted = true;
+        gain.gain.value = muted ? 0 : (track.volume ?? 0.85);
+
+        let head = input;
+        for (const fx of track.effects) {
+          if (fx.bypass) continue;
+          try {
+            const inst = EffectLibrary.createNodeGraph(offCtx, fx, irBuf);
+            head.connect(inst.input);
+            head = inst.output;
+          } catch (e) {}
+        }
+        head.connect(pan);
+        pan.connect(gain);
+        if (track.index === 0) gain.connect(masterGain);
+        else {
+          const m = trackInputs.get(0);
+          gain.connect(m || masterGain);
+        }
+        trackInputs.set(track.index, input);
+      }
+
+      const totalSteps = Math.floor(totalBeats * 4);
+      for (let s = 0; s < totalSteps; s++) {
+        if (this.cancelled) throw new Error('Cancelled');
+        if (s % 16 === 0) {
+          onProgress((s / totalSteps) * 0.6);
+          await new Promise(r => setTimeout(r, 0));
+        }
+        const beat = startBeat + s * 0.25;
+        const swingOffset = (s % 2 === 1) ? (Project.swing / 100) * (0.25 * secPerBeat * 0.45) : 0;
+        const t = (s * 0.25) * secPerBeat + swingOffset;
+
+        for (const clip of Project.clips) {
+          if (beat >= clip.startBeat - 0.0001 && beat < clip.startBeat + clip.durationBeats - 0.0001) {
+            const localBeat = beat - clip.startBeat;
+            if (clip.kind === 'pattern') {
+              const pat = Project.patterns.find(p => p.id === clip.patternId);
+              if (pat) {
+                const patBeats = (pat.stepsCount || 16) * 0.25;
+                const wrappedBeat = localBeat % patBeats;
+                const stepInPat = Math.round(wrappedBeat / 0.25) % (pat.stepsCount || 16);
+                for (const ch of Project.channels) {
+                  if (ch.mute) continue;
+                  const dest = trackInputs.get(ch.mixerTrack) || trackInputs.get(0) || masterGain;
+                  const steps = pat.steps[ch.id];
+                  if (steps && steps[stepInPat] && steps[stepInPat].on) {
+                    InstrumentLibrary.trigger(offCtx, dest, ch, 60, steps[stepInPat].vel ?? 0.85, t, 0.22, AudioEngine.sampleBuffers);
+                  }
+                  const notes = pat.notes[ch.id];
+                  if (notes) {
+                    for (const n of notes) {
+                      if (Math.abs(n.start - wrappedBeat) < 0.01) {
+                        InstrumentLibrary.trigger(offCtx, dest, ch, n.midi, n.vel ?? 0.85, t, Math.max(0.08, n.dur * secPerBeat), AudioEngine.sampleBuffers);
+                      }
+                    }
+                  }
+                }
+              }
+            } else if (clip.kind === 'audio' && Math.abs(localBeat) < 0.01) {
+              const buf = AudioEngine.sampleBuffers.get(clip.sampleId);
+              if (buf) {
+                const src = offCtx.createBufferSource();
+                src.buffer = buf;
+                src.connect(trackInputs.get(clip.mixerTrack || 1) || masterGain);
+                src.start(t, clip.offsetSec || 0, Math.min(clip.durationBeats * secPerBeat, buf.duration));
+              }
+            }
+          }
+        }
+      }
+
+      onProgress(0.75);
+      const rendered = await offCtx.startRendering();
+      onProgress(1.0);
+      PluginManager.emit('onExport', { loopOnly, isolateTrack, durationSec });
+      return this.encodeWAV(rendered);
+    },
+
+    exportMIDI() {
+      const ppq = 480;
+      const writeVarLen = (val) => {
+        const bytes = [val & 0x7f];
+        while ((val >>= 7) > 0) bytes.unshift((val & 0x7f) | 0x80);
+        return bytes;
+      };
+      const buildTrack = (events) => {
+        events.sort((a, b) => a.tick - b.tick);
+        const bytes = [];
+        let lastTick = 0;
+        for (const ev of events) {
+          const delta = Math.max(0, Math.round(ev.tick - lastTick));
+          lastTick = ev.tick;
+          bytes.push(...writeVarLen(delta), ...ev.data);
+        }
+        bytes.push(0x00, 0xFF, 0x2F, 0x00);
+        const hdr = [0x4D, 0x54, 0x72, 0x6B, (bytes.length >> 24) & 0xFF, (bytes.length >> 16) & 0xFF, (bytes.length >> 8) & 0xFF, bytes.length & 0xFF];
+        return new Uint8Array([...hdr, ...bytes]);
+      };
+
+      const tracks = [];
+      const mpqn = Math.round(60000000 / Project.bpm);
+      tracks.push(buildTrack([{
+        tick: 0,
+        data: [0xFF, 0x51, 0x03, (mpqn >> 16) & 0xFF, (mpqn >> 8) & 0xFF, mpqn & 0xFF]
+      }]));
+
+      Project.channels.forEach((ch, idx) => {
+        const evs = [];
+        const midiCh = idx % 16;
+        for (const clip of Project.clips) {
+          if (clip.kind !== 'pattern') continue;
+          const pat = Project.patterns.find(p => p.id === clip.patternId);
+          if (!pat) continue;
+          const notes = pat.notes[ch.id] || [];
+          for (const n of notes) {
+            const tOn = (clip.startBeat + n.start) * ppq;
+            const tOff = (clip.startBeat + n.start + n.dur) * ppq;
+            const vel = clamp(Math.round((n.vel ?? 0.85) * 127), 1, 127);
+            evs.push({ tick: tOn, data: [0x90 | midiCh, clamp(n.midi, 0, 127), vel] });
+            evs.push({ tick: tOff, data: [0x80 | midiCh, clamp(n.midi, 0, 127), 0] });
+          }
+        }
+        if (evs.length) tracks.push(buildTrack(evs));
+      });
+
+      const hdr = new Uint8Array([
+        0x4D, 0x54, 0x68, 0x64, 0, 0, 0, 6, 0, 1,
+        (tracks.length >> 8) & 0xFF, tracks.length & 0xFF,
+        (ppq >> 8) & 0xFF, ppq & 0xFF
+      ]);
+      const blob = new Blob([hdr, ...tracks], { type: 'audio/midi' });
+      downloadBlob(blob, `${Project.name || 'song'}.mid`);
+      toast('Exported Standard MIDI File (.mid)', 'success');
+    },
+
+    exportProjectJSON() {
+      const payload = {
+        format: 'krenosate-project',
+        version: 1,
+        project: JSON.parse(Project.serializeStateOnly()),
+        theme: ThemeManager.current,
+        layout: LayoutManager.current,
+        samplesMeta: Project.samples
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      downloadBlob(blob, `${Project.name || 'project'}.krenosate.json`);
+      toast('Project saved as .krenosate.json', 'success');
+    }
+  };
+
+  /* =========================================================================
+   * 11. LAYOUT & SHORTCUT MANAGERS
+   * ========================================================================= */
+  const LayoutManager = {
+    defaults: {
+      browserVisible: true,
+      browserSide: 'left',
+      browserWidth: 260,
+      dockMixerVisible: false,
+      dockMixerHeight: 230,
+      statusBarVisible: true
+    },
+    current: null,
+    init() {
+      const saved = Storage.get('layout');
+      this.current = saved ? { ...this.defaults, ...saved } : { ...this.defaults };
+      this.apply();
+    },
+    apply() {
+      const ws = document.getElementById('workspace');
+      const bp = document.getElementById('browser-panel');
+      const sb = document.getElementById('splitter-browser');
+      const dock = document.getElementById('bottom-dock');
+      const sbot = document.getElementById('splitter-bottom');
+      const status = document.getElementById('statusbar');
+
+      ws.classList.toggle('browser-right', this.current.browserSide === 'right');
+      bp.classList.toggle('collapsed', !this.current.browserVisible);
+      sb.style.display = this.current.browserVisible ? '' : 'none';
+      bp.style.width = this.current.browserWidth + 'px';
+
+      dock.classList.toggle('collapsed', !this.current.dockMixerVisible);
+      sbot.style.display = this.current.dockMixerVisible ? '' : 'none';
+      dock.style.height = this.current.dockMixerHeight + 'px';
+
+      status.style.display = this.current.statusBarVisible ? 'flex' : 'none';
+      Storage.set('layout', this.current);
+      UI.renderMixer();
+      UI.resizeCanvases();
+    },
+    reset() {
+      this.current = { ...this.defaults };
+      this.apply();
+      toast('Layout reset to default', 'success');
+    }
+  };
+
+  const ShortcutManager = {
+    bindings: [
+      { id: 'play', key: 'Space', desc: 'Play / Pause', action: () => Scheduler.play() },
+      { id: 'stop', key: 'KeyS', desc: 'Stop playback', action: () => Scheduler.stop() },
+      { id: 'loop', key: 'KeyL', desc: 'Toggle Loop', action: () => UI.toggleLoop() },
+      { id: 'mode', key: 'KeyM', desc: 'Toggle Pattern/Song Mode', action: () => UI.toggleMode() },
+      { id: 'save', key: 'Ctrl+KeyS', desc: 'Save Project', action: () => Exporter.exportProjectJSON() },
+      { id: 'export', key: 'Ctrl+KeyE', desc: 'Export Audio', action: () => UI.openExportModal() },
+      { id: 'undo', key: 'Ctrl+KeyZ', desc: 'Undo', action: () => UndoManager.undo() },
+      { id: 'redo', key: 'Ctrl+KeyY', desc: 'Redo', action: () => UndoManager.redo() },
+      { id: 'view1', key: 'Digit1', desc: 'Channel Rack', action: () => UI.switchView('rack') },
+      { id: 'view2', key: 'Digit2', desc: 'Piano Roll', action: () => UI.switchView('piano') },
+      { id: 'view3', key: 'Digit3', desc: 'Playlist', action: () => UI.switchView('playlist') },
+      { id: 'view4', key: 'Digit4', desc: 'Mixer', action: () => UI.switchView('mixer') }
+    ],
+    init() {
+      const saved = Storage.get('shortcuts');
+      if (saved) {
+        this.bindings.forEach(b => { if (saved[b.id]) b.key = saved[b.id]; });
+      }
+      window.addEventListener('keydown', (e) => {
+        if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
+        const combo = (e.ctrlKey || e.metaKey ? 'Ctrl+' : '') + (e.shiftKey ? 'Shift+' : '') + e.code;
+        const match = this.bindings.find(b => b.key === combo);
+        if (match) {
+          e.preventDefault();
+          match.action();
+        }
+      });
+    },
+    register(combo, handler, desc) {
+      this.bindings.push({ id: uid('sc'), key: combo, desc: desc || 'Plugin Command', action: handler });
+    },
+    save() {
+      const map = {};
+      this.bindings.forEach(b => { map[b.id] = b.key; });
+      Storage.set('shortcuts', map);
+    }
+  };
+
+  /* =========================================================================
+   * 12. UI CONTROLLER (CANVAS EDITORS, MODALS, INTERACTIONS)
+   * ========================================================================= */
+  const UI = {
+    activeView: 'rack',
+    browserTab: 'instruments',
+    pianoZoomX: 52,
+    pianoZoomY: 16,
+    pianoScrollX: 0,
+    pianoScrollY: 45 * 16,
+    pianoSnap: 0.25,
+    pianoClipboard: [],
+    playlistZoomX: 36,
+    playlistScrollX: 0,
+    playlistScrollY: 0,
+    playlistTrackH: 52,
+    playlistSnap: 4,
+    playlistTool: 'draw',
+    dragState: null,
+
+    init() {
+      this.bindTopBar();
+      this.bindBrowser();
+      this.bindTabs();
+      this.bindSplitters();
+      this.bindPianoRoll();
+      this.bindPlaylist();
+      this.bindModals();
+      this.bindInstrumentDock();
+      this.bindUniversalScrolling();
+      this.renderCenterTabs();
+      this.refreshAll();
+      this.startMeterLoop();
+      this.checkAutosaveRecovery();
+      setInterval(() => {
+        Storage.set('autosave', Project.serializeStateOnly());
+      }, 15000);
+    },
+
+    checkAutosaveRecovery() {
+      const saved = Storage.get('autosave');
+      if (saved && saved !== Project.serializeStateOnly()) {
+        const banner = document.getElementById('onboarding-banner');
+        if (banner) {
+          banner.style.display = 'flex';
+          const btn = document.createElement('button');
+          btn.textContent = 'Recover Autosave';
+          btn.className = 'primary';
+          btn.onclick = () => {
+            Project.restoreStateOnly(saved);
+            this.refreshAll();
+            btn.remove();
+            toast('Autosave recovered!', 'success');
+          };
+          banner.insertBefore(btn, banner.lastElementChild);
+        }
+      }
+    },
+
+    bindTopBar() {
+      document.getElementById('btn-dismiss-onboarding').onclick = () => {
+        document.getElementById('onboarding-banner').style.display = 'none';
+      };
+      document.getElementById('btn-play').onclick = () => Scheduler.play();
+      document.getElementById('btn-stop').onclick = () => Scheduler.stop();
+      document.getElementById('btn-rec').onclick = () => {
+        Scheduler.isRecording = !Scheduler.isRecording;
+        document.getElementById('btn-rec').classList.toggle('active', Scheduler.isRecording);
+        toast(Scheduler.isRecording ? 'Record Armed! Press Play & play Virtual Piano or Keys to record.' : 'Record disarmed');
+      };
+      document.getElementById('btn-metronome').onclick = () => {
+        Scheduler.metronomeEnabled = !Scheduler.metronomeEnabled;
+        document.getElementById('btn-metronome').classList.toggle('active', Scheduler.metronomeEnabled);
+        toast(Scheduler.metronomeEnabled ? 'Metronome ON' : 'Metronome OFF');
+      };
+      document.getElementById('btn-mic-rec').onclick = () => Recorder.toggleMicRecord();
+      document.getElementById('btn-toggle-piano-dock').onclick = () => {
+        const dock = document.getElementById('instrument-dock');
+        dock.classList.toggle('collapsed');
+        document.getElementById('btn-toggle-piano-dock').classList.toggle('active', !dock.classList.contains('collapsed'));
+        this.resizeCanvases();
+      };
+      document.getElementById('btn-close-inst-dock').onclick = () => {
+        document.getElementById('instrument-dock').classList.add('collapsed');
+        document.getElementById('btn-toggle-piano-dock').classList.remove('active');
+        this.resizeCanvases();
+      };
+      document.getElementById('btn-loop').onclick = () => this.toggleLoop();
+      document.getElementById('btn-mode').onclick = () => this.toggleMode();
+
+      document.getElementById('input-bpm').onchange = (e) => {
+        Project.bpm = clamp(parseFloat(e.target.value) || 120, 40, 240);
+        e.target.value = Project.bpm;
+      };
+      document.getElementById('select-timesig').onchange = (e) => {
+        const [n, d] = e.target.value.split('/').map(Number);
+        Project.timeSigNum = n; Project.timeSigDen = d;
+      };
+      document.getElementById('input-swing').onchange = (e) => {
+        Project.swing = clamp(parseFloat(e.target.value) || 0, 0, 80);
+      };
+      document.getElementById('master-vol').oninput = (e) => {
+        Project.masterVolume = parseFloat(e.target.value);
+        if (AudioEngine.masterGain) {
+          AudioEngine.masterGain.gain.setTargetAtTime(Project.masterVolume, AudioEngine.ctx.currentTime, 0.01);
+        }
+      };
+      document.getElementById('project-name').onchange = (e) => {
+        Project.name = e.target.value.trim() || 'Untitled';
+      };
+
+      document.getElementById('btn-undo').onclick = () => UndoManager.undo();
+      document.getElementById('btn-redo').onclick = () => UndoManager.redo();
+      document.getElementById('btn-studio-menu').onclick = () => this.openStudioMenuModal();
+      document.getElementById('project-file-input').onchange = (e) => {
+        const f = e.target.files[0];
+        if (!f) return;
+        const r = new FileReader();
+        r.onload = () => {
+          try {
+            const data = JSON.parse(r.result);
+            if (data.project) Project.restoreStateOnly(data.project);
+            if (data.theme) ThemeManager.apply(data.theme);
+            if (data.layout) { LayoutManager.current = data.layout; LayoutManager.apply(); }
+            this.refreshAll();
+            toast(`Loaded project: ${Project.name}`, 'success');
+          } catch (err) { toast('Invalid project file: ' + err.message, 'error'); }
+        };
+        r.readAsText(f);
+        e.target.value = '';
+      };
+
+      document.getElementById('btn-export').onclick = () => this.openExportModal();
+      document.getElementById('btn-close-dock').onclick = () => {
+        LayoutManager.current.dockMixerVisible = false;
+        LayoutManager.apply();
+      };
+    },
+
+    toggleLoop() {
+      Project.loopEnabled = !Project.loopEnabled;
+      this.updateTransportButtons();
+    },
+
+    toggleMode() {
+      Project.mode = Project.mode === 'pattern' ? 'song' : 'pattern';
+      this.updateTransportButtons();
+      toast(`Mode: ${Project.mode.toUpperCase()}`);
+    },
+
+    updateTransportButtons() {
+      const playBtn = document.getElementById('btn-play');
+      playBtn.classList.toggle('active', Scheduler.isPlaying);
+      playBtn.innerHTML = Scheduler.isPlaying ? '&#10074;&#10074;' : '&#9654;';
+      document.getElementById('btn-loop').classList.toggle('active', Project.loopEnabled);
+      const modeBtn = document.getElementById('btn-mode');
+      modeBtn.textContent = Project.mode === 'pattern' ? 'PAT' : 'SONG';
+      modeBtn.classList.toggle('active', Project.mode === 'song');
+    },
+
+    bindBrowser() {
+      document.querySelectorAll('.browser-tab').forEach(btn => {
+        btn.onclick = () => {
+          document.querySelectorAll('.browser-tab').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          this.browserTab = btn.dataset.btab;
+          this.renderBrowser();
+        };
+      });
+      document.getElementById('browser-search').oninput = () => this.renderBrowser();
+
+      const fileInput = document.getElementById('sample-file-input');
+      document.getElementById('btn-upload-sample').onclick = () => fileInput.click();
+      fileInput.onchange = (e) => this.handleSampleUpload(e.target.files);
+
+      const bl = document.getElementById('browser-list');
+      bl.ondragover = (e) => { e.preventDefault(); };
+      bl.ondrop = (e) => {
+        e.preventDefault();
+        if (e.dataTransfer.files && e.dataTransfer.files.length) {
+          this.handleSampleUpload(e.dataTransfer.files);
+        }
+      };
+    },
+
+    async handleSampleUpload(files) {
+      const ctx = AudioEngine.ensureContext();
+      if (!ctx || !files.length) return;
+      let loaded = 0;
+      for (const file of files) {
+        try {
+          const arr = await file.arrayBuffer();
+          const buf = await ctx.decodeAudioData(arr);
+          const id = uid('smp');
+          AudioEngine.sampleBuffers.set(id, buf);
+          Project.samples.push({ id, name: file.name, duration: buf.duration, sampleRate: buf.sampleRate });
+          loaded++;
+        } catch (err) {
+          toast(`Could not decode "${file.name}": unsupported or corrupt audio`, 'error');
+        }
+      }
+      if (loaded) {
+        this.browserTab = 'samples';
+        document.querySelectorAll('.browser-tab').forEach(b => b.classList.toggle('active', b.dataset.btab === 'samples'));
+        this.renderBrowser();
+        toast(`Loaded ${loaded} audio sample(s)`, 'success');
+      }
+    },
+
+    renderBrowser() {
+      const list = document.getElementById('browser-list');
+      const q = (document.getElementById('browser-search').value || '').toLowerCase();
+      list.innerHTML = '';
+
+      let items = [];
+      if (this.browserTab === 'instruments') {
+        items = [
+          { title: 'Subtractive Synth', sub: '2-Osc + Filter/Amp ADSR', action: () => this.addChannel('subtractive', 'Subtractive Synth') },
+          { title: 'FM Pluck Synth', sub: '2-Op FM Synthesis', action: () => this.addChannel('fm', 'FM Pluck') },
+          { title: 'Drum Synth (Kick)', sub: 'Synthesized Kick', action: () => this.addChannel('drum', 'Kick', { drumMode: 'kick', pitch: 150, decay: 0.34 }) },
+          { title: 'Drum Synth (Snare)', sub: 'Synthesized Snare', action: () => this.addChannel('drum', 'Snare', { drumMode: 'snare' }) },
+          { title: 'Drum Synth (Hi-Hat)', sub: 'Synthesized Hi-Hat', action: () => this.addChannel('drum', 'Hi-Hat', { drumMode: 'hihat', decay: 0.06 }) },
+          { title: 'Sampler Channel', sub: 'Audio Buffer Player', action: () => this.addChannel('sampler', 'Sampler') }
+        ];
+        InstrumentLibrary.custom.forEach((def, id) => {
+          items.push({ title: def.name || id, sub: 'Plugin Instrument', action: () => this.addChannel(id, def.name || id) });
+        });
+      } else if (this.browserTab === 'samples') {
+        if (!Project.samples.length) {
+          list.innerHTML = '<div class="empty-state">Drop .wav, .mp3, .ogg, .flac, or .m4a files here, or click <strong>+ Upload</strong>.</div>';
+          return;
+        }
+        Project.samples.forEach(s => {
+          items.push({
+            title: s.name,
+            sub: `${s.duration.toFixed(2)}s`,
+            sampleId: s.id,
+            action: () => {
+              const ctx = AudioEngine.ensureContext();
+              const buf = AudioEngine.sampleBuffers.get(s.id);
+              if (ctx && buf) {
+                const src = ctx.createBufferSource();
+                src.buffer = buf; src.connect(AudioEngine.masterGain); src.start();
+              }
+            },
+            addAsChannel: () => this.addChannel('sampler', s.name.replace(/\.[^.]+$/, ''), {}, s.id),
+            deleteSample: () => {
+              Project.samples = Project.samples.filter(x => x.id !== s.id);
+              AudioEngine.sampleBuffers.delete(s.id);
+              this.renderBrowser();
+            }
+          });
+        });
+      } else if (this.browserTab === 'plugins') {
+        PluginManager.plugins.forEach(p => {
+          items.push({
+            title: p.name,
+            sub: `${p.type} · ${p.enabled ? 'Active' : 'Disabled'}`,
+            action: () => {
+              if (p.run) p.run();
+              else this.switchView('plugins');
+            }
+          });
+        });
+      } else if (this.browserTab === 'presets') {
+        Object.keys(ThemeManager.presets).forEach(name => {
+          items.push({ title: `Theme: ${name}`, sub: 'Visual Preset', action: () => ThemeManager.applyPreset(name) });
+        });
+      } else if (this.browserTab === 'projects') {
+        items.push({
+          title: 'Demo: Neon Pulse (124 BPM)',
+          sub: 'Built-in Demo Project',
+          action: () => { Project.initDemo(); this.refreshAll(); toast('Demo project loaded', 'success'); }
+        });
+      }
+
+      const filtered = items.filter(it => it.title.toLowerCase().includes(q) || it.sub.toLowerCase().includes(q));
+      if (!filtered.length) {
+        list.innerHTML = '<div class="empty-state">No matching items.</div>';
+        return;
+      }
+
+      filtered.forEach(it => {
+        const el = document.createElement('div');
+        el.className = 'browser-item';
+        el.draggable = true;
+        el.ondragstart = (e) => {
+          e.dataTransfer.setData('text/plain', JSON.stringify({ sampleId: it.sampleId, title: it.title }));
+        };
+        el.innerHTML = `<div class="browser-item-info"><span class="browser-item-title"></span><span class="browser-item-sub"></span></div>`;
+        el.querySelector('.browser-item-title').textContent = it.title;
+        el.querySelector('.browser-item-sub').textContent = it.sub;
+
+        const btnWrap = document.createElement('div');
+        btnWrap.style.display = 'flex'; btnWrap.style.gap = '4px';
+        const playBtn = document.createElement('button');
+        playBtn.textContent = it.sampleId ? '▶' : '+';
+        playBtn.title = it.sampleId ? 'Preview Sample' : 'Add / Apply';
+        playBtn.onclick = (e) => { e.stopPropagation(); it.action(); };
+        btnWrap.appendChild(playBtn);
+
+        if (it.addAsChannel) {
+          const chBtn = document.createElement('button');
+          chBtn.textContent = '+Ch';
+          chBtn.title = 'Load into Sampler Channel';
+          chBtn.onclick = (e) => { e.stopPropagation(); it.addAsChannel(); };
+          btnWrap.appendChild(chBtn);
+        }
+        if (it.deleteSample) {
+          const delBtn = document.createElement('button');
+          delBtn.textContent = '✕';
+          delBtn.title = 'Delete Sample';
+          delBtn.onclick = (e) => { e.stopPropagation(); it.deleteSample(); };
+          btnWrap.appendChild(delBtn);
+        }
+        el.appendChild(btnWrap);
+        list.appendChild(el);
+      });
+    },
+
+    bindTabs() {
+      document.querySelectorAll('#mobile-nav button').forEach(btn => {
+        btn.onclick = () => {
+          document.querySelectorAll('#mobile-nav button').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          const m = btn.dataset.mview;
+          const bp = document.getElementById('browser-panel');
+          if (m === 'browser') {
+            bp.classList.add('mobile-open');
+          } else {
+            bp.classList.remove('mobile-open');
+            this.switchView(m);
+          }
+        };
+      });
+    },
+
+    renderCenterTabs() {
+      const nav = document.getElementById('center-tabs');
+      const viewsHost = document.getElementById('center-views');
+      nav.querySelectorAll('.custom-tab').forEach(el => el.remove());
+      viewsHost.querySelectorAll('.custom-pane').forEach(el => el.remove());
+
+      PluginManager.customPanels.forEach(cp => {
+        const btn = document.createElement('button');
+        btn.className = 'view-tab custom-tab';
+        btn.dataset.view = cp.id;
+        btn.textContent = cp.title;
+        nav.appendChild(btn);
+
+        const sec = document.createElement('section');
+        sec.id = 'view-' + cp.id;
+        sec.className = 'view-pane custom-pane';
+        viewsHost.appendChild(sec);
+        try { cp.render(sec); } catch (e) {}
+      });
+
+      nav.querySelectorAll('.view-tab').forEach(btn => {
+        btn.onclick = () => this.switchView(btn.dataset.view);
+      });
+    },
+
+    switchView(viewId) {
+      this.activeView = viewId;
+      document.querySelectorAll('#center-tabs .view-tab').forEach(b => b.classList.toggle('active', b.dataset.view === viewId));
+      document.querySelectorAll('#center-views .view-pane').forEach(p => p.classList.toggle('active', p.id === 'view-' + viewId));
+      if (viewId === 'mixer') this.renderMixer();
+      this.resizeCanvases();
+    },
+
+    bindSplitters() {
+      const sb = document.getElementById('splitter-browser');
+      sb.onpointerdown = (e) => {
+        sb.setPointerCapture(e.pointerId);
+        sb.classList.add('dragging');
+        const startX = e.clientX, startW = LayoutManager.current.browserWidth;
+        const onMove = (ev) => {
+          const dx = LayoutManager.current.browserSide === 'left' ? (ev.clientX - startX) : (startX - ev.clientX);
+          LayoutManager.current.browserWidth = clamp(startW + dx, 180, 480);
+          document.getElementById('browser-panel').style.width = LayoutManager.current.browserWidth + 'px';
+          this.resizeCanvases();
+        };
+        const onUp = () => {
+          sb.classList.remove('dragging');
+          sb.removeEventListener('pointermove', onMove);
+          sb.removeEventListener('pointerup', onUp);
+          Storage.set('layout', LayoutManager.current);
+        };
+        sb.addEventListener('pointermove', onMove);
+        sb.addEventListener('pointerup', onUp);
+      };
+
+      const sbot = document.getElementById('splitter-bottom');
+      sbot.onpointerdown = (e) => {
+        sbot.setPointerCapture(e.pointerId);
+        sbot.classList.add('dragging');
+        const startY = e.clientY, startH = LayoutManager.current.dockMixerHeight;
+        const onMove = (ev) => {
+          LayoutManager.current.dockMixerHeight = clamp(startH + (startY - ev.clientY), 140, 420);
+          document.getElementById('bottom-dock').style.height = LayoutManager.current.dockMixerHeight + 'px';
+          this.resizeCanvases();
+        };
+        const onUp = () => {
+          sbot.classList.remove('dragging');
+          sbot.removeEventListener('pointermove', onMove);
+          sbot.removeEventListener('pointerup', onUp);
+          Storage.set('layout', LayoutManager.current);
+        };
+        sbot.addEventListener('pointermove', onMove);
+        sbot.addEventListener('pointerup', onUp);
+      };
+    },
+
+    addChannel(type, name, params = {}, sampleId = null) {
+      UndoManager.snapshot('Add Channel');
+      const ch = {
+        id: uid('ch'),
+        name: name || 'New Channel',
+        type,
+        volume: 0.85,
+        pan: 0,
+        mute: false,
+        solo: false,
+        mixerTrack: Math.min(8, Project.channels.length + 1),
+        sampleId,
+        params: { ...params }
+      };
+      Project.channels.push(ch);
+      Project.selectedChannelId = ch.id;
+      this.renderRack();
+      this.renderChannelSelects();
+      toast(`Added channel: ${ch.name}`, 'success');
+    },
+
+    renderRack() {
+      const patSelect = document.getElementById('select-pattern');
+      patSelect.innerHTML = Project.patterns.map(p => `<option value="${p.id}" ${p.id === Project.activePatternId ? 'selected' : ''}>${p.name}</option>`).join('');
+      patSelect.onchange = (e) => { Project.activePatternId = e.target.value; this.renderRack(); this.drawPianoRoll(); };
+
+      document.getElementById('btn-add-pattern').onclick = () => {
+        UndoManager.snapshot('Add Pattern');
+        const p = { id: uid('pat'), name: `Pattern ${Project.patterns.length + 1}`, stepsCount: 16, steps: {}, notes: {} };
+        Project.patterns.push(p);
+        Project.activePatternId = p.id;
+        this.renderRack();
+      };
+
+      const pat = Project.getActivePattern();
+      const stepsSelect = document.getElementById('select-steps');
+      stepsSelect.value = String(pat.stepsCount || 16);
+      stepsSelect.onchange = (e) => {
+        UndoManager.snapshot('Change Steps');
+        pat.stepsCount = parseInt(e.target.value, 10);
+        this.renderRack();
+      };
+
+      document.getElementById('btn-add-channel').onclick = () => this.addChannel('subtractive', `Synth ${Project.channels.length + 1}`);
+      document.getElementById('btn-open-inst-editor').onclick = () => this.openInstrumentModal(Project.getSelectedChannel());
+
+      const list = document.getElementById('rack-list');
+      list.innerHTML = '';
+      if (!Project.channels.length) {
+        list.innerHTML = '<div class="empty-state">Click <strong>+ Add Channel</strong> to create your first instrument.</div>';
+        return;
+      }
+
+      const stepCount = pat.stepsCount || 16;
+      Project.channels.forEach(ch => {
+        if (!pat.steps[ch.id]) pat.steps[ch.id] = [];
+        const row = document.createElement('div');
+        row.className = 'rack-row' + (ch.id === Project.selectedChannelId ? ' selected' : '');
+
+        const ctrl = document.createElement('div');
+        ctrl.className = 'rack-controls';
+
+        const led = document.createElement('button');
+        led.className = 'mute-led' + (ch.mute ? ' muted' : '');
+        led.title = 'Mute / Unmute';
+        led.onclick = () => { ch.mute = !ch.mute; this.renderRack(); };
+
+        const nameBtn = document.createElement('button');
+        nameBtn.className = 'rack-name-btn';
+        nameBtn.textContent = ch.name;
+        nameBtn.title = 'Select Channel / Open Instrument';
+        nameBtn.onclick = () => {
+          Project.selectedChannelId = ch.id;
+          this.renderRack();
+          AudioEngine.triggerNote(ch, 60, 0.85, AudioEngine.ensureContext()?.currentTime || 0, 0.2);
+        };
+        nameBtn.ondblclick = () => this.openInstrumentModal(ch);
+
+        const prBtn = document.createElement('button');
+        prBtn.textContent = '🎹';
+        prBtn.title = 'Open in Piano Roll';
+        prBtn.onclick = () => {
+          Project.selectedChannelId = ch.id;
+          this.renderChannelSelects();
+          this.switchView('piano');
+        };
+
+        const mxSelect = document.createElement('select');
+        mxSelect.title = 'Route to Mixer Track';
+        mxSelect.style.width = '44px';
+        for (let i = 1; i <= 8; i++) {
+          const opt = document.createElement('option');
+          opt.value = i; opt.textContent = `M${i}`;
+          if (ch.mixerTrack === i) opt.selected = true;
+          mxSelect.appendChild(opt);
+        }
+        mxSelect.onchange = (e) => { ch.mixerTrack = parseInt(e.target.value, 10); };
+
+        ctrl.append(led, nameBtn, prBtn, mxSelect);
+
+        const grid = document.createElement('div');
+        grid.className = 'steps-grid';
+        grid.style.gridTemplateColumns = `repeat(${stepCount}, minmax(16px, 1fr))`;
+        for (let s = 0; s < stepCount; s++) {
+          if (!pat.steps[ch.id][s]) pat.steps[ch.id][s] = { on: false, vel: 0.85 };
+          const st = pat.steps[ch.id][s];
+          const b = document.createElement('button');
+          b.className = 'step-btn' + (Math.floor(s / 4) % 2 === 1 ? ' beat-alt' : '') + (st.on ? ' on' : '');
+          b.dataset.step = s;
+          b.title = `Step ${s + 1} (Vel ${Math.round((st.vel || 0.85) * 100)}%)`;
+          if (st.on) {
+            const vb = document.createElement('div');
+            vb.className = 'step-vel-bar';
+            vb.style.height = Math.round((st.vel || 0.85) * 100) + '%';
+            b.appendChild(vb);
+          }
+          b.onclick = () => {
+            UndoManager.snapshot('Toggle Step');
+            st.on = !st.on;
+            if (st.on) AudioEngine.triggerNote(ch, 60, st.vel, AudioEngine.ensureContext()?.currentTime || 0, 0.18);
+            this.renderRack();
+          };
+          b.oncontextmenu = (e) => {
+            e.preventDefault();
+            st.vel = st.vel > 0.5 ? 0.45 : 0.95;
+            this.renderRack();
+          };
+          grid.appendChild(b);
+        }
+
+        row.append(ctrl, grid);
+        list.appendChild(row);
+      });
+    },
+
+    renderChannelSelects() {
+      const opts = Project.channels.map(c => `<option value="${c.id}" ${c.id === Project.selectedChannelId ? 'selected' : ''}>${c.name}</option>`).join('');
+      const sel = document.getElementById('piano-channel-select');
+      if (sel) {
+        sel.innerHTML = opts;
+        sel.onchange = (e) => { Project.selectedChannelId = e.target.value; this.drawPianoRoll(); };
+      }
+      const dsel = document.getElementById('dock-channel-select');
+      if (dsel) dsel.innerHTML = opts;
+    },
+
+    bindPianoRoll() {
+      document.getElementById('piano-snap-select').onchange = (e) => {
+        this.pianoSnap = parseFloat(e.target.value);
+      };
+      document.getElementById('btn-piano-quantize').onclick = () => {
+        const ch = Project.getSelectedChannel(), pat = Project.getActivePattern();
+        if (!ch || !pat || !pat.notes[ch.id]) return;
+        UndoManager.snapshot('Quantize Notes');
+        const snap = this.pianoSnap || 0.25;
+        pat.notes[ch.id].forEach(n => { n.start = Math.round(n.start / snap) * snap; });
+        this.drawPianoRoll();
+        toast('Notes quantized', 'success');
+      };
+      document.getElementById('btn-piano-copy').onclick = () => {
+        const ch = Project.getSelectedChannel(), pat = Project.getActivePattern();
+        if (!ch || !pat) return;
+        this.pianoClipboard = JSON.parse(JSON.stringify(pat.notes[ch.id] || []));
+        toast(`Copied ${this.pianoClipboard.length} notes`);
+      };
+      document.getElementById('btn-piano-paste').onclick = () => {
+        const ch = Project.getSelectedChannel(), pat = Project.getActivePattern();
+        if (!ch || !pat || !this.pianoClipboard.length) return;
+        UndoManager.snapshot('Paste Notes');
+        if (!pat.notes[ch.id]) pat.notes[ch.id] = [];
+        this.pianoClipboard.forEach(n => {
+          pat.notes[ch.id].push({ ...n, id: uid('n'), start: n.start + 4 });
+        });
+        this.drawPianoRoll();
+      };
+      document.getElementById('btn-piano-clear').onclick = () => {
+        const ch = Project.getSelectedChannel(), pat = Project.getActivePattern();
+        if (!ch || !pat) return;
+        UndoManager.snapshot('Clear Notes');
+        pat.notes[ch.id] = [];
+        this.drawPianoRoll();
+      };
+
+      const wrap = document.getElementById('piano-canvas-wrap');
+      const canvas = document.getElementById('piano-canvas');
+      wrap.scrollTop = this.pianoScrollY;
+      wrap.onscroll = () => {
+        this.pianoScrollX = wrap.scrollLeft;
+        this.pianoScrollY = wrap.scrollTop;
+        this.drawPianoRoll();
+      };
+      this.pianoPanMode = false;
+      document.getElementById('btn-piano-pan').onclick = (e) => {
+        this.pianoPanMode = !this.pianoPanMode;
+        e.target.classList.toggle('active', this.pianoPanMode);
+        wrap.classList.toggle('pan-mode', this.pianoPanMode);
+      };
+      const keyW = 52;
+      const snapVal = (v) => this.pianoSnap > 0 ? Math.round(v / this.pianoSnap) * this.pianoSnap : v;
+
+      canvas.onwheel = (e) => {
+        e.preventDefault();
+        if (e.ctrlKey || e.metaKey) {
+          this.pianoZoomX = clamp(this.pianoZoomX - e.deltaY * 0.1, 20, 140);
+          this.drawPianoRoll();
+        } else {
+          const dx = e.shiftKey && e.deltaX === 0 ? e.deltaY : e.deltaX;
+          const dy = e.shiftKey && e.deltaX === 0 ? 0 : e.deltaY;
+          wrap.scrollLeft = Math.max(0, wrap.scrollLeft + dx * 0.8);
+          wrap.scrollTop = Math.max(0, wrap.scrollTop + dy * 0.8);
+          this.pianoScrollX = wrap.scrollLeft;
+          this.pianoScrollY = wrap.scrollTop;
+          this.drawPianoRoll();
+        }
+      };
+
+      canvas.oncontextmenu = (e) => e.preventDefault();
+      canvas.onpointerdown = (e) => {
+        if (e.button === 1 || this.pianoPanMode) {
+          if (e.pointerType === 'touch' && this.pianoPanMode) return; // let native touch pan-x pan-y handle it!
+          e.preventDefault();
+          this.dragState = { kind: 'pan-wrap', wrap, startX: e.clientX, startY: e.clientY, origL: wrap.scrollLeft, origT: wrap.scrollTop };
+          return;
+        }
+        const rect = canvas.getBoundingClientRect();
+        const x = e.clientX - rect.left, y = e.clientY - rect.top;
+        const ch = Project.getSelectedChannel(), pat = Project.getActivePattern();
+        if (!ch || !pat) return;
+        if (!pat.notes[ch.id]) pat.notes[ch.id] = [];
+        const notes = pat.notes[ch.id];
+
+        const midi = clamp(127 - Math.floor((y + this.pianoScrollY - 24) / this.pianoZoomY), 0, 127);
+        if (x < keyW) {
+          Recorder.noteOn(midi, 0.85);
+          this.dragState = { kind: 'side-key', lastMidi: midi };
+          return;
+        }
+        const beat = (x - keyW + this.pianoScrollX) / this.pianoZoomX;
+
+        const hitIdx = notes.findIndex(n => n.midi === midi && beat >= n.start && beat <= n.start + n.dur);
+        if (e.button === 2 || e.altKey) {
+          if (hitIdx >= 0) {
+            UndoManager.snapshot('Delete Note');
+            notes.splice(hitIdx, 1);
+            this.drawPianoRoll();
+          }
+          return;
+        }
+
+        if (hitIdx >= 0) {
+          const n = notes[hitIdx];
+          UndoManager.snapshot('Edit Note');
+          const nearRight = (n.start + n.dur - beat) * this.pianoZoomX < 10;
+          this.dragState = { kind: nearRight ? 'resize-note' : 'move-note', note: n, origStart: n.start, origMidi: n.midi, startBeat: beat, startMidi: midi };
+        } else {
+          UndoManager.snapshot('Draw Note');
+          const sBeat = Math.max(0, snapVal(beat));
+          const newNote = { id: uid('n'), midi: clamp(midi, 12, 115), start: sBeat, dur: this.pianoSnap || 0.25, vel: 0.85 };
+          notes.push(newNote);
+          AudioEngine.triggerNote(ch, newNote.midi, newNote.vel, AudioEngine.ensureContext()?.currentTime || 0, 0.2);
+          this.dragState = { kind: 'resize-note', note: newNote };
+          this.drawPianoRoll();
+        }
+      };
+
+      canvas.onpointermove = (e) => {
+        if (!this.dragState) return;
+        if (this.dragState.kind === 'pan-wrap') {
+          this.dragState.wrap.scrollLeft = this.dragState.origL - (e.clientX - this.dragState.startX);
+          this.dragState.wrap.scrollTop = this.dragState.origT - (e.clientY - this.dragState.startY);
+          return;
+        }
+        if (this.dragState.kind === 'pan-wrap') {
+          this.dragState.wrap.scrollLeft = this.dragState.origL - (e.clientX - this.dragState.startX);
+          this.dragState.wrap.scrollTop = this.dragState.origT - (e.clientY - this.dragState.startY);
+          return;
+        }
+        const rect = canvas.getBoundingClientRect();
+        const x = e.clientX - rect.left, y = e.clientY - rect.top;
+        const beat = (x - keyW + this.pianoScrollX) / this.pianoZoomX;
+        const midi = 127 - Math.floor((y + this.pianoScrollY - 24) / this.pianoZoomY);
+        if (this.dragState.kind === 'side-key') {
+          const m = clamp(midi, 0, 127);
+          if (m !== this.dragState.lastMidi) {
+            Recorder.noteOff(this.dragState.lastMidi);
+            Recorder.noteOn(m, 0.85);
+            this.dragState.lastMidi = m;
+          }
+          return;
+        }
+        if (this.dragState.kind === 'resize-note') {
+          this.dragState.note.dur = Math.max(0.125, snapVal(beat - this.dragState.note.start));
+        } else if (this.dragState.kind === 'move-note') {
+          this.dragState.note.start = Math.max(0, snapVal(this.dragState.origStart + (beat - this.dragState.startBeat)));
+          this.dragState.note.midi = clamp(this.dragState.origMidi + (midi - this.dragState.startMidi), 12, 115);
+        }
+        this.drawPianoRoll();
+      };
+
+      window.addEventListener('pointerup', () => {
+        if (this.dragState && this.dragState.kind === 'side-key') Recorder.noteOff(this.dragState.lastMidi);
+        this.dragState = null;
+      });
+    },
+
+    drawPianoRoll() {
+      const canvas = document.getElementById('piano-canvas');
+      const wrap = document.getElementById('piano-canvas-wrap');
+      if (!canvas || !wrap || this.activeView !== 'piano') return;
+      const dpr = window.devicePixelRatio || 1;
+      const w = wrap.clientWidth, h = wrap.clientHeight;
+      if (w <= 0 || h <= 0) return;
+      canvas.width = w * dpr; canvas.height = h * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+
+      const cs = getComputedStyle(document.documentElement);
+      const bg0 = cs.getPropertyValue('--bg-0').trim();
+      const bg1 = cs.getPropertyValue('--bg-1').trim();
+      const gridCol = cs.getPropertyValue('--grid-line').trim();
+      const accent = cs.getPropertyValue('--accent').trim();
+      const accent2 = cs.getPropertyValue('--accent-2').trim();
+      const textDim = cs.getPropertyValue('--text-dim').trim();
+
+      ctx.fillStyle = bg0; ctx.fillRect(0, 0, w, h);
+      const keyW = 52, headerH = 24;
+
+      for (let m = 0; m < 128; m++) {
+        const y = headerH + (127 - m) * this.pianoZoomY - this.pianoScrollY;
+        if (y + this.pianoZoomY < headerH || y > h) continue;
+        const isBlack = [1, 3, 6, 8, 10].includes(m % 12);
+        ctx.fillStyle = isBlack ? '#0a0a0d' : bg1;
+        ctx.fillRect(keyW, y, w - keyW, this.pianoZoomY);
+        ctx.strokeStyle = gridCol;
+        ctx.beginPath(); ctx.moveTo(keyW, y); ctx.lineTo(w, y); ctx.stroke();
+
+        const isPressed = this.pressedMidis && this.pressedMidis.has(m);
+        ctx.fillStyle = isPressed ? accent2 : (isBlack ? '#1d1d24' : '#dedee6');
+        ctx.fillRect(0, y, keyW - 1, this.pianoZoomY - 1);
+        if (m % 12 === 0) {
+          ctx.fillStyle = isBlack ? '#fff' : '#111';
+          ctx.font = '10px sans-serif';
+          ctx.fillText(midiToName(m), 4, y + this.pianoZoomY - 3);
+        }
+      }
+
+      const startBeatVis = Math.floor(this.pianoScrollX / this.pianoZoomX);
+      const maxBeats = startBeatVis + Math.ceil((w - keyW) / this.pianoZoomX) + 1;
+      for (let b = startBeatVis; b <= maxBeats; b++) {
+        const x = keyW + b * this.pianoZoomX - this.pianoScrollX;
+        if (x < keyW) continue;
+        ctx.strokeStyle = (b % 4 === 0) ? '#3a3a4a' : gridCol;
+        ctx.beginPath(); ctx.moveTo(x, headerH); ctx.lineTo(x, h); ctx.stroke();
+        if (b % 4 === 0) {
+          ctx.fillStyle = textDim; ctx.font = '10px monospace';
+          ctx.fillText(`Bar ${Math.floor(b / 4) + 1}`, x + 4, 16);
+        }
+      }
+
+      const ch = Project.getSelectedChannel(), pat = Project.getActivePattern();
+      if (ch && pat && pat.notes[ch.id]) {
+        for (const n of pat.notes[ch.id]) {
+          const x = keyW + n.start * this.pianoZoomX - this.pianoScrollX;
+          const nw = Math.max(6, n.dur * this.pianoZoomX);
+          const y = headerH + (127 - n.midi) * this.pianoZoomY - this.pianoScrollY;
+          if (y + this.pianoZoomY < headerH || y > h) continue;
+          ctx.fillStyle = accent;
+          ctx.fillRect(x + 1, y + 1, nw - 2, this.pianoZoomY - 2);
+          ctx.strokeStyle = accent2;
+          ctx.strokeRect(x + 1, y + 1, nw - 2, this.pianoZoomY - 2);
+        }
+      }
+
+      const phX = keyW + Scheduler.currentBeat * this.pianoZoomX - this.pianoScrollX;
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(phX, 0); ctx.lineTo(phX, h); ctx.stroke();
+      ctx.lineWidth = 1;
+    },
+
+    bindPlaylist() {
+      const setPlTool = (t) => {
+        this.playlistTool = t;
+        document.getElementById('tool-draw').classList.toggle('active', t === 'draw');
+        document.getElementById('tool-razor').classList.toggle('active', t === 'razor');
+        document.getElementById('tool-pan').classList.toggle('active', t === 'pan');
+        document.getElementById('playlist-canvas-wrap').classList.toggle('pan-mode', t === 'pan');
+      };
+      document.getElementById('tool-draw').onclick = () => setPlTool('draw');
+      document.getElementById('tool-razor').onclick = () => setPlTool('razor');
+      document.getElementById('tool-pan').onclick = () => setPlTool('pan');
+      document.getElementById('playlist-snap-select').onchange = (e) => {
+        this.playlistSnap = parseFloat(e.target.value);
+      };
+      document.getElementById('btn-add-pat-clip').onclick = () => {
+        const pat = Project.getActivePattern();
+        if (!pat) return;
+        UndoManager.snapshot('Add Pattern Clip');
+        const lastEnd = Project.clips.reduce((m, c) => Math.max(m, c.startBeat + c.durationBeats), 0);
+        Project.clips.push({
+          id: uid('clip'), kind: 'pattern', patternId: pat.id, track: 0,
+          startBeat: lastEnd, durationBeats: (pat.stepsCount || 16) * 0.25,
+          name: pat.name, color: '#e01b24'
+        });
+        this.drawPlaylist();
+      };
+      document.getElementById('btn-set-loop').onclick = () => {
+        Project.loopStartBar = 0; Project.loopEndBar = 4; Project.loopEnabled = true;
+        this.updateTransportButtons(); this.drawPlaylist();
+        toast('Loop region set to Bars 1–4');
+      };
+
+      const wrap = document.getElementById('playlist-canvas-wrap');
+      const canvas = document.getElementById('playlist-canvas');
+      wrap.onscroll = () => {
+        this.playlistScrollX = wrap.scrollLeft;
+        this.playlistScrollY = wrap.scrollTop;
+        const hdrs = document.getElementById('playlist-headers');
+        if (hdrs && Math.abs(hdrs.scrollTop - wrap.scrollTop) > 1) hdrs.scrollTop = wrap.scrollTop;
+        this.drawPlaylist();
+      };
+      const headerW = 0, rulerH = 26;
+      const snapVal = (v) => this.playlistSnap > 0 ? Math.round(v / this.playlistSnap) * this.playlistSnap : v;
+
+      canvas.ondragover = (e) => e.preventDefault();
+      canvas.ondrop = (e) => {
+        e.preventDefault();
+        try {
+          const data = JSON.parse(e.dataTransfer.getData('text/plain'));
+          if (data.sampleId) {
+            const rect = canvas.getBoundingClientRect();
+            const beat = Math.max(0, snapVal((e.clientX - rect.left - headerW) / this.playlistZoomX));
+            const track = clamp(Math.floor((e.clientY - rect.top - rulerH + this.playlistScrollY) / this.playlistTrackH), 0, Project.playlistTracks - 1);
+            const buf = AudioEngine.sampleBuffers.get(data.sampleId);
+            const durBeats = buf ? Math.max(1, (buf.duration * Project.bpm) / 60) : 4;
+            UndoManager.snapshot('Drop Audio Clip');
+            Project.clips.push({
+              id: uid('clip'), kind: 'audio', sampleId: data.sampleId, track,
+              startBeat: beat, durationBeats: durBeats, name: data.title, color: '#fb923c', mixerTrack: 1
+            });
+            this.drawPlaylist();
+          }
+        } catch (err) {}
+      };
+
+      canvas.onwheel = (e) => {
+        e.preventDefault();
+        if (e.ctrlKey || e.metaKey) {
+          this.playlistZoomX = clamp(this.playlistZoomX - e.deltaY * 0.08, 14, 110);
+          this.drawPlaylist();
+        } else {
+          const dx = e.shiftKey && e.deltaX === 0 ? e.deltaY : e.deltaX;
+          const dy = e.shiftKey && e.deltaX === 0 ? 0 : e.deltaY;
+          wrap.scrollLeft = Math.max(0, wrap.scrollLeft + dx * 0.8);
+          wrap.scrollTop = Math.max(0, wrap.scrollTop + dy * 0.8);
+          this.playlistScrollX = wrap.scrollLeft;
+          this.playlistScrollY = wrap.scrollTop;
+          const hdrs = document.getElementById('playlist-headers');
+          if (hdrs) hdrs.scrollTop = wrap.scrollTop;
+          this.drawPlaylist();
+        }
+      };
+
+      canvas.oncontextmenu = (e) => e.preventDefault();
+      canvas.onpointerdown = (e) => {
+        if (e.button === 1 || this.playlistTool === 'pan') {
+          if (e.pointerType === 'touch' && this.playlistTool === 'pan') return;
+          e.preventDefault();
+          this.dragState = { kind: 'pan-wrap', wrap, startX: e.clientX, startY: e.clientY, origL: wrap.scrollLeft, origT: wrap.scrollTop };
+          return;
+        }
+        const rect = canvas.getBoundingClientRect();
+        const x = e.clientX - rect.left, y = e.clientY - rect.top;
+        if (x < headerW) return;
+        const beat = Math.max(0, (x - headerW + this.playlistScrollX) / this.playlistZoomX);
+
+        if (y < rulerH) {
+          Scheduler.currentBeat = beat;
+          this.dragState = { kind: 'scrub' };
+          this.updatePlayheadVisuals();
+          return;
+        }
+
+        const track = clamp(Math.floor((y - rulerH + this.playlistScrollY) / this.playlistTrackH), 0, Project.playlistTracks - 1);
+        const hitIdx = Project.clips.findIndex(c => c.track === track && beat >= c.startBeat && beat <= c.startBeat + c.durationBeats);
+
+        if (e.button === 2 || e.altKey) {
+          if (hitIdx >= 0) {
+            UndoManager.snapshot('Delete Clip');
+            Project.clips.splice(hitIdx, 1);
+            this.drawPlaylist();
+          }
+          return;
+        }
+
+        if (hitIdx >= 0) {
+          const clip = Project.clips[hitIdx];
+          if (this.playlistTool === 'razor') {
+            const splitBeat = snapVal(beat);
+            if (splitBeat > clip.startBeat && splitBeat < clip.startBeat + clip.durationBeats) {
+              UndoManager.snapshot('Split Clip');
+              const rightDur = (clip.startBeat + clip.durationBeats) - splitBeat;
+              clip.durationBeats = splitBeat - clip.startBeat;
+              Project.clips.push({ ...clip, id: uid('clip'), startBeat: splitBeat, durationBeats: rightDur });
+              this.drawPlaylist();
+            }
+            return;
+          }
+          UndoManager.snapshot('Move Clip');
+          const nearRight = (clip.startBeat + clip.durationBeats - beat) * this.playlistZoomX < 10;
+          this.dragState = {
+            kind: nearRight ? 'resize-clip' : 'move-clip',
+            clip, origStart: clip.startBeat, startBeat: beat
+          };
+        } else {
+          const pat = Project.getActivePattern();
+          if (!pat) return;
+          UndoManager.snapshot('Place Clip');
+          Project.clips.push({
+            id: uid('clip'), kind: 'pattern', patternId: pat.id, track,
+            startBeat: snapVal(beat), durationBeats: (pat.stepsCount || 16) * 0.25,
+            name: pat.name, color: '#e01b24'
+          });
+          this.drawPlaylist();
+        }
+      };
+
+      canvas.onpointermove = (e) => {
+        if (!this.dragState) return;
+        const rect = canvas.getBoundingClientRect();
+        const x = e.clientX - rect.left, y = e.clientY - rect.top;
+        const beat = Math.max(0, (x - headerW + this.playlistScrollX) / this.playlistZoomX);
+        if (this.dragState.kind === 'scrub') {
+          Scheduler.currentBeat = beat;
+          this.updatePlayheadVisuals();
+        } else if (this.dragState.kind === 'move-clip') {
+          this.dragState.clip.startBeat = Math.max(0, snapVal(this.dragState.origStart + (beat - this.dragState.startBeat)));
+          this.dragState.clip.track = clamp(Math.floor((y - rulerH + this.playlistScrollY) / this.playlistTrackH), 0, Project.playlistTracks - 1);
+          this.drawPlaylist();
+        } else if (this.dragState.kind === 'resize-clip') {
+          this.dragState.clip.durationBeats = Math.max(0.5, snapVal(beat - this.dragState.clip.startBeat));
+          this.drawPlaylist();
+        }
+      };
+    },
+
+    drawPlaylist() {
+      const canvas = document.getElementById('playlist-canvas');
+      const wrap = document.getElementById('playlist-canvas-wrap');
+      if (!canvas || !wrap || this.activeView !== 'playlist') return;
+      const dpr = window.devicePixelRatio || 1;
+      const w = wrap.clientWidth, h = wrap.clientHeight;
+      if (w <= 0 || h <= 0) return;
+      canvas.width = w * dpr; canvas.height = h * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+
+      const cs = getComputedStyle(document.documentElement);
+      const bg0 = cs.getPropertyValue('--bg-0').trim();
+      const bg1 = cs.getPropertyValue('--bg-1').trim();
+      const bg2 = cs.getPropertyValue('--bg-2').trim();
+      const gridCol = cs.getPropertyValue('--grid-line').trim();
+      const accent = cs.getPropertyValue('--accent').trim();
+      const accent2 = cs.getPropertyValue('--accent-2').trim();
+      const text = cs.getPropertyValue('--text').trim();
+      const textDim = cs.getPropertyValue('--text-dim').trim();
+
+      ctx.fillStyle = bg0; ctx.fillRect(0, 0, w, h);
+      const headerW = 0, rulerH = 26;
+
+      if (Project.loopEnabled) {
+        const lx1 = headerW + (Project.loopStartBar * 4) * this.playlistZoomX;
+        const lx2 = headerW + (Project.loopEndBar * 4) * this.playlistZoomX;
+        ctx.fillStyle = 'rgba(224,27,36,0.12)';
+        ctx.fillRect(lx1, 0, lx2 - lx1, rulerH);
+      }
+
+      this.renderPlaylistHeaders();
+      for (let t = 0; t < Project.playlistTracks; t++) {
+        const y = rulerH + t * this.playlistTrackH - this.playlistScrollY;
+        if (y < rulerH) continue;
+        ctx.strokeStyle = gridCol;
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+      }
+
+      const startB = Math.floor(this.playlistScrollX / this.playlistZoomX);
+      const maxBeats = startB + Math.ceil((w - headerW) / this.playlistZoomX) + 1;
+      for (let b = startB; b <= maxBeats; b++) {
+        const x = headerW + b * this.playlistZoomX - this.playlistScrollX;
+        ctx.strokeStyle = (b % 4 === 0) ? '#3a3a4a' : gridCol;
+        ctx.beginPath(); ctx.moveTo(x, rulerH); ctx.lineTo(x, h); ctx.stroke();
+        if (b % 4 === 0) {
+          ctx.fillStyle = textDim; ctx.font = '10px monospace';
+          ctx.fillText(`${Math.floor(b / 4) + 1}`, x + 4, 16);
+        }
+      }
+
+      for (const c of Project.clips) {
+        const x = headerW + c.startBeat * this.playlistZoomX - this.playlistScrollX;
+        const cw = Math.max(12, c.durationBeats * this.playlistZoomX);
+        const y = rulerH + c.track * this.playlistTrackH - this.playlistScrollY + 3;
+        if (y + this.playlistTrackH < rulerH) continue;
+        const ch = this.playlistTrackH - 6;
+        ctx.fillStyle = bg2;
+        ctx.fillRect(x, y, cw, ch);
+        ctx.fillStyle = c.color || accent;
+        ctx.fillRect(x, y, cw, 16);
+        ctx.strokeStyle = accent2;
+        ctx.strokeRect(x, y, cw, ch);
+        ctx.fillStyle = '#fff'; ctx.font = 'bold 11px sans-serif';
+        ctx.fillText(c.name || 'Clip', x + 5, y + 12, cw - 10);
+      }
+
+      const phX = headerW + Scheduler.currentBeat * this.playlistZoomX - this.playlistScrollX;
+      ctx.strokeStyle = accent2; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(phX, 0); ctx.lineTo(phX, h); ctx.stroke();
+      ctx.lineWidth = 1;
+    },
+
+    renderMixer() {
+      const host = LayoutManager.current.dockMixerVisible
+        ? document.getElementById('mixer-dock-host')
+        : document.getElementById('mixer-tab-host');
+      if (!host) return;
+      host.innerHTML = '';
+
+      const strips = document.createElement('div');
+      strips.className = 'mixer-strips';
+      Project.mixerTracks.forEach(tr => {
+        const strip = document.createElement('div');
+        strip.className = 'mixer-strip' + (tr.index === Project.selectedMixerTrack ? ' selected' : '');
+        strip.onclick = () => { Project.selectedMixerTrack = tr.index; this.renderMixer(); };
+
+        const name = document.createElement('div');
+        name.className = 'mixer-strip-name';
+        name.textContent = tr.name;
+
+        const pan = document.createElement('input');
+        pan.type = 'range'; pan.min = -1; pan.max = 1; pan.step = 0.05; pan.value = tr.pan;
+        pan.title = 'Pan'; pan.style.width = '60px'; pan.style.accentColor = 'var(--accent-2)';
+        pan.onclick = (e) => e.stopPropagation();
+        pan.oninput = (e) => { tr.pan = parseFloat(e.target.value); AudioEngine.updateTrackParams(); };
+
+        const faderWrap = document.createElement('div');
+        faderWrap.className = 'mixer-fader-wrap';
+        const fader = document.createElement('input');
+        fader.type = 'range'; fader.min = 0; fader.max = 1.2; fader.step = 0.01; fader.value = tr.volume;
+        fader.className = 'mixer-fader'; fader.title = 'Volume';
+        fader.onclick = (e) => e.stopPropagation();
+        fader.oninput = (e) => { tr.volume = parseFloat(e.target.value); AudioEngine.updateTrackParams(); };
+
+        const meter = document.createElement('canvas');
+        meter.className = 'mixer-meter'; meter.width = 8; meter.height = 80;
+        meter.dataset.track = tr.index;
+        faderWrap.append(fader, meter);
+
+        const btns = document.createElement('div');
+        btns.style.display = 'flex'; btns.style.gap = '4px';
+        const mBtn = document.createElement('button');
+        mBtn.textContent = 'M'; mBtn.style.padding = '2px 6px'; mBtn.style.fontSize = '10px';
+        if (tr.mute) mBtn.classList.add('active');
+        mBtn.onclick = (e) => { e.stopPropagation(); tr.mute = !tr.mute; AudioEngine.updateTrackParams(); this.renderMixer(); };
+
+        const sBtn = document.createElement('button');
+        sBtn.textContent = 'S'; sBtn.style.padding = '2px 6px'; sBtn.style.fontSize = '10px';
+        if (tr.solo) sBtn.classList.add('active');
+        sBtn.onclick = (e) => { e.stopPropagation(); tr.solo = !tr.solo; AudioEngine.updateTrackParams(); this.renderMixer(); };
+        btns.append(mBtn, sBtn);
+
+        strip.append(name, pan, faderWrap, btns);
+        strips.appendChild(strip);
+      });
+
+      const rack = document.createElement('div');
+      rack.className = 'mixer-fx-rack';
+      const selTrack = Project.mixerTracks[Project.selectedMixerTrack] || Project.mixerTracks[0];
+      rack.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong>FX: ${selTrack.name}</strong>
+        <select id="fx-add-select" style="max-width:130px;">
+          <option value="">+ Add Effect</option>
+          ${Array.from(EffectLibrary.registry.values()).map(d => `<option value="${d.id}">${d.name}</option>`).join('')}
+        </select>
+      </div>`;
+
+      rack.querySelector('#fx-add-select').onchange = (e) => {
+        const type = e.target.value;
+        if (!type) return;
+        const def = EffectLibrary.registry.get(type);
+        UndoManager.snapshot('Add Effect');
+        selTrack.effects.push({ id: uid('fx'), type, bypass: false, params: { ...(def?.defaults || {}) } });
+        AudioEngine.rebuildMixerGraph();
+        this.renderMixer();
+      };
+
+      if (!selTrack.effects.length) {
+        const emp = document.createElement('div');
+        emp.className = 'empty-state';
+        emp.textContent = 'No insert effects on this track.';
+        rack.appendChild(emp);
+      }
+
+      selTrack.effects.forEach((fx, idx) => {
+        const def = EffectLibrary.registry.get(fx.type) || { name: fx.type, params: [] };
+        const slot = document.createElement('div');
+        slot.className = 'fx-slot';
+        slot.innerHTML = `<div class="fx-slot-head">
+          <span>${def.name}</span>
+          <div style="display:flex;gap:3px;">
+            <button data-act="up" title="Move Up" style="padding:1px 5px;font-size:10px;">▲</button>
+            <button data-act="dn" title="Move Down" style="padding:1px 5px;font-size:10px;">▼</button>
+            <button data-act="byp" class="${fx.bypass ? '' : 'active'}" title="Bypass" style="padding:1px 5px;font-size:10px;">ON</button>
+            <button data-act="del" title="Remove" style="padding:1px 5px;font-size:10px;">✕</button>
+          </div>
+        </div>`;
+        slot.querySelector('[data-act="up"]').onclick = () => {
+          if (idx === 0) return;
+          [selTrack.effects[idx - 1], selTrack.effects[idx]] = [selTrack.effects[idx], selTrack.effects[idx - 1]];
+          AudioEngine.rebuildMixerGraph(); this.renderMixer();
+        };
+        slot.querySelector('[data-act="dn"]').onclick = () => {
+          if (idx === selTrack.effects.length - 1) return;
+          [selTrack.effects[idx + 1], selTrack.effects[idx]] = [selTrack.effects[idx], selTrack.effects[idx + 1]];
+          AudioEngine.rebuildMixerGraph(); this.renderMixer();
+        };
+        slot.querySelector('[data-act="byp"]').onclick = () => {
+          fx.bypass = !fx.bypass;
+          AudioEngine.rebuildMixerGraph(); this.renderMixer();
+        };
+        slot.querySelector('[data-act="del"]').onclick = () => {
+          selTrack.effects.splice(idx, 1);
+          AudioEngine.rebuildMixerGraph(); this.renderMixer();
+        };
+
+        const paramsDiv = document.createElement('div');
+        paramsDiv.className = 'fx-params';
+        (def.params || []).forEach(p => {
+          const pw = document.createElement('div');
+          pw.className = 'fx-param';
+          pw.innerHTML = `<label>${p.label}: <span class="tabular">${fx.params[p.key] ?? p.min}</span></label>
+            <input type="range" min="${p.min}" max="${p.max}" step="${p.step}" value="${fx.params[p.key] ?? p.min}">`;
+          const inp = pw.querySelector('input');
+          const lbl = pw.querySelector('span');
+          inp.oninput = (e) => {
+            fx.params[p.key] = parseFloat(e.target.value);
+            lbl.textContent = fx.params[p.key];
+            const tn = AudioEngine.trackNodes.get(selTrack.index);
+            if (tn && tn.fxInstances[idx]) tn.fxInstances[idx].update(fx.params);
+          };
+          paramsDiv.appendChild(pw);
+        });
+        slot.appendChild(paramsDiv);
+        rack.appendChild(slot);
+      });
+
+      host.append(strips, rack);
+    },
+
+    renderPlugins() {
+      const grid = document.getElementById('plugin-grid');
+      if (!grid) return;
+      grid.innerHTML = '';
+      PluginManager.plugins.forEach(p => {
+        const card = document.createElement('div');
+        card.className = 'plugin-card';
+        card.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong>${p.name}</strong>
+          <span class="badge accent">${p.type}</span>
+        </div>
+        <div style="font-size:11px;color:var(--text-dim);">v${p.version} by ${p.author}</div>
+        <div style="font-size:12px;">${p.description}</div>
+        <div style="display:flex;gap:6px;margin-top:auto;">
+          <button data-act="toggle" class="${p.enabled ? 'active' : ''}">${p.enabled ? 'Enabled' : 'Disabled'}</button>
+          ${p.run ? '<button data-act="run" class="primary">Run</button>' : ''}
+          ${!p.builtin ? '<button data-act="remove">Remove</button>' : ''}
+        </div>`;
+        card.querySelector('[data-act="toggle"]').onclick = () => PluginManager.togglePlugin(p.id);
+        if (p.run) card.querySelector('[data-act="run"]').onclick = () => p.run();
+        const rem = card.querySelector('[data-act="remove"]');
+        if (rem) rem.onclick = () => PluginManager.removePlugin(p.id);
+        grid.appendChild(card);
+      });
+
+      document.getElementById('btn-plugin-file').onclick = () => document.getElementById('plugin-file-input').click();
+      document.getElementById('plugin-file-input').onchange = (e) => {
+        const f = e.target.files[0];
+        if (!f) return;
+        const r = new FileReader();
+        r.onload = () => PluginManager.installFromCode(r.result, { name: f.name.replace(/\.(krenosate\.)?(js|json)$/, '') });
+        r.readAsText(f);
+        e.target.value = '';
+      };
+      document.getElementById('btn-plugin-paste').onclick = () => this.openPastePluginModal();
+      document.getElementById('btn-plugin-url').onclick = async () => {
+        const url = document.getElementById('plugin-url-input').value.trim();
+        if (!url) return toast('Enter a plugin URL first', 'error');
+        try {
+          const res = await fetch(url);
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const code = await res.text();
+          PluginManager.installFromCode(code);
+        } catch (err) {
+          toast(`Could not load URL (offline or CORS blocked): ${err.message}`, 'error');
+        }
+      };
+    },
+
+    updatePlayheadVisuals() {
+      const beatsPerBar = Project.timeSigNum * (4 / Project.timeSigDen);
+      const bar = Math.floor(Scheduler.currentBeat / beatsPerBar) + 1;
+      const beatInBar = Math.floor(Scheduler.currentBeat % beatsPerBar) + 1;
+      const tick = Math.floor((Scheduler.currentBeat % 1) * 100);
+      document.getElementById('lcd-pos').textContent = `${bar}:${beatInBar}:${String(tick).padStart(2, '0')}`;
+
+      if (this.activeView === 'rack') {
+        const pat = Project.getActivePattern();
+        const stepIdx = Math.floor(Scheduler.currentBeat * 4) % (pat?.stepsCount || 16);
+        document.querySelectorAll('.step-btn.playhead').forEach(b => b.classList.remove('playhead'));
+        if (Scheduler.isPlaying) {
+          document.querySelectorAll(`.step-btn[data-step="${stepIdx}"]`).forEach(b => b.classList.add('playhead'));
+        }
+      } else if (this.activeView === 'piano') {
+        this.drawPianoRoll();
+      } else if (this.activeView === 'playlist') {
+        this.drawPlaylist();
+      }
+    },
+
+    startMeterLoop() {
+      const masterCanvas = document.getElementById('master-meter-canvas');
+      const mCtx = masterCanvas.getContext('2d');
+      const data = new Uint8Array(256);
+
+      const frame = () => {
+        mCtx.fillStyle = '#0d0d0f';
+        mCtx.fillRect(0, 0, 72, 26);
+        let level = 0;
+        if (AudioEngine.analyser) {
+          AudioEngine.analyser.getByteTimeDomainData(data);
+          let peak = 0;
+          for (let i = 0; i < data.length; i++) {
+            peak = Math.max(peak, Math.abs(data[i] - 128) / 128);
+          }
+          level = clamp(peak * 1.4, 0, 1);
+        }
+        const barW = Math.round(level * 68);
+        mCtx.fillStyle = level > 0.85 ? '#ff2d3f' : '#e01b24';
+        mCtx.fillRect(2, 4, barW, 8);
+        mCtx.fillRect(2, 14, barW, 8);
+
+        const cpuEst = Math.min(99, Math.round(AudioEngine.activeVoices * 2.5 + (Scheduler.isPlaying ? 3 : 1)));
+        document.getElementById('lcd-cpu').textContent = `${cpuEst}% / ${AudioEngine.activeVoices}`;
+
+        const specCanvas = document.getElementById('spectrum-plugin-canvas');
+        if (specCanvas && AudioEngine.analyser && this.activeView === 'panel_spectrum') {
+          const sCtx = specCanvas.getContext('2d');
+          const sw = specCanvas.clientWidth, sh = specCanvas.clientHeight;
+          if (sw > 0 && sh > 0) {
+            if (specCanvas.width !== sw) specCanvas.width = sw;
+            if (specCanvas.height !== sh) specCanvas.height = sh;
+            const freqData = new Uint8Array(AudioEngine.analyser.frequencyBinCount);
+            AudioEngine.analyser.getByteFrequencyData(freqData);
+            sCtx.fillStyle = '#0d0d0f'; sCtx.fillRect(0, 0, sw, sh);
+            const bars = 48, bw = sw / bars;
+            for (let i = 0; i < bars; i++) {
+              const v = freqData[i * 2] / 255;
+              const bh = v * (sh - 10);
+              sCtx.fillStyle = v > 0.7 ? '#ff2d3f' : '#e01b24';
+              sCtx.fillRect(i * bw + 1, sh - bh, bw - 2, bh);
+            }
+          }
+        }
+        requestAnimationFrame(frame);
+      };
+      requestAnimationFrame(frame);
+    },
+
+    resizeCanvases() {
+      this.drawPianoRoll();
+      this.drawPlaylist();
+    },
+
+    refreshAll() {
+      document.getElementById('input-bpm').value = Project.bpm;
+      document.getElementById('input-swing').value = Project.swing;
+      document.getElementById('project-name').value = Project.name;
+      document.getElementById('master-vol').value = Project.masterVolume;
+      this.updateTransportButtons();
+      this.renderBrowser();
+      this.renderRack();
+      this.renderChannelSelects();
+      this.renderMixer();
+      this.renderPlugins();
+      this.resizeCanvases();
+    },
+
+    bindModals() {
+      document.getElementById('modal-close').onclick = () => this.closeModal();
+      document.getElementById('modal-backdrop').onclick = (e) => {
+        if (e.target.id === 'modal-backdrop') this.closeModal();
+      };
+    },
+    openModal(title, bodyEl, footButtons = []) {
+      document.getElementById('modal-title').textContent = title;
+      const body = document.getElementById('modal-body');
+      body.innerHTML = '';
+      if (typeof bodyEl === 'string') body.innerHTML = bodyEl;
+      else body.appendChild(bodyEl);
+
+      const foot = document.getElementById('modal-foot');
+      foot.innerHTML = '';
+      footButtons.forEach(b => {
+        const btn = document.createElement('button');
+        btn.textContent = b.label;
+        if (b.primary) btn.className = 'primary';
+        btn.onclick = b.onClick;
+        foot.appendChild(btn);
+      });
+      document.getElementById('modal-backdrop').classList.add('open');
+    },
+    closeModal() { document.getElementById('modal-backdrop').classList.remove('open'); },
+
+    openInstrumentModal(ch) {
+      if (!ch) return;
+      const wrap = document.createElement('div');
+      wrap.innerHTML = `<div class="form-grid">
+        <div class="field"><label>Channel Name</label><input id="inst-name" type="text" value="${ch.name}"></div>
+        <div class="field"><label>Channel Volume</label><input id="inst-vol" type="range" min="0" max="1" step="0.01" value="${ch.volume}"></div>
+      </div>`;
+      if (ch.type === 'subtractive') {
+        const p = ch.params;
+        wrap.innerHTML += `<div class="form-grid" style="margin-top:10px;">
+          <div class="field"><label>Osc 1 Wave</label><select id="inst-w1"><option ${p.osc1Wave==='sawtooth'?'selected':''}>sawtooth</option><option ${p.osc1Wave==='square'?'selected':''}>square</option><option ${p.osc1Wave==='triangle'?'selected':''}>triangle</option><option ${p.osc1Wave==='sine'?'selected':''}>sine</option></select></div>
+          <div class="field"><label>Filter Cutoff (Hz)</label><input id="inst-cut" type="range" min="100" max="8000" step="50" value="${p.cutoff || 1600}"></div>
+          <div class="field"><label>Attack (s)</label><input id="inst-att" type="range" min="0.005" max="0.5" step="0.005" value="${p.attack || 0.01}"></div>
+          <div class="field"><label>Release (s)</label><input id="inst-rel" type="range" min="0.02" max="1.0" step="0.02" value="${p.release || 0.18}"></div>
+        </div>`;
+      }
+      this.openModal(`Instrument: ${ch.name}`, wrap, [
+        { label: 'Preview C4', onClick: () => AudioEngine.triggerNote(ch, 60, 0.85, AudioEngine.ensureContext()?.currentTime || 0, 0.3) },
+        {
+          label: 'Apply & Close', primary: true,
+          onClick: () => {
+            ch.name = wrap.querySelector('#inst-name').value.trim() || ch.name;
+            ch.volume = parseFloat(wrap.querySelector('#inst-vol').value);
+            if (ch.type === 'subtractive') {
+              ch.params.osc1Wave = wrap.querySelector('#inst-w1').value;
+              ch.params.cutoff = parseFloat(wrap.querySelector('#inst-cut').value);
+              ch.params.attack = parseFloat(wrap.querySelector('#inst-att').value);
+              ch.params.release = parseFloat(wrap.querySelector('#inst-rel').value);
+            }
+            this.renderRack(); this.renderChannelSelects(); this.closeModal();
+          }
+        }
+      ]);
+    },
+
+    openStudioMenuModal() {
+      const wrap = document.createElement('div');
+      wrap.className = 'form-grid';
+      const actions = [
+        { label: 'Save Project (.krenosate.json)', fn: () => { this.closeModal(); Exporter.exportProjectJSON(); } },
+        { label: 'Load Project File', fn: () => { this.closeModal(); document.getElementById('project-file-input').click(); } },
+        { label: 'Layout & Panel Docking', fn: () => this.openLayoutModal() },
+        { label: 'Theme & Color Editor', fn: () => this.openThemeModal() },
+        { label: 'Keyboard Shortcuts', fn: () => this.openShortcutsModal() },
+        { label: 'Help & Extension API', fn: () => this.openHelpModal() }
+      ];
+      actions.forEach(a => {
+        const b = document.createElement('button');
+        b.textContent = a.label;
+        b.style.padding = '10px';
+        b.onclick = a.fn;
+        wrap.appendChild(b);
+      });
+      this.openModal('Studio Menu', wrap, [{ label: 'Close', primary: true, onClick: () => this.closeModal() }]);
+    },
+
+    openThemeModal() {
+      const wrap = document.createElement('div');
+      const presetOpts = Object.keys(ThemeManager.presets).map(p => `<option value="${p}">${p}</option>`).join('');
+      const colorVars = ['--bg-0', '--bg-1', '--bg-2', '--bg-3', '--accent', '--accent-2', '--text', '--text-dim', '--border', '--grid-line'];
+      wrap.innerHTML = `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        <label>Preset:</label>
+        <select id="tm-preset"><option value="">Choose Preset...</option>${presetOpts}</select>
+        <button id="tm-export">Export Theme JSON</button>
+        <button id="tm-import">Import Theme JSON</button>
+      </div>
+      <div class="form-grid" id="tm-colors"></div>
+      <div class="form-grid">
+        <div class="field"><label>Corner Radius (px)</label><input id="tm-rad" type="range" min="0" max="16" value="${parseInt(ThemeManager.current['--radius'])}"></div>
+        <div class="field"><label>Font Size (px)</label><input id="tm-fs" type="range" min="11" max="16" value="${parseInt(ThemeManager.current['--font-size'])}"></div>
+        <div class="field"><label>Glow Intensity</label><input id="tm-glow" type="range" min="0" max="1" step="0.05" value="${parseFloat(ThemeManager.current['--glow-intensity'])}"></div>
+      </div>`;
+
+      const cg = wrap.querySelector('#tm-colors');
+      colorVars.forEach(v => {
+        const f = document.createElement('div');
+        f.className = 'field';
+        f.innerHTML = `<label>${v}</label><input type="color" value="${ThemeManager.current[v] || '#000000'}">`;
+        f.querySelector('input').oninput = (e) => ThemeManager.apply({ [v]: e.target.value });
+        cg.appendChild(f);
+      });
+
+      wrap.querySelector('#tm-preset').onchange = (e) => { if (e.target.value) { ThemeManager.applyPreset(e.target.value); this.openThemeModal(); } };
+      wrap.querySelector('#tm-rad').oninput = (e) => ThemeManager.apply({ '--radius': e.target.value + 'px' });
+      wrap.querySelector('#tm-fs').oninput = (e) => ThemeManager.apply({ '--font-size': e.target.value + 'px' });
+      wrap.querySelector('#tm-glow').oninput = (e) => ThemeManager.apply({ '--glow-intensity': e.target.value });
+      wrap.querySelector('#tm-export').onclick = () => downloadBlob(new Blob([JSON.stringify(ThemeManager.current, null, 2)], { type: 'application/json' }), 'karas-renosate-theme.json');
+      wrap.querySelector('#tm-import').onclick = () => document.getElementById('theme-file-input').click();
+      document.getElementById('theme-file-input').onchange = (e) => {
+        const f = e.target.files[0]; if (!f) return;
+        const r = new FileReader();
+        r.onload = () => { try { ThemeManager.apply(JSON.parse(r.result)); this.openThemeModal(); toast('Theme imported', 'success'); } catch (err) { toast('Invalid theme JSON', 'error'); } };
+        r.readAsText(f);
+      };
+
+      this.openModal('Theme Editor', wrap, [{ label: 'Done', primary: true, onClick: () => this.closeModal() }]);
+    },
+
+    openLayoutModal() {
+      const c = LayoutManager.current;
+      const wrap = document.createElement('div');
+      wrap.innerHTML = `<div class="form-grid">
+        <div class="field"><label><input id="ly-br" type="checkbox" ${c.browserVisible?'checked':''}> Show Browser Sidebar</label></div>
+        <div class="field"><label>Browser Dock Side</label><select id="ly-side"><option value="left" ${c.browserSide==='left'?'selected':''}>Left</option><option value="right" ${c.browserSide==='right'?'selected':''}>Right</option></select></div>
+        <div class="field"><label><input id="ly-mx" type="checkbox" ${c.dockMixerVisible?'checked':''}> Dock Mixer at Bottom</label></div>
+        <div class="field"><label><input id="ly-st" type="checkbox" ${c.statusBarVisible?'checked':''}> Show Status Bar</label></div>
+      </div>`;
+      wrap.querySelector('#ly-br').onchange = (e) => { c.browserVisible = e.target.checked; LayoutManager.apply(); };
+      wrap.querySelector('#ly-side').onchange = (e) => { c.browserSide = e.target.value; LayoutManager.apply(); };
+      wrap.querySelector('#ly-mx').onchange = (e) => { c.dockMixerVisible = e.target.checked; LayoutManager.apply(); };
+      wrap.querySelector('#ly-st').onchange = (e) => { c.statusBarVisible = e.target.checked; LayoutManager.apply(); };
+
+      this.openModal('Layout & Panels', wrap, [
+        { label: 'Export Layout JSON', onClick: () => downloadBlob(new Blob([JSON.stringify(c, null, 2)], { type: 'application/json' }), 'karas-renosate-layout.json') },
+        { label: 'Reset Layout', onClick: () => { LayoutManager.reset(); this.closeModal(); } },
+        { label: 'Close', primary: true, onClick: () => this.closeModal() }
+      ]);
+    },
+
+    openExportModal() {
+      const wrap = document.createElement('div');
+      wrap.innerHTML = `<div class="form-grid">
+        <div class="field"><label>Scope</label><select id="ex-scope"><option value="song">Full Song</option><option value="loop">Loop Region Only (Bars ${Project.loopStartBar + 1}–${Project.loopEndBar})</option></select></div>
+      </div>
+      <div class="progress-bar-wrap" style="margin-top:8px;"><div id="ex-prog" class="progress-bar-fill"></div></div>
+      <div id="ex-status" style="font-size:12px;color:var(--text-dim);">Ready to render offline at 44.1 kHz / 16-bit PCM WAV.</div>`;
+
+      this.openModal('Export Audio & MIDI', wrap, [
+        { label: 'Export MIDI (.mid)', onClick: () => Exporter.exportMIDI() },
+        {
+          label: 'Export Stems (WAV)',
+          onClick: async () => {
+            const st = wrap.querySelector('#ex-status'), pr = wrap.querySelector('#ex-prog');
+            for (let i = 1; i <= 5; i++) {
+              st.textContent = `Rendering Stem: Insert ${i}...`;
+              const blob = await Exporter.renderOffline({ isolateTrack: i, onProgress: p => pr.style.width = (p * 100) + '%' });
+              downloadBlob(blob, `${Project.name}_Stem_Insert_${i}.wav`);
+            }
+            st.textContent = 'All stems exported!';
+            toast('Stems exported!', 'success');
+          }
+        },
+        {
+          label: 'Render WAV', primary: true,
+          onClick: async () => {
+            const loopOnly = wrap.querySelector('#ex-scope').value === 'loop';
+            const st = wrap.querySelector('#ex-status'), pr = wrap.querySelector('#ex-prog');
+            st.textContent = 'Rendering offline audio...';
+            try {
+              const blob = await Exporter.renderOffline({ loopOnly, onProgress: p => pr.style.width = (p * 100) + '%' });
+              downloadBlob(blob, `${Project.name}${loopOnly ? '_loop' : ''}.wav`);
+              st.textContent = 'WAV export complete!';
+              toast('WAV exported!', 'success');
+            } catch (e) {
+              st.textContent = 'Export cancelled or failed: ' + e.message;
+            }
+          }
+        }
+      ]);
+    },
+
+    pressedMidis: new Set(),
+    dockOctave: 3,
+
+    highlightPianoKey(midi, on) {
+      if (on) this.pressedMidis.add(midi);
+      else this.pressedMidis.delete(midi);
+      document.querySelectorAll(`.piano-key[data-midi="${midi}"]`).forEach(el => el.classList.toggle('pressed', on));
+      if (this.activeView === 'piano') this.drawPianoRoll();
+    },
+
+    renderPlaylistHeaders() {
+      const host = document.getElementById('playlist-headers');
+      if (!host || host.dataset.built === String(Project.playlistTracks)) return;
+      host.dataset.built = String(Project.playlistTracks);
+      host.onscroll = () => {
+        if (Math.abs(this.playlistScrollY - host.scrollTop) > 1) {
+          this.playlistScrollY = host.scrollTop;
+          this.drawPlaylist();
+        }
+      };
+      host.innerHTML = '<div class="playlist-headers-top">TRACKS</div>';
+      for (let t = 0; t < Project.playlistTracks; t++) {
+        const mt = Project.mixerTracks[t + 1] || Project.mixerTracks[0];
+        const row = document.createElement('div');
+        row.className = 'playlist-track-hdr';
+        row.innerHTML = `<div class="playlist-track-hdr-top">
+          <span>Track ${t + 1}</span>
+          <span class="badge">${t === 0 ? 'Patterns' : 'Audio/Mix'}</span>
+        </div>
+        <div class="playlist-track-hdr-ctrls">
+          <button class="mini-btn ${mt.mute ? 'active' : ''}" data-m="${t}">M</button>
+          <button class="mini-btn ${mt.solo ? 'active' : ''}" data-s="${t}">S</button>
+          <input type="range" min="0" max="1.2" step="0.02" value="${mt.volume}" style="flex:1;accent-color:var(--accent-2);" title="Track Volume">
+        </div>`;
+        row.querySelector('[data-m]').onclick = () => {
+          mt.mute = !mt.mute; AudioEngine.updateTrackParams();
+          host.dataset.built = ''; this.renderPlaylistHeaders(); this.renderMixer();
+        };
+        row.querySelector('[data-s]').onclick = () => {
+          mt.solo = !mt.solo; AudioEngine.updateTrackParams();
+          host.dataset.built = ''; this.renderPlaylistHeaders(); this.renderMixer();
+        };
+        row.querySelector('input').oninput = (e) => {
+          mt.volume = parseFloat(e.target.value); AudioEngine.updateTrackParams();
+        };
+        host.appendChild(row);
+      }
+    },
+
+    bindUniversalScrolling() {
+      // Horizontal wheel scrolling for tab bars & topbar
+      ['topbar', 'center-tabs'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener('wheel', (e) => {
+          if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && el.scrollWidth > el.clientWidth) {
+            e.preventDefault();
+            el.scrollLeft += e.deltaY * 0.7;
+          }
+        }, { passive: false });
+      });
+      document.querySelectorAll('.browser-tabs, .rack-toolbar, .editor-toolbar').forEach(el => {
+        el.addEventListener('wheel', (e) => {
+          if (Math.abs(e.deltaY) > Math.abs(e.deltaX) && el.scrollWidth > el.clientWidth) {
+            e.preventDefault();
+            el.scrollLeft += e.deltaY * 0.7;
+          }
+        }, { passive: false });
+      });
+
+      // Mouse-wheel scrolling on <select> & number/range inputs
+      document.addEventListener('wheel', (e) => {
+        const t = e.target;
+        if (!t) return;
+        if (t.tagName === 'SELECT' && t.options.length > 1) {
+          e.preventDefault();
+          const dir = e.deltaY > 0 ? 1 : -1;
+          const next = clamp(t.selectedIndex + dir, 0, t.options.length - 1);
+          if (next !== t.selectedIndex) {
+            t.selectedIndex = next;
+            t.dispatchEvent(new Event('change', { bubbles: true }));
+          }
+        } else if (t.tagName === 'INPUT' && (t.type === 'number' || t.type === 'range')) {
+          e.preventDefault();
+          const step = parseFloat(t.step) || 1;
+          const dir = e.deltaY < 0 ? 1 : -1;
+          const min = t.min !== '' ? parseFloat(t.min) : -Infinity;
+          const max = t.max !== '' ? parseFloat(t.max) : Infinity;
+          t.value = clamp((parseFloat(t.value) || 0) + dir * step, min, max);
+          t.dispatchEvent(new Event(t.type === 'range' ? 'input' : 'change', { bubbles: true }));
+        }
+      }, { passive: false });
+    },
+
+    bindInstrumentDock() {
+      const sel = document.getElementById('dock-channel-select');
+      const syncSel = () => {
+        sel.innerHTML = Project.channels.map(c => `<option value="${c.id}" ${c.id === Project.selectedChannelId ? 'selected' : ''}>${c.name}</option>`).join('');
+      };
+      syncSel();
+      sel.onchange = (e) => {
+        Project.selectedChannelId = e.target.value;
+        this.renderRack(); this.renderChannelSelects();
+      };
+
+      document.getElementById('dock-mode-piano').onclick = () => {
+        document.getElementById('dock-mode-piano').classList.add('active');
+        document.getElementById('dock-mode-pads').classList.remove('active');
+        document.getElementById('dock-piano-wrap').style.display = 'flex';
+        document.getElementById('dock-pads-wrap').style.display = 'none';
+      };
+      document.getElementById('dock-mode-pads').onclick = () => {
+        document.getElementById('dock-mode-pads').classList.add('active');
+        document.getElementById('dock-mode-piano').classList.remove('active');
+        document.getElementById('dock-piano-wrap').style.display = 'none';
+        document.getElementById('dock-pads-wrap').style.display = 'grid';
+      };
+
+      document.getElementById('btn-oct-down').onclick = () => {
+        this.dockOctave = clamp(this.dockOctave - 1, 1, 6);
+        document.getElementById('dock-oct-label').textContent = `C${this.dockOctave}`;
+        this.renderVirtualPiano();
+      };
+      document.getElementById('btn-oct-up').onclick = () => {
+        this.dockOctave = clamp(this.dockOctave + 1, 1, 6);
+        document.getElementById('dock-oct-label').textContent = `C${this.dockOctave}`;
+        this.renderVirtualPiano();
+      };
+
+      this.renderVirtualPiano();
+      this.renderDrumPads();
+
+      // Computer QWERTY Keyboard mapping
+      const keyMap = {
+        KeyZ: 0, KeyS: 1, KeyX: 2, KeyD: 3, KeyC: 4, KeyV: 5, KeyG: 6, KeyB: 7, KeyH: 8, KeyN: 9, KeyJ: 10, KeyM: 11,
+        KeyQ: 12, Digit2: 13, KeyW: 14, Digit3: 15, KeyE: 16, KeyR: 17, Digit5: 18, KeyT: 19, Digit6: 20, KeyY: 21, Digit7: 22, KeyU: 23
+      };
+      const heldKeys = new Set();
+      window.addEventListener('keydown', (e) => {
+        if (e.repeat || ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+        if (keyMap[e.code] !== undefined) {
+          const midi = (this.dockOctave + 1) * 12 + keyMap[e.code];
+          heldKeys.add(e.code);
+          const vel = parseFloat(document.getElementById('dock-vel').value || 0.85);
+          Recorder.noteOn(midi, vel);
+        }
+      });
+      window.addEventListener('keyup', (e) => {
+        if (heldKeys.has(e.code)) {
+          heldKeys.delete(e.code);
+          const midi = (this.dockOctave + 1) * 12 + keyMap[e.code];
+          Recorder.noteOff(midi);
+        }
+      });
+    },
+
+    renderVirtualPiano() {
+      const kb = document.getElementById('virtual-piano-keyboard');
+      if (!kb) return;
+      kb.innerHTML = '';
+      const baseMidi = (this.dockOctave + 1) * 12;
+      const whiteOffsets = [0, 2, 4, 5, 7, 9, 11, 12, 14, 16, 17, 19, 21, 23, 24];
+      const blackDefs = [
+        { off: 1, leftPct: 4.9 }, { off: 3, leftPct: 11.6 },
+        { off: 6, leftPct: 24.9 }, { off: 8, leftPct: 31.6 }, { off: 10, leftPct: 38.2 },
+        { off: 13, leftPct: 51.5 }, { off: 15, leftPct: 58.2 },
+        { off: 18, leftPct: 71.5 }, { off: 20, leftPct: 78.2 }, { off: 22, leftPct: 84.9 }
+      ];
+      const getVel = () => parseFloat(document.getElementById('dock-vel').value || 0.85);
+
+      whiteOffsets.forEach(off => {
+        const midi = baseMidi + off;
+        const k = document.createElement('div');
+        k.className = 'pkey-white piano-key';
+        k.dataset.midi = midi;
+        k.textContent = midiToName(midi);
+        k.onpointerdown = (e) => { e.preventDefault(); k.setPointerCapture(e.pointerId); Recorder.noteOn(midi, getVel()); };
+        k.onpointerup = () => Recorder.noteOff(midi);
+        k.onpointercancel = () => Recorder.noteOff(midi);
+        kb.appendChild(k);
+      });
+
+      blackDefs.forEach(bd => {
+        const midi = baseMidi + bd.off;
+        const k = document.createElement('div');
+        k.className = 'pkey-black piano-key';
+        k.dataset.midi = midi;
+        k.style.left = bd.leftPct + '%';
+        k.textContent = midiToName(midi);
+        k.onpointerdown = (e) => { e.preventDefault(); e.stopPropagation(); k.setPointerCapture(e.pointerId); Recorder.noteOn(midi, getVel()); };
+        k.onpointerup = () => Recorder.noteOff(midi);
+        k.onpointercancel = () => Recorder.noteOff(midi);
+        kb.appendChild(k);
+      });
+    },
+
+    renderDrumPads() {
+      const grid = document.getElementById('dock-pads-wrap');
+      if (!grid) return;
+      grid.innerHTML = '';
+      for (let i = 0; i < 16; i++) {
+        const ch = Project.channels[i % Project.channels.length];
+        const midi = 48 + i;
+        const pad = document.createElement('button');
+        pad.className = 'drum-pad';
+        pad.innerHTML = `<span>Pad ${i + 1}</span><span style="font-size:9px;color:var(--text-dim);">${ch ? ch.name : midiToName(midi)}</span>`;
+        pad.onpointerdown = (e) => {
+          e.preventDefault();
+          pad.classList.add('pressed');
+          if (ch) {
+            Project.selectedChannelId = ch.id;
+            Recorder.noteOn(i < Project.channels.length ? 60 : midi, parseFloat(document.getElementById('dock-vel').value || 0.85));
+          }
+        };
+        pad.onpointerup = () => { pad.classList.remove('pressed'); Recorder.noteOff(i < Project.channels.length ? 60 : midi); };
+        pad.onpointerleave = () => { pad.classList.remove('pressed'); };
+        grid.appendChild(pad);
+      }
+    },
+
+    openPastePluginModal() {
+      const wrap = document.createElement('div');
+      wrap.innerHTML = `<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+        <span style="font-size:12px;color:var(--text-dim);">Templates:</span>
+        <button id="tpl-synth" style="font-size:11px;padding:3px 7px;">Synth Plugin</button>
+        <button id="tpl-fx" style="font-size:11px;padding:3px 7px;">Effect Plugin</button>
+        <button id="tpl-panel" style="font-size:11px;padding:3px 7px;">UI Panel Plugin</button>
+      </div>
+      <textarea id="plg-code" rows="10" style="width:100%;font-family:var(--font-mono);padding:8px;">// Example Extension
+KaraRenosate.toast("Hello from custom plugin!", "success");
+const manifest = { name: "Hello Plugin", version: "1.0.0", author: "You", type: "utility" };</textarea>`;
+      const ta = wrap.querySelector('#plg-code');
+      wrap.querySelector('#tpl-synth').onclick = () => {
+        ta.value = `KaraRenosate.registerInstrument({
+  id: "chiptune_sq", name: "8-Bit Chiptune",
+  trigger(ctx, dest, { midiNote, velocity, time, duration }) {
+    const osc = ctx.createOscillator(), g = ctx.createGain();
+    osc.type = "square"; osc.frequency.setValueAtTime(440 * Math.pow(2, (midiNote - 69) / 12), time);
+    g.gain.setValueAtTime(0.25 * velocity, time);
+    g.gain.exponentialRampToValueAtTime(0.001, time + Math.max(0.08, duration));
+    osc.connect(g); g.connect(dest); osc.start(time); osc.stop(time + Math.max(0.08, duration) + 0.02);
+  }
+});
+const manifest = { name: "8-Bit Chiptune Synth", version: "1.0.0", author: "You", type: "instrument" };`;
+      };
+      wrap.querySelector('#tpl-fx').onclick = () => {
+        ta.value = `KaraRenosate.registerEffect({
+  id: "tremolo_fx", name: "Tremolo", defaults: { rate: 6, depth: 0.5 },
+  params: [{ key: "rate", label: "Rate Hz", min: 1, max: 16, step: 0.5 }, { key: "depth", label: "Depth", min: 0, max: 1, step: 0.05 }],
+  create(ctx, p) {
+    const inp = ctx.createGain(), lfo = ctx.createOscillator(), lg = ctx.createGain();
+    lfo.frequency.value = p.rate || 6; lg.gain.value = (p.depth || 0.5) * 0.5;
+    lfo.connect(lg); lg.connect(inp.gain); lfo.start();
+    return { input: inp, output: inp, update(np) { lfo.frequency.value = np.rate; lg.gain.value = np.depth * 0.5; } };
+  }
+});
+const manifest = { name: "Tremolo FX", version: "1.0.0", author: "You", type: "effect" };`;
+      };
+      wrap.querySelector('#tpl-panel').onclick = () => {
+        ta.value = `KaraRenosate.addPanel({
+  title: "Notes Pad",
+  render(el) { el.innerHTML = '<div style="padding:16px;"><h3>Songwriter Scratchpad</h3><textarea style="width:100%;height:180px;padding:8px;" placeholder="Write lyrics or chord ideas..."></textarea></div>'; }
+});
+const manifest = { name: "Songwriter Scratchpad", version: "1.0.0", author: "You", type: "ui-panel" };`;
+      };
+      this.openModal('Install Extension from Code', wrap, [
+        { label: 'Cancel', onClick: () => this.closeModal() },
+        {
+          label: 'Install', primary: true,
+          onClick: () => {
+            PluginManager.installFromCode(wrap.querySelector('#plg-code').value);
+            this.closeModal();
+          }
+        }
+      ]);
+    },
+
+    openShortcutsModal() {
+      const wrap = document.createElement('div');
+      const list = document.createElement('div');
+      list.style.display = 'flex'; list.style.flexDirection = 'column'; list.style.gap = '6px';
+      ShortcutManager.bindings.forEach(b => {
+        const row = document.createElement('div');
+        row.style.display = 'flex'; row.style.justifyContent = 'space-between'; row.style.alignItems = 'center';
+        row.innerHTML = `<span>${b.desc}</span><button class="tabular">${b.key}</button>`;
+        const btn = row.querySelector('button');
+        btn.onclick = () => {
+          btn.textContent = 'Press key...';
+          const handler = (e) => {
+            e.preventDefault();
+            b.key = (e.ctrlKey || e.metaKey ? 'Ctrl+' : '') + (e.shiftKey ? 'Shift+' : '') + e.code;
+            btn.textContent = b.key;
+            ShortcutManager.save();
+            window.removeEventListener('keydown', handler, true);
+          };
+          window.addEventListener('keydown', handler, true);
+        };
+        list.appendChild(row);
+      });
+      wrap.appendChild(list);
+      this.openModal('Keyboard Shortcuts (Click to Rebind)', wrap, [{ label: 'Close', primary: true, onClick: () => this.closeModal() }]);
+    },
+
+    openHelpModal() {
+      const html = `
+        <p style="margin:0;"><strong>Kara's Renosate</strong> is a self-contained browser DAW powered by the Web Audio API.</p>
+        <ul style="margin:0;padding-left:18px;font-size:12px;line-height:1.6;">
+          <li><strong>Channel Rack:</strong> Toggle 16/32-step beats, right-click steps to adjust velocity, or click 🎹 to open the Piano Roll.</li>
+          <li><strong>Piano Roll &amp; Playlist:</strong> Click/drag to draw or move, right-click or Alt+click to delete, scroll/pinch to zoom.</li>
+          <li><strong>Mixer:</strong> Select any strip (Master or Insert 1–8) to add, reorder, bypass, and tweak insert effects.</li>
+          <li><strong>Audio Uploads:</strong> Drag &amp; drop <code class="inline">.wav</code>, <code class="inline">.mp3</code>, <code class="inline">.ogg</code>, <code class="inline">.flac</code>, or <code class="inline">.m4a</code> files into the Browser or Playlist.</li>
+        </ul>
+        <strong>Extension API (<code class="inline">window.KaraRenosate</code>):</strong>
+        <pre class="code-block">KaraRenosate.registerInstrument({ id, name, trigger(ctx, dest, note) {} });
+KaraRenosate.registerEffect({ id, name, defaults, params, create(ctx, p) {} });
+KaraRenosate.addPanel({ title, render(container) {} });
+KaraRenosate.on('onPlay' | 'onStop' | 'onTick' | 'onNote' | 'onExport', fn);</pre>
+      `;
+      this.openModal("Help & Extension API", html, [{ label: 'Close', primary: true, onClick: () => this.closeModal() }]);
+    }
+  };
+
+  /* =========================================================================
+   * 13. BOOTSTRAP
+   * ========================================================================= */
+  window.addEventListener('DOMContentLoaded', () => {
+    ThemeManager.init();
+    Project.initDemo();
+    PluginManager.installBuiltins();
+    (Storage.get('custom_plugins', []) || []).forEach(sp => PluginManager.installFromCode(sp.source, { ...sp.meta, _fromStorage: true }));
+    LayoutManager.init();
+    ShortcutManager.init();
+    UI.init();
+    window.addEventListener('resize', () => UI.resizeCanvases());
+  });
+})();
+</script>
+</body>
+</html>
