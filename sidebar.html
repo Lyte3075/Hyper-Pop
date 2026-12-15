@@ -64,6 +64,19 @@ a{display:flex;align-items:center;gap:11px;min-height:42px;padding:9px 11px;bord
  });
 })();
 
+(function(){
+ const key='hp_reload_after_navigation';
+ document.addEventListener('click',function(event){
+  const link=event.target.closest('a[href]');
+  if(!link||link.target!=='_top'||link.hasAttribute('download'))return;
+  try{
+   const target=new URL(link.href,parent.location.href),current=new URL(parent.location.href);
+   if(target.origin===current.origin&&(target.pathname!==current.pathname||target.search!==current.search)){
+    sessionStorage.setItem(key,target.origin+target.pathname+target.search+target.hash);
+   }
+  }catch(_){}
+ });
+})();
 (function(){const send=s=>parent.postMessage(s,location.origin);function open(){document.body.classList.add('open');send('hp-sidebar-open');send({type:'hp-status-request'})}function close(){document.body.classList.remove('open');send('hp-sidebar-close')}
 let startX=null,startY=0;
 function swipeStart(e){if(!e.touches||e.touches.length!==1)return;startX=e.touches[0].clientX;startY=e.touches[0].clientY}
