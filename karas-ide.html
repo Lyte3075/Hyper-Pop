@@ -476,6 +476,9 @@
       gap: 2px;
     }
     .tree-item:hover .tree-item-actions { display: flex; }
+    @media (hover: none), (pointer: coarse), (max-width: 720px) {
+      .tree-item-actions { display: flex; }
+    }
 
     /* Search & Git Sidebar Views */
     .sidebar-pane { padding: 8px 10px; display: flex; flex-direction: column; gap: 8px; }
@@ -1306,6 +1309,7 @@
           </div>
 
           <div id="editor-container">
+            <div id="binary-viewer" style="display:none;flex:1;overflow:auto;align-items:center;justify-content:center;padding:24px;flex-direction:column;gap:14px;background:var(--bg-editor)"></div>
             <div id="gutter"></div>
             <div id="code-surface">
               <pre id="code-highlight" aria-hidden="true"></pre>
@@ -2259,6 +2263,13 @@ Welcome to the **Web IDE**!
   // --- Utilities ---
   const $ = id => document.getElementById(id);
 
+  function isImageFilename(path) {
+    return /\.(png|jpe?g|gif|webp|ico|bmp|avif|tiff?)$/i.test(path || '');
+  }
+  function isBinaryFilename(path) {
+    return /\.(png|jpe?g|gif|webp|ico|bmp|avif|tiff?|woff2?|ttf|otf|eot|pdf|zip|tar|gz|7z|rar|mp4|mp3|wav|ogg|webm|exe|dll|so|wasm|bin)$/i.test(path || '');
+  }
+
   function detectLang(path) {
     const ext = (path.split('.').pop() || '').toLowerCase();
     const map = {
@@ -2289,6 +2300,7 @@ Welcome to the **Web IDE**!
       markdown: 'Markdown', python: 'Python', lua: 'Lua', go: 'Go',
       rust: 'Rust', sql: 'SQL', bash: 'Shell Script',
       yaml: 'YAML', c: 'C', cpp: 'C++', java: 'Java',
+      binary: 'Binary / Image',
       plaintext: 'Plain Text'
     };
     return map[lang] || 'Plain Text';
@@ -2301,13 +2313,15 @@ Welcome to the **Web IDE**!
       html: '#e34c26', xml: '#e37933', css: '#563d7c', scss: '#c6538c',
       json: '#cbcb41', md: '#519aba', py: '#3572A5', lua: '#51a0cf', go: '#00ADD8',
       rs: '#dea584', sql: '#e38c00', sh: '#89e051', yml: '#cb171e',
-      yaml: '#cb171e', c: '#555555', cpp: '#f34b7d', java: '#b07219'
+      yaml: '#cb171e', c: '#555555', cpp: '#f34b7d', java: '#b07219',
+      png: '#b48ead', jpg: '#b48ead', jpeg: '#b48ead', gif: '#b48ead', webp: '#b48ead', svg: '#ffb13b', ico: '#b48ead', bmp: '#b48ead'
     };
     const labels = {
       js: 'JS', jsx: 'JX', ts: 'TS', tsx: 'TX', html: '<>', xml: 'XM',
       css: '#', scss: '#', json: '{}', md: 'M↓', py: 'PY', lua: 'LU', go: 'GO',
       rs: 'RS', sql: 'SQ', sh: '$_', yml: 'YM', yaml: 'YM', c: 'C',
-      cpp: 'C+', java: 'JV'
+      cpp: 'C+', java: 'JV',
+      png: 'IM', jpg: 'IM', jpeg: 'IM', gif: 'IM', webp: 'IM', svg: 'SV', ico: 'IC', bmp: 'IM'
     };
     const c = colors[ext] || '#858585';
     const l = labels[ext] || '•';
@@ -2604,10 +2618,18 @@ Welcome to the **Web IDE**!
         <button class="icon-btn" id="act-new-file" title="New File">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
         </button>
+        <button class="icon-btn" id="act-import-files" title="Upload / Import Files">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        </button>
         <button class="icon-btn" id="act-collapse-all" title="Collapse Folders">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/></svg>
+        </button>
+        <button class="icon-btn" id="act-delete-all" title="Delete Everything (Clear Workspace)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
         </button>`;
       $('act-new-file').addEventListener('click', () => promptNewFile());
+      $('act-import-files').addEventListener('click', () => $('local-file-input').click());
+      $('act-delete-all').addEventListener('click', promptClearWorkspace);
       $('act-collapse-all').addEventListener('click', () => {
         Object.keys(state.files).forEach(p => {
           const d = p.split('/').slice(0, -1).join('/');
@@ -2635,8 +2657,16 @@ Welcome to the **Web IDE**!
           row.innerHTML = `
             <span style="width:12px;text-align:center;color:var(--text-muted)">${isCollapsed ? '▸' : '▾'}</span>
             <span style="color:#dcb67a">📁</span>
-            <span class="tree-name">${escapeHtml(dirName)}</span>`;
-          row.addEventListener('click', () => {
+            <span class="tree-name">${escapeHtml(dirName)}</span>
+            <span class="tree-item-actions">
+              <button class="icon-btn btn-new-in-dir" style="width:18px;height:18px;font-size:12px" title="New File in Folder">+</button>
+              <button class="icon-btn btn-rename-dir" style="width:18px;height:18px;font-size:11px" title="Rename Folder">✎</button>
+              <button class="icon-btn btn-del-dir" style="width:18px;height:18px;font-size:12px" title="Delete Folder">×</button>
+            </span>`;
+          row.addEventListener('click', (e) => {
+            if (e.target.closest('.btn-new-in-dir')) { e.stopPropagation(); promptNewFile(fullDir + '/'); return; }
+            if (e.target.closest('.btn-rename-dir')) { e.stopPropagation(); promptRenameFolder(fullDir); return; }
+            if (e.target.closest('.btn-del-dir')) { e.stopPropagation(); promptDeleteFolder(fullDir); return; }
             state.collapsedFolders[fullDir] = !isCollapsed;
             renderSidebar();
           });
@@ -2708,6 +2738,7 @@ Welcome to the **Web IDE**!
         }
         let total = 0;
         for (const [path, file] of Object.entries(state.files)) {
+          if (file.isBinary) continue;
           const lines = file.content.split('\n');
           const matches = [];
           lines.forEach((line, idx) => {
@@ -2746,6 +2777,7 @@ Welcome to the **Web IDE**!
           : new RegExp(state.searchQuery.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), flags);
         let count = 0;
         for (const [path, file] of Object.entries(state.files)) {
+          if (file.isBinary) continue;
           const next = file.content.replace(rx, () => { count++; return state.replaceQuery; });
           if (next !== file.content) {
             file.content = next;
@@ -3000,6 +3032,53 @@ ORDER BY total DESC;
     }
 
     const file = state.files[state.activeFile];
+    const isImgData = typeof file.content === 'string' && file.content.startsWith('data:image/');
+    const isBin = !!(file.isBinary || isImgData || isBinaryFilename(state.activeFile));
+    const binViewer = $('binary-viewer');
+
+    if (isBin) {
+      $('gutter').style.display = 'none';
+      $('code-surface').style.display = 'none';
+      $('minimap-wrap').style.display = 'none';
+      binViewer.style.display = 'flex';
+      const kb = ((file.size || Math.round((file.content || '').length * 0.75)) / 1024).toFixed(1);
+      if (isImageFilename(state.activeFile) || isImgData) {
+        binViewer.innerHTML = `
+          <div style="padding:14px;border-radius:8px;border:1px solid var(--border-color);background-image:linear-gradient(45deg,#252529 25%,transparent 25%),linear-gradient(-45deg,#252529 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#252529 75%),linear-gradient(-45deg,transparent 75%,#252529 75%);background-size:16px 16px;background-position:0 0,0 8px,8px -8px,-8px 0">
+            <img id="bin-img-el" src="${file.content}" alt="${escapeHtml(state.activeFile)}" style="display:block;max-width:min(100%,680px);max-height:58vh;object-fit:contain;border-radius:4px" />
+          </div>
+          <div style="font-size:12.5px;color:var(--text-muted);text-align:center">
+            <strong style="color:var(--text-bright)">${escapeHtml(state.activeFile)}</strong>
+            <span id="bin-img-meta"> — ${escapeHtml(file.mime || 'image')} • ${kb} KB</span>
+          </div>
+          <div style="display:flex;gap:8px">
+            <button class="vscode-btn" id="bin-dl-btn">Download Image</button>
+          </div>`;
+        const imgEl = $('bin-img-el');
+        imgEl.onload = () => {
+          const m = $('bin-img-meta');
+          if (m) m.textContent = ` — ${imgEl.naturalWidth} × ${imgEl.naturalHeight} px • ${kb} KB`;
+        };
+        $('bin-dl-btn').addEventListener('click', exportActiveFile);
+        $('status-lang').textContent = 'Image';
+      } else {
+        binViewer.innerHTML = `
+          <div style="font-size:32px">📦</div>
+          <div style="font-size:14px;font-weight:600;color:var(--text-bright)">${escapeHtml(state.activeFile)}</div>
+          <div style="font-size:12.5px;color:var(--text-muted)">Binary file (${escapeHtml(file.mime || 'application/octet-stream')}) • ${kb} KB</div>
+          <button class="vscode-btn" id="bin-dl-btn">Download File</button>`;
+        $('bin-dl-btn').addEventListener('click', exportActiveFile);
+        $('status-lang').textContent = 'Binary';
+      }
+      $('status-cursor').textContent = `${kb} KB`;
+      return;
+    }
+
+    binViewer.style.display = 'none';
+    $('gutter').style.display = '';
+    $('code-surface').style.display = '';
+    $('minimap-wrap').style.display = state.minimap ? 'block' : 'none';
+
     const input = $('code-input');
     if (input.value !== file.content) input.value = file.content;
     $('code-highlight').innerHTML = highlightCode(file.content, file.lang);
@@ -3313,13 +3392,13 @@ ORDER BY total DESC;
         return { err: `fatal: could not read tree for branch '${branch}' (HTTP ${treeRes.status})` };
       }
       const treeData = await treeRes.json();
-      const binExt = /\.(png|jpe?g|gif|webp|ico|bmp|woff2?|ttf|eot|pdf|zip|tar|gz|mp4|mp3|wav|ogg|webm)$/i;
-      const blobs = (treeData.tree || [])
-        .filter(item => item.type === 'blob' && (item.size || 0) <= 500000)
-        .slice(0, 45);
+      const MAX_BLOB_SIZE = 5 * 1024 * 1024;
+      const allTreeBlobs = (treeData.tree || []).filter(item => item.type === 'blob');
+      const oversized = allTreeBlobs.filter(item => (item.size || 0) > MAX_BLOB_SIZE);
+      const blobs = allTreeBlobs.filter(item => (item.size || 0) <= MAX_BLOB_SIZE);
 
       if (!blobs.length) {
-        return { err: 'warning: repository has no files under 500 KB.' };
+        return { err: 'warning: repository has no files under 5 MB.' };
       }
 
       const blobToDataUrl = blob => new Promise((resolve, reject) => {
@@ -3330,16 +3409,36 @@ ORDER BY total DESC;
       });
 
       const fetchedFiles = {};
-      await Promise.all(blobs.map(async item => {
-        const rawRes = await fetch(`https://raw.githubusercontent.com/${gh.owner}/${gh.repo}/${encodeURIComponent(branch)}/${item.path}`);
-        if (!rawRes.ok) return;
-        if (binExt.test(item.path)) {
+      const failedPaths = [];
+      let nextIdx = 0;
+      const CONCURRENCY = 8;
+      const fetchOne = async item => {
+        const encPath = item.path.split('/').map(encodeURIComponent).join('/');
+        const rawUrlItem = `https://raw.githubusercontent.com/${gh.owner}/${gh.repo}/${encodeURIComponent(branch)}/${encPath}`;
+        let rawRes = null;
+        for (let attempt = 0; attempt < 2; attempt++) {
+          try {
+            rawRes = await fetch(rawUrlItem);
+            if (rawRes.ok) break;
+          } catch (err) {}
+        }
+        if (!rawRes || !rawRes.ok) {
+          failedPaths.push(item.path);
+          return;
+        }
+        if (isBinaryFilename(item.path)) {
           const blob = await rawRes.blob();
           const dataUrl = await blobToDataUrl(blob);
           fetchedFiles[item.path] = { content: dataUrl, lang: 'binary', isBinary: true, mime: blob.type || 'application/octet-stream', size: blob.size };
         } else {
           const text = await rawRes.text();
           fetchedFiles[item.path] = { content: text, lang: detectLang(item.path) };
+        }
+      };
+      await Promise.all(Array.from({ length: Math.min(CONCURRENCY, blobs.length) }, async () => {
+        while (nextIdx < blobs.length) {
+          const item = blobs[nextIdx++];
+          await fetchOne(item);
         }
       }));
 
@@ -3374,7 +3473,12 @@ ORDER BY total DESC;
       state.activeFile = firstFile || null;
       saveState();
       refreshAll();
-      return { out: `Cloned ${count} text file(s) from ${gh.owner}/${gh.repo} (${branch}).` };
+      const notes = [];
+      if (oversized.length) notes.push(`${oversized.length} file(s) > 5 MB skipped`);
+      if (failedPaths.length) notes.push(`${failedPaths.length} failed to download`);
+      if (treeData.truncated) notes.push('GitHub tree response was truncated');
+      const suffix = notes.length ? ` (${notes.join('; ')})` : '';
+      return { out: `Cloned ${count} file(s) from ${gh.owner}/${gh.repo} (${branch})${suffix}.` };
     } catch (e) {
       return { err: `fatal: network or CORS error while cloning (${e.message})` };
     }
@@ -4156,8 +4260,9 @@ ORDER BY total DESC;
   }
   function closeModal() { $('modal-overlay').classList.remove('open'); }
 
-  function promptNewFile() {
-    openModal('New File', `<input class="vscode-input" id="m-new-path" placeholder="e.g. src/helper.js" />`, [
+  function promptNewFile(initialPrefix = '') {
+    const pre = typeof initialPrefix === 'string' ? initialPrefix : '';
+    openModal('New File', `<input class="vscode-input" id="m-new-path" placeholder="e.g. src/helper.js" value="${escapeHtml(pre)}" />`, [
       { label: 'Cancel', secondary: true, onClick: closeModal },
       {
         label: 'Create',
@@ -4172,7 +4277,110 @@ ORDER BY total DESC;
         }
       }
     ]);
-    setTimeout(() => $('m-new-path')?.focus(), 20);
+    setTimeout(() => {
+      const inp = $('m-new-path');
+      if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+    }, 20);
+  }
+
+  function promptRenameFolder(oldDir) {
+    openModal('Rename Folder', `<input class="vscode-input" id="m-ren-dir" value="${escapeHtml(oldDir)}" />`, [
+      { label: 'Cancel', secondary: true, onClick: closeModal },
+      {
+        label: 'Rename',
+        onClick: () => {
+          const newDir = $('m-ren-dir').value.trim().replace(/^\/+|\/+$/g, '');
+          if (!newDir || newDir === oldDir) { closeModal(); return; }
+          const prefix = oldDir + '/';
+          const targets = Object.keys(state.files).filter(p => p === oldDir || p.startsWith(prefix));
+          const collision = targets.some(p => {
+            const np = newDir + p.slice(oldDir.length);
+            return state.files[np] && !targets.includes(np);
+          });
+          if (collision) { showToast('Target folder already contains conflicting files.'); return; }
+          const moved = {};
+          targets.forEach(p => {
+            const np = newDir + p.slice(oldDir.length);
+            moved[np] = { ...state.files[p], lang: detectLang(np) };
+            delete state.files[p];
+            if (state.dirty[p]) { state.dirty[np] = true; delete state.dirty[p]; }
+          });
+          Object.assign(state.files, moved);
+          state.openTabs = state.openTabs.map(t => (t === oldDir || t.startsWith(prefix)) ? (newDir + t.slice(oldDir.length)) : t);
+          if (state.activeFile && (state.activeFile === oldDir || state.activeFile.startsWith(prefix))) {
+            state.activeFile = newDir + state.activeFile.slice(oldDir.length);
+          }
+          if (state.collapsedFolders[oldDir]) {
+            state.collapsedFolders[newDir] = true;
+            delete state.collapsedFolders[oldDir];
+          }
+          closeModal();
+          saveState();
+          refreshAll();
+        }
+      }
+    ]);
+    setTimeout(() => $('m-ren-dir')?.focus(), 20);
+  }
+
+  function promptDeleteFolder(dirPath) {
+    const prefix = dirPath + '/';
+    const targets = Object.keys(state.files).filter(p => p === dirPath || p.startsWith(prefix));
+    openModal('Delete Folder', `<div style="font-size:13px">Delete folder <strong>${escapeHtml(dirPath)}</strong> and all <strong>${targets.length}</strong> file(s) inside it?</div>`, [
+      { label: 'Cancel', secondary: true, onClick: closeModal },
+      {
+        label: 'Delete Folder',
+        onClick: () => {
+          const targetSet = new Set(targets);
+          targets.forEach(p => {
+            delete state.files[p];
+            delete state.dirty[p];
+          });
+          Object.keys(state.collapsedFolders).forEach(d => {
+            if (d === dirPath || d.startsWith(prefix)) delete state.collapsedFolders[d];
+          });
+          state.openTabs = state.openTabs.filter(t => !targetSet.has(t));
+          if (targetSet.has(state.activeFile)) {
+            state.activeFile = state.openTabs[state.openTabs.length - 1] || null;
+          }
+          closeModal();
+          saveState();
+          refreshAll();
+          showToast(`Deleted ${dirPath} (${targets.length} file${targets.length === 1 ? '' : 's'}).`);
+        }
+      }
+    ]);
+  }
+
+  function promptClearWorkspace() {
+    const count = Object.keys(state.files).length;
+    openModal('Delete Everything', `<div style="font-size:13px">Delete all <strong>${count}</strong> file(s), folders, Git history, and locally stored workspace data?</div>`, [
+      { label: 'Cancel', secondary: true, onClick: closeModal },
+      {
+        label: 'Delete Everything',
+        onClick: () => {
+          state.files = {};
+          state.committed = {};
+          state.staged = {};
+          state.commits = [];
+          state.branches = { main: null };
+          state.branch = 'main';
+          state.tags = {};
+          state.remotes = {};
+          state.stashes = [];
+          state.openTabs = [];
+          state.activeFile = null;
+          state.dirty = {};
+          state.collapsedFolders = {};
+          state.previewOpen = false;
+          try { localStorage.removeItem(STORAGE_KEY); } catch (err) {}
+          closeModal();
+          refreshAll();
+          updateStorageIndicator(false);
+          showToast('All files and workspace data deleted.');
+        }
+      }
+    ]);
   }
 
   function promptRenameFile(oldPath) {
@@ -4271,6 +4479,7 @@ ORDER BY total DESC;
   // --- Command Palette ---
   const COMMANDS = [
     { label: 'File: New File', hint: 'Create file', run: promptNewFile },
+    { label: 'File: Upload / Import Local Files', hint: 'Import', run: () => $('local-file-input').click() },
     { label: 'File: Save Active File', hint: 'Ctrl+S', run: saveActiveFile },
     { label: 'File: Export Active File', hint: 'Download', run: exportActiveFile },
     { label: 'File: Export Workspace (.zip)', hint: 'Archive', run: exportWorkspaceZip },
@@ -4298,6 +4507,7 @@ ORDER BY total DESC;
     { label: 'View: Cycle Color Theme', hint: 'Theme', run: cycleTheme },
     { label: 'Editor: Format Document', hint: 'Prettier', run: formatActiveDocument },
     { label: 'Run: Run Active File', hint: 'Execute', run: runActiveFile },
+    { label: 'Workspace: Delete Everything / Clear All', hint: 'Reset', run: promptClearWorkspace },
     { label: 'Preferences: Open Settings', hint: 'UI', run: openSettingsModal }
   ];
 
@@ -4355,8 +4565,18 @@ ORDER BY total DESC;
       showToast('Open a file first to export it.');
       return;
     }
+    const file = state.files[state.activeFile];
     const name = state.activeFile.split('/').pop();
-    const blob = new Blob([state.files[state.activeFile].content], { type: 'text/plain;charset=utf-8' });
+    let blob;
+    if (file.isBinary && typeof file.content === 'string' && file.content.includes(';base64,')) {
+      const b64 = file.content.split(';base64,')[1];
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      blob = new Blob([bytes], { type: file.mime || 'application/octet-stream' });
+    } else {
+      blob = new Blob([file.content], { type: 'text/plain;charset=utf-8' });
+    }
     triggerDownload(blob, name);
     showToast(`Exported ${name}`);
   }
@@ -4452,6 +4672,7 @@ ORDER BY total DESC;
   function formatActiveDocument() {
     if (!state.activeFile) return;
     const f = state.files[state.activeFile];
+    if (f.isBinary) { showToast('Cannot format binary or image files.'); return; }
     if (f.lang === 'json') {
       try {
         f.content = JSON.stringify(JSON.parse(f.content), null, state.tabSize);
@@ -4537,16 +4758,7 @@ ORDER BY total DESC;
       { sep: true },
       { label: 'Close Editor', shortcut: 'Ctrl+W', run: () => state.activeFile && closeTab(state.activeFile) },
       { sep: true },
-      { label: 'Clear Stored Workspace', shortcut: '', run: () => {
-        openModal('Clear Local Workspace', '<div style="font-size:13px">Remove all files and stored data from local browser storage?</div>', [
-          { label: 'Cancel', secondary: true, onClick: closeModal },
-          { label: 'Clear All', onClick: () => {
-            state.files = {}; state.committed = {}; state.commits = []; state.openTabs = []; state.activeFile = null; state.dirty = {};
-            try { localStorage.removeItem(STORAGE_KEY); } catch (err) {}
-            closeModal(); refreshAll(); updateStorageIndicator(false); showToast('Local workspace cleared.');
-          }}
-        ]);
-      }}
+      { label: 'Delete Everything (Clear Workspace)...', shortcut: '', run: promptClearWorkspace }
     ],
     edit: [
       { label: 'Find', shortcut: 'Ctrl+F', run: openFindWidget },
@@ -4734,19 +4946,54 @@ ORDER BY total DESC;
     });
     $('wel-open-palette').addEventListener('click', () => openPalette('>'));
 
-    $('local-file-input').addEventListener('change', async e => {
-      const fileList = Array.from(e.target.files || []);
-      if (!fileList.length) return;
-      for (const f of fileList) {
-        const text = await f.text();
-        state.files[f.name] = { content: text, lang: detectLang(f.name) };
-        if (!state.openTabs.includes(f.name)) state.openTabs.push(f.name);
-        state.activeFile = f.name;
+    async function importLocalFiles(fileList) {
+      const files = Array.from(fileList || []);
+      if (!files.length) return;
+      const readAsDataUrl = fileObj => new Promise((resolve, reject) => {
+        const r = new FileReader();
+        r.onload = () => resolve(r.result);
+        r.onerror = reject;
+        r.readAsDataURL(fileObj);
+      });
+      for (const f of files) {
+        const targetPath = (f.webkitRelativePath || f.name).replace(/^\/+/, '');
+        const isImgOrBin = isBinaryFilename(targetPath) || (f.type && f.type.startsWith('image/') && !targetPath.toLowerCase().endsWith('.svg'));
+        if (isImgOrBin) {
+          const dataUrl = await readAsDataUrl(f);
+          state.files[targetPath] = { content: dataUrl, lang: 'binary', isBinary: true, mime: f.type || 'application/octet-stream', size: f.size };
+        } else {
+          const text = await f.text();
+          state.files[targetPath] = { content: text, lang: detectLang(targetPath) };
+        }
+        if (!state.openTabs.includes(targetPath)) state.openTabs.push(targetPath);
+        state.activeFile = targetPath;
       }
-      e.target.value = '';
       saveState();
       refreshAll();
-      showToast(`Imported ${fileList.length} local file(s) & saved.`);
+      showToast(`Uploaded ${files.length} file(s) & saved.`);
+    }
+
+    $('local-file-input').addEventListener('change', async e => {
+      await importLocalFiles(e.target.files);
+      e.target.value = '';
+    });
+
+    [$('sidebar'), $('editor-container')].forEach(zone => {
+      zone.addEventListener('dragover', e => {
+        if (e.dataTransfer && e.dataTransfer.types && Array.from(e.dataTransfer.types).includes('Files')) {
+          e.preventDefault();
+          zone.style.outline = '2px dashed var(--accent)';
+          zone.style.outlineOffset = '-4px';
+        }
+      });
+      zone.addEventListener('dragleave', () => { zone.style.outline = ''; zone.style.outlineOffset = ''; });
+      zone.addEventListener('drop', async e => {
+        zone.style.outline = ''; zone.style.outlineOffset = '';
+        if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
+          e.preventDefault();
+          await importLocalFiles(e.dataTransfer.files);
+        }
+      });
     });
 
     $('status-storage').addEventListener('click', () => {
