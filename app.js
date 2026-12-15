@@ -175,6 +175,7 @@
       if(e.origin!==location.origin||e.source!==frame.contentWindow)return;
       if(e.data==='hp-sidebar-ready'){
         frameReady=true;
+        clearTimeout(frameCheckTimer);
         if(pendingFrameAction){
           var action=pendingFrameAction;
           pendingFrameAction=null;
