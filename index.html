@@ -470,7 +470,7 @@
         </button>
         <div class="navlinks">
           <a href="#top-games">
-            Top Games
+            Cool Stuff
           </a>
           <a href="#games">
             Games
@@ -1934,6 +1934,29 @@
     document.addEventListener('dblclick', event => event.preventDefault(), { passive: false });
     document.addEventListener('gesturestart', event => event.preventDefault(), { passive: false });
   </script>
+      <script>
+        // Make the homepage section buttons reliable on touch and desktop.
+        (function(){
+          const nav=document.querySelector('nav .navlinks');
+          if(!nav)return;
+          nav.addEventListener('click',function(event){
+            const link=event.target.closest('a[href]');
+            if(!link||!nav.contains(link))return;
+            const url=new URL(link.href,location.href);
+            if(url.origin!==location.origin)return;
+            if(url.pathname===location.pathname&&url.search===location.search&&url.hash){
+              const target=document.getElementById(decodeURIComponent(url.hash.slice(1)));
+              if(!target)return;
+              event.preventDefault();
+              history.replaceState(null,'',url.hash);
+              target.scrollIntoView({behavior:'smooth',block:'start'});
+              return;
+            }
+            event.preventDefault();
+            location.assign(url.href);
+          });
+        })();
+      </script>
 <!-- Hyper-Pop soundtrack loader cache refresh: radio-9 -->
 </body>
 </html>
