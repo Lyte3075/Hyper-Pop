@@ -85,6 +85,30 @@
 </div>
 
 <script>
+const FRAMESHOT_SCORE_API='https://iapnejlttsqqefkpmelp.supabase.co/rest/v1/rpc/hyperpop_submit_score';
+const FRAMESHOT_SCORE_KEY='sb_publishable_TB7oC4nDlUJq-Gcb2yoTjQ_Dvbh6NlM';
+async function submitFrameshotScore(score){
+    let token='';
+    try{token=localStorage.getItem('hyperpop_token')||'';}catch(e){}
+    const value=Number(score);
+    if(!token)return {ok:false,error:'Please log in first.'};
+    if(!Number.isFinite(value)||value<0)return {ok:false,error:'The score is not a valid finite number.'};
+    try{
+        const response=await fetch(FRAMESHOT_SCORE_API,{
+            method:'POST',
+            headers:{apikey:FRAMESHOT_SCORE_KEY,'Content-Type':'application/json','Accept':'application/json'},
+            body:JSON.stringify({p_token:token,p_game:'frameshot',p_score:value})
+        });
+        const payload=await response.json().catch(()=>({}));
+        if(!response.ok)return {ok:false,error:payload.message||payload.error||('Request failed ('+response.status+').')};
+        if(!payload.ok)return {ok:false,error:payload.error||'The score service rejected this score.'};
+        return {ok:true};
+    }catch(error){
+        console.error('[FrameShot] Score submission failed:',error);
+        return {ok:false,error:'Could not reach the score service.'};
+    }
+}
+
 const AudioEngine = {
     ctx: null, nextNoteTime: 0, isPlaying: false, scale: [50, 53, 55, 58, 60, 62, 65],
     beatCount: 0, bossLowHealthActive: false, masterFilter: null,
@@ -478,13 +502,9 @@ function loop(t){
             window.__hpFrameshotScoreSubmitted = true;
             const submitStatus = document.getElementById('frameshot-submit-status');
             if (submitStatus) submitStatus.textContent = 'Saving leaderboard score…';
-            if (typeof window.hpSubmit === 'function') {
-                window.hpSubmit('frameshot', Math.max(0, Math.floor(score))).then(ok => {
-                    if (submitStatus) submitStatus.textContent = ok ? '🏆 Score saved to the leaderboard!' : 'Score could not be saved. Please log in and try again.';
-                });
-            } else if (submitStatus) {
-                submitStatus.textContent = 'Leaderboard service unavailable.';
-            }
+            submitFrameshotScore(Math.max(0, Math.floor(score))).then(result => {
+                if (submitStatus) submitStatus.textContent = result.ok ? '🏆 Score saved to the leaderboard!' : 'Score could not be saved: ' + result.error;
+            });
         }
         document.getElementById('game-over-screen').style.display='flex'; 
     }
