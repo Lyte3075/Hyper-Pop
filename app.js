@@ -83,12 +83,24 @@
       frame=document.createElement('iframe');
       frame.id='hp-sidebar-frame';
       frame.title='Hyper-Pop navigation';
-      frame.src=new URL('sidebar.html?v=transparent-sections-1',base).href;
+      frame.src=new URL('sidebar.html?v=sidebar-ready-2',base).href;
       frame.setAttribute('allowtransparency','true');
       frame.style.cssText='position:fixed;z-index:2147483000;top:0;left:0;width:100vw;height:100%;height:100dvh;border:0;background:transparent;color-scheme:dark;overflow:hidden;pointer-events:none;visibility:hidden;';
       (document.body||document.documentElement).appendChild(frame);
     }
-    function commandFrame(action){frame.contentWindow?.postMessage('hp-sidebar-command-'+action,location.origin);}
+    var frameReady=false,pendingFrameAction=null,frameLoadRetries=0;
+    function commandFrame(action){
+      if(frameReady)frame.contentWindow?.postMessage('hp-sidebar-command-'+action,location.origin);
+      else pendingFrameAction=action;
+    }
+    frame.addEventListener('load',function(){
+      if(frameReady)return;
+      setTimeout(function(){
+        if(frameReady||frameLoadRetries>=2)return;
+        frameLoadRetries++;
+        frame.src=new URL('sidebar.html?v=sidebar-ready-2&retry='+frameLoadRetries,base).href;
+      },1800);
+    });
     // Capture the gesture in the parent document. Touch events that begin on
     // an iframe do not reliably bubble into its parent document on iOS.
     var edgeHit=document.getElementById('hp-sidebar-edge-hit');
@@ -135,6 +147,15 @@
     document.addEventListener('touchcancel',function(){edgeStart=null},{passive:true,capture:true});
     window.addEventListener('message',function(e){
       if(e.origin!==location.origin||e.source!==frame.contentWindow)return;
+      if(e.data==='hp-sidebar-ready'){
+        frameReady=true;
+        if(pendingFrameAction){
+          var action=pendingFrameAction;
+          pendingFrameAction=null;
+          frame.contentWindow.postMessage('hp-sidebar-command-'+action,location.origin);
+        }
+        return;
+      }
       if(e.data==='hp-sidebar-open'){var edgeHint=document.getElementById('hp-sidebar-edge-hint');if(edgeHint){edgeHint.classList.remove('show');}frame.style.visibility='visible';frame.style.pointerEvents='auto';edgeHit.style.display='none'}
       if(e.data==='hp-sidebar-close'){frame.style.pointerEvents='none';frame.style.visibility='hidden';edgeHit.style.display='block'}
     });
