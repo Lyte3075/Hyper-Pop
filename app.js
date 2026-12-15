@@ -6,6 +6,32 @@
 
   // Standalone experiences. Do not initialize Hyper-Pop globals on these pages.
   if (/\/(?:volitility\/volitility|chess\/index|skyliner|skyline-runner|rooftop-runner|karas-ide|neon-drift)\.html\/?$/i.test(path)) return;
+
+  // Shared score submission for games that do not define their own helper.
+  if (typeof window.hpSubmit !== 'function') {
+    window.hpSubmit = async function(game, score) {
+      var token = '';
+      try { token = localStorage.getItem('hyperpop_token') || ''; } catch (_) {}
+      var value = Number(score);
+      if (!token || !Number.isFinite(value) || value < 0 || value >= 1e300) return false;
+      try {
+        var response = await fetch('https://iapnejlttsqqefkpmelp.supabase.co/rest/v1/rpc/hyperpop_submit_score', {
+          method: 'POST',
+          headers: {
+            apikey: 'sb_publishable_TB7oC4nDlUJq-Gcb2yoTjQ_Dvbh6NlM',
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+          },
+          body: JSON.stringify({ p_token: token, p_game: game, p_score: value })
+        });
+        var data = await response.json().catch(function(){ return {}; });
+        return !!(response.ok && data.ok);
+      } catch (error) {
+        console.warn('[Hyper-Pop] Score submission failed:', error);
+        return false;
+      }
+    };
+  }
   var HP_BUILD_VERSION='standalone-guards-2026-12-14-b';
   var soundtrackDisabled = document.body && document.body.dataset.noSoundtrack === 'true';
   if (!soundtrackDisabled && !document.getElementById('hp-sound-orb')) {
