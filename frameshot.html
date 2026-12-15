@@ -79,6 +79,7 @@
     <div id="game-over-screen" class="screen" style="display:none;">
         <h1 style="color:#e74c3c; margin:0;">CLIPPED 🎬 Skill Issue😭✌️🥀</h1>
         <div id="final-grade" style="font-size: 8vh; font-weight: 900; color: #f1c40f;">0.0</div>
+        <div id="frameshot-submit-status" style="color:#aaa;font-size:14px;margin:8px 0;">Your score will be submitted when the run ends.</div>
         <button class="menu-btn" onclick="initGame()">RE-RUN🔂</button>
     </div>
 </div>
@@ -475,7 +476,15 @@ function loop(t){
         document.getElementById('final-grade').innerText = dr;
         if (!window.__hpFrameshotScoreSubmitted) {
             window.__hpFrameshotScoreSubmitted = true;
-            if (typeof hpSubmit === 'function') hpSubmit('frameshot', Math.max(0, Math.floor(score)));
+            const submitStatus = document.getElementById('frameshot-submit-status');
+            if (submitStatus) submitStatus.textContent = 'Saving leaderboard score…';
+            if (typeof window.hpSubmit === 'function') {
+                window.hpSubmit('frameshot', Math.max(0, Math.floor(score))).then(ok => {
+                    if (submitStatus) submitStatus.textContent = ok ? '🏆 Score saved to the leaderboard!' : 'Score could not be saved. Please log in and try again.';
+                });
+            } else if (submitStatus) {
+                submitStatus.textContent = 'Leaderboard service unavailable.';
+            }
         }
         document.getElementById('game-over-screen').style.display='flex'; 
     }
