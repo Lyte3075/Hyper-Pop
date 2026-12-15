@@ -58,7 +58,7 @@
       }
     };
   }
-  var HP_BUILD_VERSION='standalone-guards-2026-12-14-b';
+  var HP_BUILD_VERSION='sidebar-bfcache-recovery-2026-12-15-a';
   var soundtrackDisabled = document.body && document.body.dataset.noSoundtrack === 'true';
   if (!soundtrackDisabled && !document.getElementById('hp-sound-orb')) {
     var fallbackStyle = document.createElement('style');
@@ -83,27 +83,49 @@
       frame=document.createElement('iframe');
       frame.id='hp-sidebar-frame';
       frame.title='Hyper-Pop navigation';
-      frame.src=new URL('sidebar.html?v=sidebar-ready-2',base).href;
       frame.setAttribute('allowtransparency','true');
       frame.style.cssText='position:fixed;z-index:2147483000;top:0;left:0;width:100vw;height:100%;height:100dvh;border:0;background:transparent;color-scheme:dark;overflow:hidden;pointer-events:none;visibility:hidden;';
       (document.body||document.documentElement).appendChild(frame);
     }
-    var frameReady=false,pendingFrameAction=null,frameLoadRetries=0;
+    var frameReady=false,pendingFrameAction=null,frameLoadRetries=0,frameCheckTimer=0;
+    var sidebarUrl=new URL('sidebar.html?v=sidebar-ready-4',base).href;
     function pingFrame(){
       try{frame.contentWindow?.postMessage('hp-sidebar-ping',location.origin)}catch(_){}
     }
+    function checkFrame(){
+      frameReady=false;
+      pingFrame();
+      clearTimeout(frameCheckTimer);
+      frameCheckTimer=setTimeout(function(){
+        if(frameReady)return;
+        if(frameLoadRetries>=2){
+          frame.style.visibility='hidden';
+          frame.style.pointerEvents='none';
+          return;
+        }
+        frameLoadRetries++;
+        frame.src=sidebarUrl+'&retry='+frameLoadRetries+'&t='+Date.now();
+      },1600);
+    }
     function commandFrame(action){
       if(frameReady)frame.contentWindow?.postMessage('hp-sidebar-command-'+action,location.origin);
-      else{pendingFrameAction=action;pingFrame();}
+      else{pendingFrameAction=action;checkFrame();}
     }
     frame.addEventListener('load',function(){
-      pingFrame();
-      if(frameReady)return;
-      setTimeout(function(){
-        if(frameReady||frameLoadRetries>=2)return;
-        frameLoadRetries++;
-        frame.src=new URL('sidebar.html?v=sidebar-ready-3&retry='+frameLoadRetries,base).href;
-      },2200);
+      frameReady=false;
+      checkFrame();
+    });
+    // Upgrade an iframe retained by the browser's back/forward cache or an
+    // older page build so it always runs the current ping-aware sidebar.
+    if(frame.getAttribute('src')!==sidebarUrl)frame.src=sidebarUrl;
+    // BFCache restores do not rerun app.js or reliably fire iframe load.
+    // Revalidate the iframe whenever this page becomes active again.
+    window.addEventListener('pageshow',function(){
+      frameLoadRetries=0;
+      checkFrame();
+    });
+    window.addEventListener('pagehide',function(){
+      clearTimeout(frameCheckTimer);
     });
     // Capture the gesture in the parent document. Touch events that begin on
     // an iframe do not reliably bubble into its parent document on iOS.
@@ -165,7 +187,7 @@
     });
     // Ping after installing the message listener too. This covers an iframe
     // that finished loading before this app.js execution began.
-    pingFrame();
+    checkFrame();
     if(oldToggle&&!oldToggle.dataset.hpSidebarBound){
       oldToggle.dataset.hpSidebarBound='1';
       oldToggle.addEventListener('click',function(e){e.preventDefault();commandFrame('toggle');});
