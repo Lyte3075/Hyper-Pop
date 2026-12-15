@@ -4,6 +4,30 @@
   var base = new URL('.', script && script.src ? script.src : location.href);
   var path = location.pathname;
 
+  // A page switch gets one extra reload after the destination has fully loaded.
+  // The session marker is consumed before reloading, preventing a reload loop.
+  (function(){
+    var key='hp_reload_after_navigation';
+    try{
+      var pending=sessionStorage.getItem(key);
+      if(pending){
+        sessionStorage.removeItem(key);
+        if(pending===location.origin+location.pathname+location.search+location.hash){
+          window.addEventListener('load',function(){location.reload()}, {once:true});
+        }
+      }
+    }catch(_){}
+    document.addEventListener('click',function(event){
+      if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+      var link=event.target.closest('a[href]');
+      if(!link||link.target&&link.target!=='_self'||link.hasAttribute('download'))return;
+      var target;
+      try{target=new URL(link.href,location.href)}catch(_){return}
+      if(target.origin!==location.origin)return;
+      if(target.pathname===location.pathname&&target.search===location.search)return;
+      try{sessionStorage.setItem(key,target.origin+target.pathname+target.search+target.hash)}catch(_){}
+    });
+  })();
   // Standalone experiences. Do not initialize Hyper-Pop globals on these pages.
   if (/\/(?:volitility\/volitility|chess\/index|skyliner|skyline-runner|rooftop-runner|karas-ide|neon-drift)\.html\/?$/i.test(path)) return;
 
