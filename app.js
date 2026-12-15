@@ -13,7 +13,9 @@
       var token = '';
       try { token = localStorage.getItem('hyperpop_token') || ''; } catch (_) {}
       var value = Number(score);
-      if (!token || !Number.isFinite(value) || value < 0 || value >= 1e300) return false;
+      if (!token || Number.isNaN(value) || value < 0) return false;
+      // JSON has no numeric Infinity literal, so send PostgreSQL's accepted float8 spelling as a string.
+      var apiScore = value === Infinity ? 'Infinity' : value;
       try {
         var response = await fetch('https://iapnejlttsqqefkpmelp.supabase.co/rest/v1/rpc/hyperpop_submit_score', {
           method: 'POST',
@@ -22,7 +24,7 @@
             'Content-Type': 'application/json',
             'Accept': 'application/json'
           },
-          body: JSON.stringify({ p_token: token, p_game: game, p_score: value })
+          body: JSON.stringify({ p_token: token, p_game: game, p_score: apiScore })
         });
         var data = await response.json().catch(function(){ return {}; });
         return !!(response.ok && data.ok);
