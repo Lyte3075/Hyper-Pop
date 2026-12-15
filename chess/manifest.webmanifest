@@ -1,7 +1,7 @@
 {
-    "name": "Static Chess",
-    "short_name": "Chess",
-    "description": "Chess in the browser for two players or against the computer. Works offline.",
+    "name": "Hyper Chess",
+    "short_name": "Hyper Chess",
+    "description": "Chess in the browser for two players or against the computer.",
     "start_url": "./",
     "scope": "./",
     "display": "standalone",
