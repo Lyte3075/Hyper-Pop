@@ -79,10 +79,14 @@ a{display:flex;align-items:center;gap:11px;min-height:42px;padding:9px 11px;bord
 })();
 (function(){
  const send=s=>parent.postMessage(s,location.origin);
+ function announceReady(){send('hp-sidebar-ready')}
  addEventListener('message',e=>{
   if(e.origin!==location.origin||e.source!==parent)return;
-  if(e.data==='hp-sidebar-ping')send('hp-sidebar-ready');
+  if(e.data==='hp-sidebar-ping')announceReady();
  });
+ // A restored iframe may not run its initialization script again. Reannounce
+ // readiness when its document is restored from the back/forward cache.
+ addEventListener('pageshow',announceReady);
  function open(){document.body.classList.add('open');send('hp-sidebar-open');send({type:'hp-status-request'})}function close(){document.body.classList.remove('open');send('hp-sidebar-close')}
 let startX=null,startY=0;
 function swipeStart(e){if(!e.touches||e.touches.length!==1)return;startX=e.touches[0].clientX;startY=e.touches[0].clientY}
