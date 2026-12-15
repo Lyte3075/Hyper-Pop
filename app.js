@@ -89,17 +89,21 @@
       (document.body||document.documentElement).appendChild(frame);
     }
     var frameReady=false,pendingFrameAction=null,frameLoadRetries=0;
+    function pingFrame(){
+      try{frame.contentWindow?.postMessage('hp-sidebar-ping',location.origin)}catch(_){}
+    }
     function commandFrame(action){
       if(frameReady)frame.contentWindow?.postMessage('hp-sidebar-command-'+action,location.origin);
-      else pendingFrameAction=action;
+      else{pendingFrameAction=action;pingFrame();}
     }
     frame.addEventListener('load',function(){
+      pingFrame();
       if(frameReady)return;
       setTimeout(function(){
         if(frameReady||frameLoadRetries>=2)return;
         frameLoadRetries++;
-        frame.src=new URL('sidebar.html?v=sidebar-ready-2&retry='+frameLoadRetries,base).href;
-      },1800);
+        frame.src=new URL('sidebar.html?v=sidebar-ready-3&retry='+frameLoadRetries,base).href;
+      },2200);
     });
     // Capture the gesture in the parent document. Touch events that begin on
     // an iframe do not reliably bubble into its parent document on iOS.
@@ -159,6 +163,9 @@
       if(e.data==='hp-sidebar-open'){var edgeHint=document.getElementById('hp-sidebar-edge-hint');if(edgeHint){edgeHint.classList.remove('show');}frame.style.visibility='visible';frame.style.pointerEvents='auto';edgeHit.style.display='none'}
       if(e.data==='hp-sidebar-close'){frame.style.pointerEvents='none';frame.style.visibility='hidden';edgeHit.style.display='block'}
     });
+    // Ping after installing the message listener too. This covers an iframe
+    // that finished loading before this app.js execution began.
+    pingFrame();
     if(oldToggle&&!oldToggle.dataset.hpSidebarBound){
       oldToggle.dataset.hpSidebarBound='1';
       oldToggle.addEventListener('click',function(e){e.preventDefault();commandFrame('toggle');});
