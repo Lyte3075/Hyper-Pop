@@ -105,6 +105,24 @@ Deno.serve(async (req: Request) => {
   const { data: admin } = await db.from("hyperpop_sentinel_admins").select("account_id").eq("account_id", account.id).maybeSingle();
   if (!admin) return reply({ ok: false, error: "Sentinel administrator permission required." }, 403);
 
+  if (action === "set-role") {
+    const targetId = String(body.account_id || "");
+    const role = String(body.role || "");
+    const enabled = body.enabled === true;
+    if (!targetId || role !== "announcements") return reply({ ok:false, error:"Choose a valid account and role." }, 400);
+    const { data: target } = await db.from("hyperpop_accounts").select("id,username").eq("id", targetId).maybeSingle();
+    if (!target) return reply({ ok:false, error:"Account not found." }, 404);
+    if (enabled) {
+      const { error } = await db.from("hyperpop_account_roles").upsert({ account_id:targetId, role, granted_by:account.id }, { onConflict:"account_id,role" });
+      if (error) return reply({ ok:false, error:"Could not grant announcement permission." }, 500);
+    } else {
+      const { error } = await db.from("hyperpop_account_roles").delete().eq("account_id",targetId).eq("role",role);
+      if (error) return reply({ ok:false, error:"Could not revoke announcement permission." }, 500);
+    }
+    await db.from("hyperpop_sentinel_events").insert({ actor_account_id:account.id, event_type:enabled?"role_granted":"role_revoked", details:{ target_account_id:targetId, target_username:target.username, role }, ip });
+    return reply({ ok:true, account_id:targetId, role, enabled });
+  }
+
   if (action === "accounts") {
     const q = String(body.search || "").trim().slice(0, 40);
     let query = db.from("hyperpop_accounts").select("id,username,display_name,created_at").order("username", { ascending: true }).limit(300);
@@ -112,8 +130,17 @@ Deno.serve(async (req: Request) => {
     const { data, error } = await query;
     if (error) return reply({ ok: false, error: "Could not load account directory." }, 500);
     const ids = (data || []).map(x => x.id); const counts: Record<string, number> = {};
-    if (ids.length) { const { data: links } = await db.from("hyperpop_sentinel_device_accounts").select("account_id").in("account_id", ids); for (const l of links || []) counts[l.account_id] = (counts[l.account_id] || 0) + 1; }
-    return reply({ ok: true, accounts: (data || []).map(x => ({ id:x.id, username:x.username, display_name:x.display_name, created_at:x.created_at, device_count:counts[x.id] || 0 })) });
+    const roleMap: Record<string, string[]> = {};
+    if (ids.length) {
+      const [linksResult, rolesResult] = await Promise.all([
+        db.from("hyperpop_sentinel_device_accounts").select("account_id").in("account_id", ids),
+        db.from("hyperpop_account_roles").select("account_id,role").in("account_id", ids),
+      ]);
+      for (const l of linksResult.data || []) counts[l.account_id] = (counts[l.account_id] || 0) + 1;
+      for (const r of rolesResult.data || []) (roleMap[r.account_id] ||= []).push(r.role);
+      if (rolesResult.error) return reply({ ok:false, error:"Could not load account roles." }, 500);
+    }
+    return reply({ ok: true, accounts: (data || []).map(x => ({ id:x.id, username:x.username, display_name:x.display_name, created_at:x.created_at, device_count:counts[x.id] || 0, roles:roleMap[x.id] || [] })) });
   }
 
   if (action === "overview") {
