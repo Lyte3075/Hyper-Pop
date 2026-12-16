@@ -154,20 +154,38 @@ Deno.serve(async (req: Request) => {
   }
 
   if (action === "overview") {
-    const [bans, devices, appeals, events, accounts] = await Promise.all([
+    const [bansResult, devicesResult, appealsResult, eventsResult, accountsResult] = await Promise.all([
       db.from("hyperpop_sentinel_bans").select("*,hyperpop_accounts!hyperpop_sentinel_bans_account_id_fkey(username)").order("created_at", { ascending: false }).limit(150),
       db.from("hyperpop_sentinel_devices").select("id,device_key,first_seen_at,last_seen_at,last_ip,user_agent,device_info").order("last_seen_at", { ascending: false }).limit(150),
-      db.from("hyperpop_sentinel_appeals").select("*,hyperpop_accounts(username)").order("created_at", { ascending: false }).limit(100),
+      db.from("hyperpop_sentinel_appeals").select("id,ban_id,account_id,message,status,reviewed_by,reviewed_at,review_note,created_at").order("created_at", { ascending: false }).limit(150),
       db.from("hyperpop_sentinel_events").select("*").order("created_at", { ascending: false }).limit(100),
       db.from("hyperpop_accounts").select("id,username,display_name,created_at").order("username", { ascending: true }).limit(300),
     ]);
-    const deviceRows = devices.data || [], deviceIds = deviceRows.map(x => x.id), linksByDevice: Record<string, any[]> = {};
-    if (deviceIds.length) { const { data: links } = await db.from("hyperpop_sentinel_device_accounts").select("device_id,account_id,hyperpop_accounts(username)").in("device_id", deviceIds); for (const l of links || []) (linksByDevice[l.device_id] ??= []).push({ account_id:l.account_id, username:(l as any).hyperpop_accounts?.username || "Unknown" }); }
+    if (bansResult.error || devicesResult.error || appealsResult.error || eventsResult.error || accountsResult.error) {
+      console.error("[sentinel] overview query failed", { bans:!!bansResult.error, devices:!!devicesResult.error, appeals:!!appealsResult.error, events:!!eventsResult.error, accounts:!!accountsResult.error });
+      return reply({ ok:false, error:"Sentinel could not load all admin data. Please refresh." }, 503);
+    }
+    const appealRows = appealsResult.data || [];
+    const appealAccountIds = [...new Set(appealRows.map(x => x.account_id).filter(Boolean))];
+    const appealBanIds = [...new Set(appealRows.map(x => x.ban_id).filter(Boolean))];
+    const [appealAccountsResult, appealBansResult] = await Promise.all([
+      appealAccountIds.length ? db.from("hyperpop_accounts").select("id,username").in("id", appealAccountIds) : Promise.resolve({ data:[], error:null }),
+      appealBanIds.length ? db.from("hyperpop_sentinel_bans").select("id,scope,reason,duration,expires_at,created_at").in("id", appealBanIds) : Promise.resolve({ data:[], error:null }),
+    ]);
+    if (appealAccountsResult.error || appealBansResult.error) return reply({ ok:false, error:"Could not load appeal details." }, 503);
+    const appealUserMap = Object.fromEntries((appealAccountsResult.data || []).map(x => [x.id, x.username]));
+    const appealBanMap = Object.fromEntries((appealBansResult.data || []).map(x => [x.id, x]));
+    const deviceRows = devicesResult.data || [], deviceIds = deviceRows.map(x => x.id), linksByDevice: Record<string, any[]> = {};
+    if (deviceIds.length) {
+      const { data: links, error: linksError } = await db.from("hyperpop_sentinel_device_accounts").select("device_id,account_id,hyperpop_accounts(username)").in("device_id", deviceIds);
+      if (linksError) return reply({ ok:false, error:"Could not load linked device accounts." }, 503);
+      for (const l of links || []) (linksByDevice[l.device_id] ??= []).push({ account_id:l.account_id, username:(l as any).hyperpop_accounts?.username || "Unknown" });
+    }
     const accountCounts: Record<string, number> = {};
     for (const rows of Object.values(linksByDevice)) for (const l of rows) accountCounts[l.account_id] = (accountCounts[l.account_id] || 0) + 1;
-    return reply({ ok:true, bans:bans.data || [], devices:deviceRows.map(x => ({...x, linked_accounts:linksByDevice[x.id] || []})), appeals:appeals.data || [], events:events.data || [], accounts:(accounts.data || []).map(x => ({...x, device_count:accountCounts[x.id] || 0})) });
+    const appeals = appealRows.map(x => ({ ...x, hyperpop_accounts:x.account_id ? { username:appealUserMap[x.account_id] || "Unknown account" } : null, ban:appealBanMap[x.ban_id] || null }));
+    return reply({ ok:true, bans:bansResult.data || [], devices:deviceRows.map(x => ({...x, linked_accounts:linksByDevice[x.id] || []})), appeals, events:eventsResult.data || [], accounts:(accountsResult.data || []).map(x => ({...x, device_count:accountCounts[x.id] || 0})) });
   }
-
   if (action === "issue") {
     const scope = String(body.scope || ""), duration = String(body.duration || ""), reason = String(body.reason || "").trim();
     if (!["account","device","network","account_device","full"].includes(scope) || !Object.prototype.hasOwnProperty.call(durationMs, duration) || reason.length < 3 || reason.length > 500)
