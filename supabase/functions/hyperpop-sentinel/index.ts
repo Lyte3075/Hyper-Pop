@@ -101,6 +101,16 @@ Deno.serve(async (req: Request) => {
     return reply({ ok: true });
   }
 
+  if (action === "my-permissions") {
+    if (!account) return reply({ ok:false, error:"Sign in to check your permissions." }, 401);
+    const [{ data: admin, error: adminError }, { data: roles, error: rolesError }] = await Promise.all([
+      db.from("hyperpop_sentinel_admins").select("account_id").eq("account_id", account.id).maybeSingle(),
+      db.from("hyperpop_account_roles").select("role").eq("account_id", account.id),
+    ]);
+    if (adminError || rolesError) return reply({ ok:false, error:"Could not verify account permissions." }, 503);
+    return reply({ ok:true, is_admin:!!admin, roles:(roles || []).map(x => x.role) });
+  }
+
   if (!account) return reply({ ok: false, error: "Sign in with an administrator account." }, 401);
   const { data: admin } = await db.from("hyperpop_sentinel_admins").select("account_id").eq("account_id", account.id).maybeSingle();
   if (!admin) return reply({ ok: false, error: "Sentinel administrator permission required." }, 403);
