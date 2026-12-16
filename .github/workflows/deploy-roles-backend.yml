@@ -1,0 +1,40 @@
+name: Deploy Hyper-Pop Roles Backend
+
+on:
+  push:
+    branches:
+      - roles
+    paths:
+      - "supabase/functions/hyperpop-sentinel/**"
+      - "supabase/functions/hyperpop-announcements/**"
+      - "supabase/migrations/**"
+      - ".github/workflows/deploy-roles-backend.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Setup Supabase CLI
+        uses: supabase/setup-cli@v3
+        with:
+          version: latest
+
+      - name: Apply database migrations
+        run: supabase db push --yes --remote=iapnejlttsqqefkpmelp
+
+      - name: Deploy Sentinel
+        run: supabase functions deploy hyperpop-sentinel --remote=iapnejlttsqqefkpmelp --yes
+
+      - name: Deploy Announcements
+        run: supabase functions deploy hyperpop-announcements --remote=iapnejlttsqqefkpmelp --yes
