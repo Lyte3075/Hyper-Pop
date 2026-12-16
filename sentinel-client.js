@@ -20,14 +20,19 @@
   let blocked=false,busy=false;
   function lock(b){
     if(blocked)return;blocked=true;
-    const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:2147483647;background:radial-gradient(circle at 50% 0,#351d2a,#090b14 55%);display:grid;place-items:center;padding:24px;color:#fff;font-family:system-ui';
-    const c=document.createElement('section');c.style.cssText='max-width:520px;padding:30px;border:1px solid #ff555566;border-radius:22px;background:#101522;text-align:center';
-    const h=document.createElement('h1');h.textContent='DEVICE ACCESS RESTRICTED';h.style.color='#ff6672';
-    const p=document.createElement('p');p.textContent='This device or account has been restricted from accessing Hyper-Pop. Reason: '+(b.reason||'Not provided');
-    const d=document.createElement('p');d.textContent='Duration: '+(b.duration==='permanent'?'Permanent':b.expires_at?new Date(b.expires_at).toLocaleString():'Temporary');
-    const id=document.createElement('small');id.textContent='Reference: '+b.id;id.style.cssText='display:block;color:#8994aa;margin:12px 0;overflow-wrap:anywhere';
-    const link=document.createElement('a');link.href='/sentinel-appeal.html?ban='+encodeURIComponent(b.id||'');link.textContent='Submit an appeal';link.style.cssText='display:inline-block;margin-top:12px;padding:12px 18px;border-radius:12px;background:#ff5b68;color:#160b10;text-decoration:none;font-weight:700';
-    c.append(h,p,d,id,link);o.append(c);document.body.append(o);document.documentElement.style.overflow='hidden';
+    const o=document.createElement('div');
+    o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-labelledby','hp-restriction-title');
+    o.style.cssText='position:fixed;inset:0;z-index:2147483647;width:100vw;height:100vh;height:100dvh;min-height:100svh;overflow-y:auto;display:flex;align-items:center;justify-content:center;padding:calc(28px + env(safe-area-inset-top)) 24px calc(28px + env(safe-area-inset-bottom));box-sizing:border-box;background:radial-gradient(ellipse at 50% 0%,#401923 0%,#17101a 38%,#080a12 78%);color:#fff;font-family:system-ui,-apple-system,BlinkMacSystemFont,sans-serif;text-align:center';
+    const c=document.createElement('main');c.style.cssText='width:min(760px,100%);margin:auto;display:flex;flex-direction:column;align-items:center;gap:18px';
+    const mark=document.createElement('div');mark.textContent='SENTINEL SECURITY';mark.style.cssText='font:700 12px/1.2 ui-monospace,monospace;letter-spacing:.22em;color:#ff8992';
+    const h=document.createElement('h1');h.id='hp-restriction-title';h.textContent='ACCESS RESTRICTED';h.style.cssText='margin:0;color:#fff;font-size:clamp(38px,8vw,76px);line-height:.98;letter-spacing:-.055em;font-weight:850';
+    const p=document.createElement('p');p.textContent='This device or account cannot access Hyper-Pop right now.';p.style.cssText='max-width:600px;margin:0;color:#d7d4df;font-size:clamp(16px,2.4vw,20px);line-height:1.6';
+    const reason=document.createElement('p');reason.textContent='Reason: '+(b.reason||'Not provided');reason.style.cssText='max-width:620px;margin:0;color:#ffb1b7;font-size:16px;line-height:1.6';
+    const d=document.createElement('p');d.textContent='Duration: '+(b.duration==='permanent'?'Permanent':b.expires_at?new Date(b.expires_at).toLocaleString():'Temporary');d.style.cssText='margin:0;color:#aeb5c5;font-size:14px';
+    const id=document.createElement('p');id.textContent='REFERENCE  '+(b.id||'Unavailable');id.style.cssText='max-width:100%;margin:4px 0 8px;color:#78849a;font:12px/1.6 ui-monospace,monospace;overflow-wrap:anywhere';
+    const link=document.createElement('a');link.href='/sentinel-appeal.html?ban='+encodeURIComponent(b.id||'');link.textContent='Submit an appeal';link.style.cssText='display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 26px;border-radius:999px;background:#ff6572;color:#190b0e;text-decoration:none;font-size:15px;font-weight:800;box-shadow:0 12px 40px #ff4e6333';
+    const home=document.createElement('a');home.href='/';home.textContent='Return to Hyper-Pop';home.style.cssText='color:#b8c0d0;text-decoration:none;font-size:14px;padding:8px';
+    c.append(mark,h,p,reason,d,id,link,home);o.append(c);document.body.append(o);document.documentElement.style.overflow='hidden';document.body.style.overflow='hidden';
   }
   async function check(){
     if(busy||blocked)return;busy=true;
