@@ -52,9 +52,9 @@ textarea{min-height:150px;resize:vertical;line-height:1.55}
 <body>
 <main>
 <a class="back" href="index.html">← Back to Hyper-Pop</a>
-<div class="eyebrow">HYPER-POP / ADMIN TOOLS</div>
+<div class="eyebrow">HYPER-POP / ANNOUNCEMENTS</div>
 <h1>Announcement Maker 📣</h1>
-<p class="intro">Write an announcement and choose when it should appear and when it should disappear from the homepage. Only Sentinel administrators can publish announcements.</p>
+<p class="intro">Write an announcement and choose when it should appear and when it should disappear from the homepage. Accounts with administrator access or the Announcements role can publish announcements.</p>
 <section class="panel" id="gate"><p>Checking administrator access…</p></section>
 </main>
 <script src="app.js?v=announcement-admin-4"></script>
@@ -70,7 +70,7 @@ function localValue(value){const d=new Date(value);return new Date(d.getTime()-d
 async function call(payload){const r=await fetch(API,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(payload)});const d=await r.json().catch(()=>({}));if(!r.ok||!d.ok)throw new Error(d.error||'Request failed.');return d}
 async function init(){
  try{
-  if(!token())throw new Error('Sign in to an administrator account to use the announcement maker.');
+  if(!token())throw new Error('Sign in to an account with announcement permission to use the announcement maker.');
   let data=await call({action:'admin-list',token:token()});
   gate.replaceChildren();
   const form=document.createElement('form');
@@ -123,7 +123,7 @@ async function init(){
    }catch(error){status.className='status error';status.textContent=error.message||'Could not save announcement.'}
    finally{submit.disabled=false}
   });
- }catch(error){gate.replaceChildren(el('div','denied',error.message||'Administrator access required.'))}
+ }catch(error){gate.replaceChildren(el('div','denied',error.message||'Announcement permission required.'))}
 }
 init();
 })();

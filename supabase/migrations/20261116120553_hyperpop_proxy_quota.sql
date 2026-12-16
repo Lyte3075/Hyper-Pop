@@ -1,3 +1,4 @@
+
 create table if not exists public.hyperpop_proxy_usage (
   user_id uuid primary key references public.hyperpop_accounts(id) on delete cascade,
   window_started_at timestamptz not null default now(),
