@@ -19,11 +19,13 @@ Deno.serve(async(req:Request)=>{
   return reply({ok:true,announcements:(rows||[]).map(row=>{const author=authors.get(row.author_account_id);return{id:row.id,title:row.title,text:row.body,author:author?.display_name||author?.username||"Hyper-Pop",username:author?.username||null,avatar_url:author?.avatar_url||null,show_at:row.show_at,end_at:row.end_at,created_at:row.created_at}})});
  }
  const token=typeof body.token==="string"?body.token:"";
- if(!token||token.length>200)return reply({ok:false,error:"Sign in with an administrator account."},401);
+ if(!token||token.length>200)return reply({ok:false,error:"Sign in to use the announcement maker."},401);
  const {data:session,error:sessionError}=await db.from("hyperpop_sessions").select("account_id").eq("token",token).gt("expires_at",new Date().toISOString()).maybeSingle();
  if(sessionError||!session?.account_id)return reply({ok:false,error:"Your session has expired. Please sign in again."},401);
  const {data:admin,error:adminError}=await db.from("hyperpop_sentinel_admins").select("account_id").eq("account_id",session.account_id).maybeSingle();
- if(adminError||!admin)return reply({ok:false,error:"Administrator permission required."},403);
+ const {data:announcementRole,error:roleError}=await db.from("hyperpop_account_roles").select("account_id").eq("account_id",session.account_id).eq("role","announcements").maybeSingle();
+ if(adminError||roleError)return reply({ok:false,error:"Could not verify announcement permissions."},503);
+ if(!admin&&!announcementRole)return reply({ok:false,error:"Announcement permission required."},403);
  if(action==="admin-list"){
   const {data,error}=await db.from("hyperpop_announcements").select("id,title,body,show_at,end_at,created_at").eq("author_account_id",session.account_id).order("created_at",{ascending:false}).limit(100);
   if(error)return reply({ok:false,error:"Could not load your announcements."},500);
