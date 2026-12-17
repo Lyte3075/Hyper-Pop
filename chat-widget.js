@@ -89,6 +89,7 @@
  window.addEventListener('offline',()=>{presenceOnline=false;tellSidebarPresence(false)});
  window.addEventListener('online',refreshPresence);
  window.addEventListener('storage',e=>{if(e.key==='hyperpop_token'&&e.newValue)refreshPresence();if(e.key==='hyperpop_token'&&!e.newValue){presenceOnline=false;tellSidebarPresence(false)}});
+ window.addEventListener('hyperpop:session-changed',()=>{refreshPresence();pollNotifications()});
  function showToast(title,detail,onClick){
   $('hp-toast-title').textContent=title;$('hp-toast-detail').textContent=detail||'';
   toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('show'),6500);
