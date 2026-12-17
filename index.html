@@ -506,12 +506,16 @@ nav .accountbar a,nav .navlinks a,.hp-header-menu{
 }
 .preview:before,.preview:after{opacity:.18!important;filter:blur(24px)!important}
 .preview-ui{
-  border:1px solid #9b7bff88!important;border-radius:0!important;
-  background:#030303e8!important;backdrop-filter:none!important;
+  inset:9px!important;
+  border:0!important;border-radius:0!important;
+  background:transparent!important;backdrop-filter:none!important;
+  align-items:flex-start!important;justify-content:flex-end!important;
+  pointer-events:none!important;
 }
 .preview-ui span{
   border:1px solid var(--pink)!important;border-radius:0!important;
-  background:#050505!important;color:var(--yellow)!important;
+  background:#030303!important;color:var(--yellow)!important;
+  padding:5px 8px!important;font:9px "DM Mono"!important;letter-spacing:.08em!important;
 }
 .tag{
   border:1px solid var(--cyan)!important;border-radius:0!important;
@@ -523,7 +527,8 @@ nav .accountbar a,nav .navlinks a,.hp-header-menu{
   background:linear-gradient(#080808,#080808) padding-box,
     linear-gradient(110deg,var(--pink),var(--purple),var(--cyan),var(--yellow)) border-box!important;
 }
-.hp-announcement-avatar{border-radius:0!important}
+.hp-announcement-avatar{box-sizing:border-box!important;border:1px solid transparent!important;border-radius:50%!important;overflow:hidden!important;background:linear-gradient(#030303,#030303) padding-box,linear-gradient(135deg,var(--pink),var(--purple),var(--cyan),var(--yellow)) border-box!important;color:#fff!important}
+.hp-announcement-avatar-image{width:100%!important;height:100%!important;display:block!important;border-radius:50%!important;object-fit:cover!important}
 footer{color:#777!important}
 
 </style>
