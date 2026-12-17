@@ -1,8 +1,11 @@
 /* Hyper-Pop shared loader */
 (function(){
+  var path = location.pathname;
+  // Fully standalone games must never receive the shared Hyper-Pop UI,
+  // navigation, telemetry, music, terminal, or Sentinel scripts.
+  if (/\/(?:volitility\/volitility|chess\/index|skyliner|skyline-runner|rooftop-runner|karas-ide|neon-drift)(?:\.html)?\/?$/i.test(path)) return;
   var script = document.currentScript;
   var base = new URL('.', script && script.src ? script.src : location.href);
-  var path = location.pathname;
 
   // A page switch gets one extra reload after the destination has fully loaded.
   // The session marker is consumed before reloading, preventing a reload loop.
@@ -28,9 +31,6 @@
       try{sessionStorage.setItem(key,target.origin+target.pathname+target.search+target.hash)}catch(_){}
     });
   })();
-  // Standalone experiences. Do not initialize Hyper-Pop globals on these pages.
-  if (/\/(?:volitility\/volitility|chess\/index|skyliner|skyline-runner|rooftop-runner|karas-ide|neon-drift)\.html\/?$/i.test(path)) return;
-
   // Shared score submission for games that do not define their own helper.
   if (typeof window.hpSubmit !== 'function') {
     window.hpSubmit = async function(game, score) {
