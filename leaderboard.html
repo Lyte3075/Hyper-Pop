@@ -7,7 +7,7 @@ async function load(){
   const selected=gameSelect.value;
   board.innerHTML='<div class="login-needed">Loading '+gameLabels[selected]+' scores…</div>';
   try{
-    const response=await fetch(LB_API,{method:'POST',headers:{apikey:LB_KEY,'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({p_game:selected,p_limit:25})});if(!response.ok)throw new Error('Leaderboard request failed ('+response.status+').');const rows=await response.json();
+    const response=await fetch(LB_API,{method:'POST',headers:{apikey:LB_KEY,'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({p_game:selected,p_limit:100})});if(!response.ok)throw new Error('Leaderboard request failed ('+response.status+').');const rows=await response.json();
     if(!Array.isArray(rows)){
       board.innerHTML='<div class="login-needed">'+(rows?.error||'Could not load leaderboard. Please try again.')+'</div>';
       return;
