@@ -584,8 +584,10 @@
             <button id="btn-del-pattern" title="Delete Active Pattern">Delete</button>
             <label>Steps:
               <select id="select-steps" aria-label="Steps per pattern">
-                <option value="16">16</option>
-                <option value="32">32</option>
+                <option value="16">16 (1 Bar)</option>
+                <option value="32">32 (2 Bars)</option>
+                <option value="48">48 (3 Bars)</option>
+                <option value="64">64 (4 Bars)</option>
               </select>
             </label>
             <button id="btn-add-channel" class="primary">+ Add Channel</button>
@@ -635,6 +637,8 @@
             <button id="tool-razor" title="Split Clip (Razor)">Split</button>
             <button id="tool-pan" title="Pan / Scroll Mode (or Middle-Click Drag)">✋ Pan</button>
             <button id="btn-del-clip" title="Remove Selected Clip from Playlist (keeps pattern)" disabled style="opacity:0.5;">Remove Clip</button>
+            <button id="btn-clip-shorter" title="Shorten Selected Clip" disabled style="opacity:0.5;">- Len</button>
+            <button id="btn-clip-longer" title="Extend Selected Clip" disabled style="opacity:0.5;">+ Len</button>
             <label>Snap:
               <select id="playlist-snap-select" aria-label="Playlist Snap">
                 <option value="1">1 Beat</option>
@@ -643,7 +647,10 @@
                 <option value="0">Free</option>
               </select>
             </label>
-            <button id="btn-add-pat-clip" title="Place Active Pattern Clip">+ Place Pattern</button>
+            <label>Place:
+              <select id="playlist-pattern-select" aria-label="Pattern to place in Playlist"></select>
+            </label>
+            <button id="btn-add-pat-clip" title="Place Selected Pattern Clip">+ Place</button>
             <button id="btn-set-loop" title="Set Loop Region (Bars 1-4)">Loop 1-4</button>
             <span style="font-size:11px;color:var(--text-dim);">Tap clip to select &amp; Remove Clip (keeps pattern) | Double-click clip to edit in Piano Roll</span>
           </div>
@@ -1625,6 +1632,37 @@
       return this.patterns.find(p => p.id === this.activePatternId) || this.patterns[0];
     },
 
+    getPatternLengthBeats(pat) {
+      if (!pat) return 4;
+      const beatsPerBar = (this.timeSigNum || 4) * (4 / (this.timeSigDen || 4));
+      let maxBeat = (pat.stepsCount || 16) * 0.25;
+      if (pat.notes) {
+        for (const chId of Object.keys(pat.notes)) {
+          const arr = pat.notes[chId];
+          if (!arr) continue;
+          for (const n of arr) {
+            const end = (n.start || 0) + (n.dur || 0.25);
+            if (end > maxBeat) maxBeat = end;
+          }
+        }
+      }
+      if (pat.steps) {
+        for (const chId of Object.keys(pat.steps)) {
+          const arr = pat.steps[chId];
+          if (!arr) continue;
+          for (let i = arr.length - 1; i >= 0; i--) {
+            if (arr[i] && arr[i].on) {
+              const end = (i + 1) * 0.25;
+              if (end > maxBeat) maxBeat = end;
+              break;
+            }
+          }
+        }
+      }
+      // Round up to nearest full bar so multi-measure patterns loop and play completely
+      return Math.max(beatsPerBar, Math.ceil((maxBeat - 0.001) / beatsPerBar) * beatsPerBar);
+    },
+
     getSelectedChannel() {
       return this.channels.find(c => c.id === this.selectedChannelId) || this.channels[0];
     },
@@ -1665,7 +1703,7 @@
       if (Scheduler.isRecording && Scheduler.isPlaying) {
         const pat = Project.getActivePattern();
         if (!pat) return;
-        const patBeats = (pat.stepsCount || 16) * 0.25;
+        const patBeats = Project.getPatternLengthBeats(pat);
         const localBeat = Scheduler.currentBeat % patBeats;
         const snap = UI.pianoSnap > 0 ? UI.pianoSnap : 0.125;
         const qBeat = Math.round(localBeat / snap) * snap;
@@ -1811,12 +1849,12 @@
 
       if (Project.mode === 'pattern') {
         const pat = Project.getActivePattern();
-        const patBeats = (pat.stepsCount || 16) * 0.25;
+        const patBeats = Project.getPatternLengthBeats(pat);
         if (this.currentBeat >= patBeats) {
           if (Project.loopEnabled) {
             this.currentBeat = this.currentBeat % patBeats;
-            this.nextStepBeat = 0;
-            this.scheduledStepIndex = 0;
+            this.nextStepBeat = this.currentBeat;
+            this.scheduledStepIndex = Math.floor(this.currentBeat * 4);
           } else {
             this.stop(); return;
           }
@@ -1862,8 +1900,10 @@
       if (Project.mode === 'pattern') {
         const pat = Project.getActivePattern();
         if (!pat) return;
-        const stepInPat = stepIdx % (pat.stepsCount || 16);
-        this.triggerPatternSlice(pat, stepInPat, beat, time, secPerBeat);
+        const patBeats = Project.getPatternLengthBeats(pat);
+        const beatInPat = beat % patBeats;
+        const stepInPat = Math.round(beatInPat / 0.25) % (pat.stepsCount || 16);
+        this.triggerPatternSlice(pat, stepInPat, beatInPat, time, secPerBeat);
       } else {
         for (const clip of Project.clips) {
           if (beat >= clip.startBeat - 0.0001 && beat < clip.startBeat + clip.durationBeats - 0.0001) {
@@ -1871,7 +1911,7 @@
             if (clip.kind === 'pattern') {
               const pat = Project.patterns.find(p => p.id === clip.patternId);
               if (pat) {
-                const patBeats = (pat.stepsCount || 16) * 0.25;
+                const patBeats = Project.getPatternLengthBeats(pat);
                 const wrappedBeat = localBeat % patBeats;
                 const stepInPat = Math.round(wrappedBeat / 0.25) % (pat.stepsCount || 16);
                 this.triggerPatternSlice(pat, stepInPat, wrappedBeat, time, secPerBeat);
@@ -2237,7 +2277,7 @@
             if (clip.kind === 'pattern') {
               const pat = Project.patterns.find(p => p.id === clip.patternId);
               if (pat) {
-                const patBeats = (pat.stepsCount || 16) * 0.25;
+                const patBeats = Project.getPatternLengthBeats(pat);
                 const wrappedBeat = localBeat % patBeats;
                 const stepInPat = Math.round(wrappedBeat / 0.25) % (pat.stepsCount || 16);
                 for (const ch of Project.channels) {
@@ -3146,6 +3186,13 @@
       if (addPatBtn) addPatBtn.onclick = () => this.addNewPattern();
       const delPatBtn = document.getElementById('btn-piano-del-pat');
       if (delPatBtn) delPatBtn.onclick = () => this.deleteActivePattern();
+      const plPatSel = document.getElementById('playlist-pattern-select');
+      if (plPatSel) {
+        const prev = plPatSel.value;
+        plPatSel.innerHTML = Project.patterns.map(p => `<option value="${p.id}">${p.name} (${Project.getPatternLengthBeats(p) / 4}b)</option>`).join('');
+        if (prev && Project.patterns.some(p => p.id === prev)) plPatSel.value = prev;
+        else plPatSel.value = Project.activePatternId;
+      }
       const dsel = document.getElementById('dock-channel-select');
       if (dsel) dsel.innerHTML = opts;
     },
@@ -3405,12 +3452,39 @@
 
     updateClipControls() {
       const btn = document.getElementById('btn-del-clip');
-      if (!btn) return;
+      const bShort = document.getElementById('btn-clip-shorter');
+      const bLong = document.getElementById('btn-clip-longer');
       const exists = !!this.selectedClipId && Project.clips.some(c => c.id === this.selectedClipId);
       if (!exists) this.selectedClipId = null;
-      btn.disabled = !exists;
-      btn.style.opacity = exists ? '1' : '0.5';
-      btn.classList.toggle('primary', exists);
+      if (btn) {
+        btn.disabled = !exists;
+        btn.style.opacity = exists ? '1' : '0.5';
+        btn.classList.toggle('primary', exists);
+      }
+      [bShort, bLong].forEach(b => {
+        if (!b) return;
+        b.disabled = !exists;
+        b.style.opacity = exists ? '1' : '0.5';
+      });
+    },
+
+    resizeSelectedClip(deltaBeats) {
+      if (!this.selectedClipId) return;
+      const clip = Project.clips.find(c => c.id === this.selectedClipId);
+      if (!clip) return;
+      const step = this.playlistSnap > 0 ? this.playlistSnap : 1;
+      const next = Math.max(0.5, clip.durationBeats + deltaBeats * step);
+      if (next !== clip.durationBeats) {
+        UndoManager.snapshot('Resize Clip');
+        clip.durationBeats = next;
+        this.drawPlaylist();
+      }
+    },
+
+    getPlaylistTargetPattern() {
+      const sel = document.getElementById('playlist-pattern-select');
+      const id = sel ? sel.value : Project.activePatternId;
+      return Project.patterns.find(p => p.id === id) || Project.getActivePattern();
     },
 
     bindPlaylist() {
@@ -3427,6 +3501,8 @@
       document.getElementById('tool-razor').onclick = () => setPlTool('razor');
       document.getElementById('tool-pan').onclick = () => setPlTool('pan');
       document.getElementById('btn-del-clip').onclick = () => this.removeSelectedClip();
+      document.getElementById('btn-clip-shorter').onclick = () => this.resizeSelectedClip(-1);
+      document.getElementById('btn-clip-longer').onclick = () => this.resizeSelectedClip(1);
       window.addEventListener('keydown', (e) => {
         if (this.activeView !== 'playlist' || !this.selectedClipId) return;
         if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
@@ -3439,16 +3515,21 @@
         this.playlistSnap = parseFloat(e.target.value);
       };
       document.getElementById('btn-add-pat-clip').onclick = () => {
-        const pat = Project.getActivePattern();
+        const pat = this.getPlaylistTargetPattern();
         if (!pat) return;
         UndoManager.snapshot('Add Pattern Clip');
         const lastEnd = Project.clips.reduce((m, c) => Math.max(m, c.startBeat + c.durationBeats), 0);
-        Project.clips.push({
+        const dur = Project.getPatternLengthBeats(pat);
+        const newClip = {
           id: uid('clip'), kind: 'pattern', patternId: pat.id, track: 0,
-          startBeat: lastEnd, durationBeats: (pat.stepsCount || 16) * 0.25,
+          startBeat: lastEnd, durationBeats: dur,
           name: pat.name, color: '#e01b24'
-        });
+        };
+        Project.clips.push(newClip);
+        this.selectedClipId = newClip.id;
+        this.updateClipControls();
         this.drawPlaylist();
+        toast(`Placed "${pat.name}" (${dur / 4} bar${dur / 4 === 1 ? '' : 's'})`);
       };
       document.getElementById('btn-set-loop').onclick = () => {
         Project.loopStartBar = 0; Project.loopEndBar = 4; Project.loopEnabled = true;
@@ -3583,7 +3664,7 @@
             return;
           }
           UndoManager.snapshot('Move Clip');
-          const nearRight = (clip.startBeat + clip.durationBeats - beat) * this.playlistZoomX < 10;
+          const nearRight = (clip.startBeat + clip.durationBeats - beat) * this.playlistZoomX < 18;
           this.dragState = {
             kind: nearRight ? 'resize-clip' : 'move-clip',
             clip, origStart: clip.startBeat, startBeat: beat
@@ -3596,12 +3677,12 @@
             this.drawPlaylist();
             return;
           }
-          const pat = Project.getActivePattern();
+          const pat = this.getPlaylistTargetPattern();
           if (!pat) return;
           UndoManager.snapshot('Place Clip');
           const newClip = {
             id: uid('clip'), kind: 'pattern', patternId: pat.id, track,
-            startBeat: snapVal(beat), durationBeats: (pat.stepsCount || 16) * 0.25,
+            startBeat: snapVal(beat), durationBeats: Project.getPatternLengthBeats(pat),
             name: pat.name, color: '#e01b24'
           };
           Project.clips.push(newClip);
@@ -3629,7 +3710,8 @@
           this.dragState.clip.track = clamp(Math.floor((y - rulerH + this.playlistScrollY) / this.playlistTrackH), 0, Project.playlistTracks - 1);
           this.drawPlaylist();
         } else if (this.dragState.kind === 'resize-clip') {
-          this.dragState.clip.durationBeats = Math.max(0.5, snapVal(beat - this.dragState.clip.startBeat));
+          const minDur = this.playlistSnap > 0 ? Math.min(this.playlistSnap, 1) : 0.5;
+          this.dragState.clip.durationBeats = Math.max(minDur, snapVal(beat - this.dragState.clip.startBeat));
           this.drawPlaylist();
         }
       };
@@ -3704,10 +3786,13 @@
         ctx.lineWidth = 1;
         ctx.fillStyle = '#fff'; ctx.font = 'bold 11px sans-serif';
         ctx.fillText(c.name || 'Clip', x + 5, y + 12, cw - 10);
+        // Right-edge resize grip handle
+        ctx.fillStyle = isSel ? 'rgba(255,255,255,0.4)' : 'rgba(255,255,255,0.16)';
+        ctx.fillRect(x + cw - 7, y + 2, 5, ch - 4);
         if (isSel) {
           ctx.fillStyle = 'rgba(255,255,255,0.85)';
           ctx.font = '10px sans-serif';
-          ctx.fillText('Selected', x + 5, y + ch - 6, cw - 10);
+          ctx.fillText(`Selected · ${(c.durationBeats / 4).toFixed(1).replace(/\.0$/, '')}b`, x + 5, y + ch - 6, Math.max(20, cw - 16));
         }
       }
 
