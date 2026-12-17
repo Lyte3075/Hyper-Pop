@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#030303">
+<title>Profile ✦ Hyper-Pop</title>
+<link rel="stylesheet" href="style.css">
+<style>
+html,body{min-height:100%;background:#030303!important;color:#f7f4ff}
+.profile-wrap{width:min(100% - 28px,760px);margin:auto;padding-bottom:60px}
+.hp-page-nav{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.profile-card{margin:clamp(24px,7vh,64px) auto 0;padding:clamp(20px,5vw,36px);border:1px solid transparent;background:linear-gradient(#080808,#080808) padding-box,linear-gradient(125deg,#ff5db1,#9b7bff,#4be0e3,#ffe66d) border-box;text-align:center}
+.profile-avatar{width:112px;height:112px;margin:0 auto 18px;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:linear-gradient(135deg,#ff5db1,#9b7bff,#4be0e3);color:#080808;font-size:42px;font-weight:800}
+.profile-avatar img{width:100%;height:100%;object-fit:cover}
+.profile-name{font-size:clamp(28px,7vw,42px);line-height:1.1;overflow-wrap:anywhere;margin:0}
+.profile-username{margin:9px 0 0;color:#4be0e3;font:13px 'DM Mono',monospace}
+.profile-bio{margin:24px auto 0;max-width:560px;color:#dedbed;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
+.profile-meta{margin-top:24px;padding-top:16px;border-top:1px solid #ffffff20;color:#aaa7c1;font:11px 'DM Mono',monospace}
+.profile-message{padding:28px 12px;color:#aaa7c1;text-align:center}
+.profile-back{display:inline-block;margin-top:22px;padding:10px 14px;border:1px solid #4be0e3;color:#4be0e3;text-decoration:none}
+</style>
+</head>
+<body>
+<div class="profile-wrap">
+<nav class="hp-page-nav"><a class="logo" href="index.html">← Hyper-Pop</a><div id="account-slot"></div></nav>
+<main class="profile-card" id="profile" aria-live="polite"><div class="profile-message">Loading profile…</div></main>
+</div>
+<script src="app.js?v=public-profiles-1"></script>
+<script>
+(function(){
+ const root=document.getElementById('profile');
+ const params=new URLSearchParams(location.search);
+ const username=(params.get('username')||'').trim().replace(/^@/,'');
+ const API='https://iapnejlttsqqefkpmelp.supabase.co/rest/v1/rpc/hyperpop_public_profile';
+ const KEY='sb_publishable_TB7oC4nDlUJq-Gcb2yoTjQ_Dvbh6NlM';
+ const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};
+ async function load(){
+  if(!/^[A-Za-z0-9_]{3,20}$/.test(username)){root.replaceChildren(el('div','profile-message','Enter a valid username to view a profile.'));return}
+  try{
+   const response=await fetch(API,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({p_username:username})});
+   const data=await response.json().catch(()=>({}));
+   if(!response.ok||!data.ok)throw new Error(data.error||'That profile could not be found.');
+   const avatar=el('div','profile-avatar',data.username.slice(0,1).toUpperCase());
+   if(data.avatar_url){const img=el('img');img.src=data.avatar_url;img.alt=data.username+"'s profile picture";img.onerror=()=>{img.remove()};avatar.replaceChildren(img)}
+   const name=el('h1','profile-name',data.display_name||data.username);
+   const handle=el('p','profile-username','@'+data.username);
+   const bio=el('p','profile-bio',data.bio||'This user has not added a bio yet.');
+   const meta=el('div','profile-meta','HYPER-POP MEMBER');
+   if(data.created_at){const date=new Date(data.created_at);if(Number.isFinite(date.getTime()))meta.textContent='MEMBER SINCE '+date.toLocaleDateString(undefined,{month:'long',year:'numeric'});}
+   const back=el('a','profile-back','Back to Hyper-Pop');back.href='index.html';
+   root.replaceChildren(avatar,name,handle,bio,meta,back);
+   document.title='@'+data.username+' ✦ Hyper-Pop';
+  }catch(error){root.replaceChildren(el('div','profile-message',error.message||'Could not load this profile.'))}
+ }
+ load();
+})();
+</script>
+</body>
+</html>
