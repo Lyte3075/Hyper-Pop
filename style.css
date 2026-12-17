@@ -77,3 +77,10 @@ input:focus,select:focus,textarea:focus{
 }
 .msg,.social-status{color:var(--hp-cyan)!important}
 footer{color:#777!important}
+
+/* Final geometry override: square corners across shared-style UI */
+.box,.auth-card,.board,.social-card,.panel,.presence-wrap,.push-card,.hp-announcement-card,
+.btn,.auth-card button,.social-btn,.open,.tag,.pill,.accountbar a,.navlinks a,
+.setting,input,select,textarea,.social-input,.social-item,.social-empty{
+  border-radius:0!important;
+}
