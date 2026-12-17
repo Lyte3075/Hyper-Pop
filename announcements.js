@@ -25,6 +25,7 @@
         const avatar=node('span','hp-announcement-avatar',(item.author||'H').trim().charAt(0).toUpperCase());
         if(item.avatar_url){try{const avatarUrl=new URL(item.avatar_url,location.href);if(avatarUrl.protocol==='https:'||avatarUrl.protocol==='http:'){const img=node('img','hp-announcement-avatar-image');img.alt='';img.loading='lazy';img.src=avatarUrl.href;img.onerror=()=>{img.remove()};avatar.replaceChildren(img)}}catch(_){}}
         author.append(avatar,node('span','',item.author||'Hyper-Pop'));
+        if(item.is_pinned)author.append(node('span','hp-announcement-pinned','★ PINNED'));
         top.append(author,node('span','hp-announcement-date','Shown '+date(item.show_at)));
         card.append(top,node('h3','hp-announcement-title',item.title));
         const body=node('p','hp-announcement-text');body.textContent=item.text;card.append(body);
