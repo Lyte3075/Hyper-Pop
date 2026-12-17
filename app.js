@@ -1,8 +1,11 @@
 /* Hyper-Pop shared loader */
 (function(){
+  var path = location.pathname;
+  // Fully standalone games must never receive the shared Hyper-Pop UI,
+  // navigation, telemetry, music, terminal, or Sentinel scripts.
+  if (/\/(?:volitility\/volitility|chess\/index|skyliner|skyline-runner|rooftop-runner|karas-ide|neon-drift)(?:\.html)?\/?$/i.test(path)) return;
   var script = document.currentScript;
   var base = new URL('.', script && script.src ? script.src : location.href);
-  var path = location.pathname;
 
   // A page switch gets one extra reload after the destination has fully loaded.
   // The session marker is consumed before reloading, preventing a reload loop.
@@ -28,9 +31,6 @@
       try{sessionStorage.setItem(key,target.origin+target.pathname+target.search+target.hash)}catch(_){}
     });
   })();
-  // Standalone experiences. Do not initialize Hyper-Pop globals on these pages.
-  if (/\/(?:volitility\/volitility|chess\/index|skyliner|skyline-runner|rooftop-runner|karas-ide|neon-drift)\.html\/?$/i.test(path)) return;
-
   // Shared score submission for games that do not define their own helper.
   if (typeof window.hpSubmit !== 'function') {
     window.hpSubmit = async function(game, score) {
@@ -257,7 +257,7 @@
   })();
   var files = ['terminal.js?v=cmdfix-11','chat-widget.js?v=group-chat-1','party-voice.js?v=shared-1','group-voice.js?v=group-2','voice-call.js?v=group-call-1'];
   if (!/\/accounts\.html$/.test(location.pathname)) files.unshift('account.js?v=profile-2');
-  files.push('sentinel-client.js?v=sentinel-2');
+  files.push('sentinel-client.js?v=sentinel-3');
   if (!soundtrackDisabled) files.push('soundtrack.js?v=page-mode-6');
   files.forEach(function(file){var node=document.createElement('script');node.src=new URL(file,base).href;node.async=false;node.onerror=function(){console.error('[Hyper-Pop] Failed to load '+node.src)};(document.head||document.documentElement).appendChild(node)});
   // Use normal browser navigation between pages. This gives every page a

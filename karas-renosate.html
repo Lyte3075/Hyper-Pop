@@ -524,7 +524,7 @@
       </div>
     </div>
 
-    <input id="project-name" type="text" value="Demo_Neon_Pulse" aria-label="Project Name" style="width:82px;padding:4px 6px;font-weight:600;flex-shrink:0;font-size:12px;" title="Project Name">
+    <input id="project-name" type="text" value="Untitled_Project" aria-label="Project Name" style="width:82px;padding:4px 6px;font-weight:600;flex-shrink:0;font-size:12px;" title="Project Name">
 
     <div class="top-spacer"></div>
 
@@ -579,6 +579,9 @@
               <select id="select-pattern" aria-label="Active Pattern"></select>
             </label>
             <button id="btn-add-pattern" title="New Pattern">+ Pattern</button>
+            <button id="btn-rename-pattern" title="Rename Active Pattern">Rename</button>
+            <button id="btn-dup-pattern" title="Duplicate Active Pattern">Duplicate</button>
+            <button id="btn-del-pattern" title="Delete Active Pattern">Delete</button>
             <label>Steps:
               <select id="select-steps" aria-label="Steps per pattern">
                 <option value="16">16</option>
@@ -594,6 +597,11 @@
         <!-- Piano Roll View -->
         <section id="view-piano" class="view-pane" aria-label="Piano Roll">
           <div class="editor-toolbar">
+            <label>Pattern:
+              <select id="piano-pattern-select" aria-label="Piano Roll Pattern"></select>
+            </label>
+            <button id="btn-piano-add-pat" title="New Pattern">+ Pat</button>
+            <button id="btn-piano-del-pat" title="Delete Active Pattern">Del Pat</button>
             <label>Channel:
               <select id="piano-channel-select" aria-label="Piano Roll Channel"></select>
             </label>
@@ -623,8 +631,10 @@
         <section id="view-playlist" class="view-pane" aria-label="Playlist Timeline">
           <div class="editor-toolbar">
             <button id="tool-draw" class="active" title="Draw / Move Clip">Draw</button>
+            <button id="tool-select" title="Select Clip (Tap on Mobile)">Select</button>
             <button id="tool-razor" title="Split Clip (Razor)">Split</button>
             <button id="tool-pan" title="Pan / Scroll Mode (or Middle-Click Drag)">✋ Pan</button>
+            <button id="btn-del-clip" title="Remove Selected Clip from Playlist (keeps pattern)" disabled style="opacity:0.5;">Remove Clip</button>
             <label>Snap:
               <select id="playlist-snap-select" aria-label="Playlist Snap">
                 <option value="1">1 Beat</option>
@@ -635,7 +645,7 @@
             </label>
             <button id="btn-add-pat-clip" title="Place Active Pattern Clip">+ Place Pattern</button>
             <button id="btn-set-loop" title="Set Loop Region (Bars 1-4)">Loop 1-4</button>
-            <span style="font-size:11px;color:var(--text-dim);">Drag Ruler: Scrub Playhead | Drop Samples/Patterns onto tracks | Wheel/Pinch: Zoom</span>
+            <span style="font-size:11px;color:var(--text-dim);">Tap clip to select &amp; Remove Clip (keeps pattern) | Double-click clip to edit in Piano Roll</span>
           </div>
           <div class="playlist-body">
             <div id="playlist-headers" class="playlist-headers" aria-label="Studio Track Headers"></div>
@@ -1427,8 +1437,8 @@
    * 7. PROJECT DATA MODEL & DEMO SONG
    * ========================================================================= */
   const Project = {
-    name: 'Demo_Neon_Pulse',
-    bpm: 124,
+    name: 'Untitled_Project',
+    bpm: 120,
     timeSigNum: 4,
     timeSigDen: 4,
     swing: 10,
@@ -1446,6 +1456,49 @@
     clips: [],
     mixerTracks: [],
     samples: [],
+
+    initBlank() {
+      this.name = 'Untitled_Project';
+      this.bpm = 120;
+      this.timeSigNum = 4;
+      this.timeSigDen = 4;
+      this.swing = 0;
+      this.masterVolume = 0.85;
+      this.mode = 'pattern';
+      this.loopEnabled = true;
+      this.loopStartBar = 0;
+      this.loopEndBar = 4;
+
+      this.mixerTracks = Array.from({ length: 9 }, (_, i) => ({
+        index: i,
+        name: i === 0 ? 'Master' : `Insert ${i}`,
+        volume: i === 0 ? 0.9 : 0.82,
+        pan: 0,
+        mute: false,
+        solo: false,
+        effects: []
+      }));
+
+      this.channels = [
+        { id: 'ch_kick', name: 'Kick', type: 'drum', volume: 0.9, pan: 0, mute: false, solo: false, mixerTrack: 1, params: { drumMode: 'kick', pitch: 150, decay: 0.34 } },
+        { id: 'ch_snare', name: 'Snare', type: 'drum', volume: 0.82, pan: 0, mute: false, solo: false, mixerTrack: 2, params: { drumMode: 'snare' } },
+        { id: 'ch_hat', name: 'Hi-Hat', type: 'drum', volume: 0.72, pan: 0.1, mute: false, solo: false, mixerTrack: 3, params: { drumMode: 'hihat', decay: 0.06 } },
+        { id: 'ch_synth', name: 'Synth', type: 'subtractive', volume: 0.8, pan: 0, mute: false, solo: false, mixerTrack: 4, params: { osc1Wave: 'sawtooth', osc2Wave: 'square', osc2Semi: -12, detune: 6, cutoff: 1400, filterEnv: 1400, res: 2.5, attack: 0.01, decay: 0.16, sustain: 0.55, release: 0.16 } }
+      ];
+      this.selectedChannelId = 'ch_synth';
+
+      this.patterns = [
+        {
+          id: 'pat_1',
+          name: 'Pattern 1',
+          stepsCount: 16,
+          steps: {},
+          notes: {}
+        }
+      ];
+      this.activePatternId = 'pat_1';
+      this.clips = [];
+    },
 
     initDemo() {
       this.name = 'Demo_Neon_Pulse';
@@ -1545,6 +1598,20 @@
         }
       ];
       this.activePatternId = 'pat_1';
+      // Mirror demo drum steps into Piano Roll notes so users can see & edit them
+      this.patterns.forEach(pat => {
+        Object.keys(pat.steps).forEach(chId => {
+          if (!pat.notes[chId]) pat.notes[chId] = [];
+          pat.steps[chId].forEach((st, idx) => {
+            if (st && st.on) {
+              const beat = idx * 0.25;
+              if (!pat.notes[chId].some(n => Math.abs(n.start - beat) < 0.01)) {
+                pat.notes[chId].push({ id: uid('n'), midi: 60, start: beat, dur: 0.25, vel: st.vel ?? 0.85 });
+              }
+            }
+          });
+        });
+      });
 
       this.clips = [
         { id: uid('clip'), kind: 'pattern', patternId: 'pat_1', track: 0, startBeat: 0, durationBeats: 4, name: 'Main Groove', color: '#e01b24' },
@@ -1819,16 +1886,20 @@
 
     triggerPatternSlice(pat, stepInPat, beatInPat, time, secPerBeat) {
       for (const ch of Project.channels) {
-        const steps = pat.steps[ch.id];
-        if (steps && steps[stepInPat] && steps[stepInPat].on) {
-          AudioEngine.triggerNote(ch, 60, steps[stepInPat].vel ?? 0.85, time, 0.22);
-        }
         const notes = pat.notes[ch.id];
+        let hasNoteAtBeat = false;
         if (notes) {
           for (const n of notes) {
             if (Math.abs(n.start - beatInPat) < 0.01) {
+              hasNoteAtBeat = true;
               AudioEngine.triggerNote(ch, n.midi, n.vel ?? 0.85, time, Math.max(0.08, n.dur * secPerBeat));
             }
+          }
+        }
+        if (!hasNoteAtBeat) {
+          const steps = pat.steps[ch.id];
+          if (steps && steps[stepInPat] && steps[stepInPat].on) {
+            AudioEngine.triggerNote(ch, 60, steps[stepInPat].vel ?? 0.85, time, 0.22);
           }
         }
       }
@@ -2172,16 +2243,20 @@
                 for (const ch of Project.channels) {
                   if (ch.mute) continue;
                   const dest = trackInputs.get(ch.mixerTrack) || trackInputs.get(0) || masterGain;
-                  const steps = pat.steps[ch.id];
-                  if (steps && steps[stepInPat] && steps[stepInPat].on) {
-                    InstrumentLibrary.trigger(offCtx, dest, ch, 60, steps[stepInPat].vel ?? 0.85, t, 0.22, AudioEngine.sampleBuffers);
-                  }
                   const notes = pat.notes[ch.id];
+                  let hasNoteAtBeat = false;
                   if (notes) {
                     for (const n of notes) {
                       if (Math.abs(n.start - wrappedBeat) < 0.01) {
+                        hasNoteAtBeat = true;
                         InstrumentLibrary.trigger(offCtx, dest, ch, n.midi, n.vel ?? 0.85, t, Math.max(0.08, n.dur * secPerBeat), AudioEngine.sampleBuffers);
                       }
+                    }
+                  }
+                  if (!hasNoteAtBeat) {
+                    const steps = pat.steps[ch.id];
+                    if (steps && steps[stepInPat] && steps[stepInPat].on) {
+                      InstrumentLibrary.trigger(offCtx, dest, ch, 60, steps[stepInPat].vel ?? 0.85, t, 0.22, AudioEngine.sampleBuffers);
                     }
                   }
                 }
@@ -2374,7 +2449,7 @@
     pianoZoomX: 52,
     pianoZoomY: 16,
     pianoScrollX: 0,
-    pianoScrollY: 45 * 16,
+    pianoScrollY: (127 - 60) * 16 - 160,
     pianoSnap: 0.25,
     pianoClipboard: [],
     playlistZoomX: 36,
@@ -2383,6 +2458,7 @@
     playlistTrackH: 52,
     playlistSnap: 4,
     playlistTool: 'draw',
+    selectedClipId: null,
     dragState: null,
 
     init() {
@@ -2727,12 +2803,40 @@
       });
     },
 
+    scrollPianoRollToNotes() {
+      const wrap = document.getElementById('piano-canvas-wrap');
+      if (!wrap) return;
+      const ch = Project.getSelectedChannel();
+      const pat = Project.getActivePattern();
+      const notes = (ch && pat && pat.notes[ch.id]) ? pat.notes[ch.id] : [];
+      let targetMidi = 60; // Default to C4 when empty
+      if (notes.length > 0) {
+        let minM = 127, maxM = 0;
+        for (const n of notes) {
+          if (n.midi < minM) minM = n.midi;
+          if (n.midi > maxM) maxM = n.midi;
+        }
+        targetMidi = (minM + maxM) / 2;
+      }
+      const headerH = 24;
+      const viewH = wrap.clientHeight || 360;
+      const rowY = headerH + (127 - targetMidi) * this.pianoZoomY;
+      const maxScroll = Math.max(0, 128 * this.pianoZoomY + headerH - viewH);
+      const targetY = clamp(Math.round(rowY - viewH / 2), 0, maxScroll);
+      this.pianoScrollY = targetY;
+      wrap.scrollTop = targetY;
+      this.drawPianoRoll();
+    },
+
     switchView(viewId) {
       this.activeView = viewId;
       document.querySelectorAll('#center-tabs .view-tab').forEach(b => b.classList.toggle('active', b.dataset.view === viewId));
       document.querySelectorAll('#center-views .view-pane').forEach(p => p.classList.toggle('active', p.id === 'view-' + viewId));
       if (viewId === 'mixer') this.renderMixer();
       this.resizeCanvases();
+      if (viewId === 'piano') {
+        requestAnimationFrame(() => this.scrollPianoRollToNotes());
+      }
     },
 
     bindSplitters() {
@@ -2799,18 +2903,109 @@
       toast(`Added channel: ${ch.name}`, 'success');
     },
 
+    addNewPattern() {
+      UndoManager.snapshot('Add Pattern');
+      const nums = Project.patterns.map(p => {
+        const m = /^Pattern (\d+)$/.exec(p.name);
+        return m ? parseInt(m[1], 10) : 0;
+      });
+      const nextNum = Math.max(Project.patterns.length, ...nums) + 1;
+      const p = { id: uid('pat'), name: `Pattern ${nextNum}`, stepsCount: 16, steps: {}, notes: {} };
+      Project.patterns.push(p);
+      Project.activePatternId = p.id;
+      this.renderRack();
+      this.renderChannelSelects();
+      this.drawPianoRoll();
+      toast(`Created ${p.name}`, 'success');
+    },
+
+    renameActivePattern() {
+      const pat = Project.getActivePattern();
+      if (!pat) return;
+      const wrap = document.createElement('div');
+      wrap.className = 'field';
+      wrap.innerHTML = `<label for="rename-pat-input">Pattern Name</label><input id="rename-pat-input" type="text" value="${pat.name.replace(/"/g, '&quot;')}" style="padding:8px;">`;
+      const input = wrap.querySelector('#rename-pat-input');
+      const doSave = () => {
+        const newName = input.value.trim();
+        if (!newName) return;
+        UndoManager.snapshot('Rename Pattern');
+        pat.name = newName;
+        Project.clips.forEach(c => { if (c.kind === 'pattern' && c.patternId === pat.id) c.name = newName; });
+        this.renderRack();
+        this.renderChannelSelects();
+        this.drawPlaylist();
+        this.closeModal();
+        toast(`Renamed pattern to "${newName}"`, 'success');
+      };
+      input.onkeydown = (e) => { if (e.key === 'Enter') doSave(); };
+      this.openModal('Rename Pattern', wrap, [
+        { label: 'Cancel', onClick: () => this.closeModal() },
+        { label: 'Save', primary: true, onClick: doSave }
+      ]);
+      setTimeout(() => { input.focus(); input.select(); }, 30);
+    },
+
+    duplicateActivePattern() {
+      const pat = Project.getActivePattern();
+      if (!pat) return;
+      UndoManager.snapshot('Duplicate Pattern');
+      const copy = JSON.parse(JSON.stringify(pat));
+      copy.id = uid('pat');
+      copy.name = `${pat.name} Copy`;
+      Project.patterns.push(copy);
+      Project.activePatternId = copy.id;
+      this.renderRack();
+      this.renderChannelSelects();
+      this.drawPianoRoll();
+      toast(`Duplicated as "${copy.name}"`, 'success');
+    },
+
+    deleteActivePattern() {
+      const pat = Project.getActivePattern();
+      if (!pat) return;
+      if (Project.patterns.length <= 1) {
+        toast('At least one pattern is required. Clear its notes instead or add another first.', 'error');
+        return;
+      }
+      const clipCount = Project.clips.filter(c => c.kind === 'pattern' && c.patternId === pat.id).length;
+      const body = document.createElement('div');
+      body.innerHTML = `<p style="margin:0;">Delete <strong>${pat.name}</strong>${clipCount ? ` and remove its ${clipCount} clip(s) from the Playlist` : ''}?</p>`;
+      this.openModal('Delete Pattern', body, [
+        { label: 'Cancel', onClick: () => this.closeModal() },
+        {
+          label: 'Delete', primary: true,
+          onClick: () => {
+            UndoManager.snapshot('Delete Pattern');
+            const id = pat.id;
+            Project.patterns = Project.patterns.filter(p => p.id !== id);
+            Project.clips = Project.clips.filter(c => !(c.kind === 'pattern' && c.patternId === id));
+            Project.activePatternId = Project.patterns[0].id;
+            this.renderRack();
+            this.renderChannelSelects();
+            this.drawPianoRoll();
+            this.drawPlaylist();
+            this.closeModal();
+            toast(`Deleted "${pat.name}"`, 'success');
+          }
+        }
+      ]);
+    },
+
     renderRack() {
       const patSelect = document.getElementById('select-pattern');
       patSelect.innerHTML = Project.patterns.map(p => `<option value="${p.id}" ${p.id === Project.activePatternId ? 'selected' : ''}>${p.name}</option>`).join('');
-      patSelect.onchange = (e) => { Project.activePatternId = e.target.value; this.renderRack(); this.drawPianoRoll(); };
-
-      document.getElementById('btn-add-pattern').onclick = () => {
-        UndoManager.snapshot('Add Pattern');
-        const p = { id: uid('pat'), name: `Pattern ${Project.patterns.length + 1}`, stepsCount: 16, steps: {}, notes: {} };
-        Project.patterns.push(p);
-        Project.activePatternId = p.id;
+      patSelect.onchange = (e) => {
+        Project.activePatternId = e.target.value;
         this.renderRack();
+        this.renderChannelSelects();
+        this.drawPianoRoll();
       };
+
+      document.getElementById('btn-add-pattern').onclick = () => this.addNewPattern();
+      document.getElementById('btn-rename-pattern').onclick = () => this.renameActivePattern();
+      document.getElementById('btn-dup-pattern').onclick = () => this.duplicateActivePattern();
+      document.getElementById('btn-del-pattern').onclick = () => this.deleteActivePattern();
 
       const pat = Project.getActivePattern();
       const stepsSelect = document.getElementById('select-steps');
@@ -2897,13 +3092,28 @@
           b.onclick = () => {
             UndoManager.snapshot('Toggle Step');
             st.on = !st.on;
-            if (st.on) AudioEngine.triggerNote(ch, 60, st.vel, AudioEngine.ensureContext()?.currentTime || 0, 0.18);
+            if (!pat.notes[ch.id]) pat.notes[ch.id] = [];
+            const beat = s * 0.25;
+            if (st.on) {
+              AudioEngine.triggerNote(ch, 60, st.vel, AudioEngine.ensureContext()?.currentTime || 0, 0.18);
+              if (!pat.notes[ch.id].some(n => Math.abs(n.start - beat) < 0.01)) {
+                pat.notes[ch.id].push({ id: uid('n'), midi: 60, start: beat, dur: 0.25, vel: st.vel ?? 0.85 });
+              }
+            } else {
+              pat.notes[ch.id] = pat.notes[ch.id].filter(n => Math.abs(n.start - beat) >= 0.01);
+            }
             this.renderRack();
+            this.drawPianoRoll();
           };
           b.oncontextmenu = (e) => {
             e.preventDefault();
             st.vel = st.vel > 0.5 ? 0.45 : 0.95;
+            if (pat.notes[ch.id]) {
+              const beat = s * 0.25;
+              pat.notes[ch.id].forEach(n => { if (Math.abs(n.start - beat) < 0.01) n.vel = st.vel; });
+            }
             this.renderRack();
+            this.drawPianoRoll();
           };
           grid.appendChild(b);
         }
@@ -2918,8 +3128,24 @@
       const sel = document.getElementById('piano-channel-select');
       if (sel) {
         sel.innerHTML = opts;
-        sel.onchange = (e) => { Project.selectedChannelId = e.target.value; this.drawPianoRoll(); };
+        sel.onchange = (e) => {
+          Project.selectedChannelId = e.target.value;
+          this.scrollPianoRollToNotes();
+        };
       }
+      const psel = document.getElementById('piano-pattern-select');
+      if (psel) {
+        psel.innerHTML = Project.patterns.map(p => `<option value="${p.id}" ${p.id === Project.activePatternId ? 'selected' : ''}>${p.name}</option>`).join('');
+        psel.onchange = (e) => {
+          Project.activePatternId = e.target.value;
+          this.renderRack();
+          this.scrollPianoRollToNotes();
+        };
+      }
+      const addPatBtn = document.getElementById('btn-piano-add-pat');
+      if (addPatBtn) addPatBtn.onclick = () => this.addNewPattern();
+      const delPatBtn = document.getElementById('btn-piano-del-pat');
+      if (delPatBtn) delPatBtn.onclick = () => this.deleteActivePattern();
       const dsel = document.getElementById('dock-channel-select');
       if (dsel) dsel.innerHTML = opts;
     },
@@ -2958,6 +3184,8 @@
         if (!ch || !pat) return;
         UndoManager.snapshot('Clear Notes');
         pat.notes[ch.id] = [];
+        if (pat.steps[ch.id]) pat.steps[ch.id].forEach(st => { if (st) st.on = false; });
+        this.renderRack();
         this.drawPianoRoll();
       };
 
@@ -2965,6 +3193,7 @@
       const canvas = document.getElementById('piano-canvas');
       wrap.scrollTop = this.pianoScrollY;
       wrap.onscroll = () => {
+        if (this.activeView !== 'piano') return;
         this.pianoScrollX = wrap.scrollLeft;
         this.pianoScrollY = wrap.scrollTop;
         this.drawPianoRoll();
@@ -3157,17 +3386,55 @@
       ctx.lineWidth = 1;
     },
 
+    removeSelectedClip() {
+      if (!this.selectedClipId) return;
+      const idx = Project.clips.findIndex(c => c.id === this.selectedClipId);
+      if (idx < 0) {
+        this.selectedClipId = null;
+        this.updateClipControls();
+        return;
+      }
+      const clip = Project.clips[idx];
+      UndoManager.snapshot('Remove Clip from Playlist');
+      Project.clips.splice(idx, 1);
+      this.selectedClipId = null;
+      this.updateClipControls();
+      this.drawPlaylist();
+      toast(`Removed "${clip.name}" from Playlist (pattern kept)`);
+    },
+
+    updateClipControls() {
+      const btn = document.getElementById('btn-del-clip');
+      if (!btn) return;
+      const exists = !!this.selectedClipId && Project.clips.some(c => c.id === this.selectedClipId);
+      if (!exists) this.selectedClipId = null;
+      btn.disabled = !exists;
+      btn.style.opacity = exists ? '1' : '0.5';
+      btn.classList.toggle('primary', exists);
+    },
+
     bindPlaylist() {
       const setPlTool = (t) => {
         this.playlistTool = t;
         document.getElementById('tool-draw').classList.toggle('active', t === 'draw');
+        document.getElementById('tool-select').classList.toggle('active', t === 'select');
         document.getElementById('tool-razor').classList.toggle('active', t === 'razor');
         document.getElementById('tool-pan').classList.toggle('active', t === 'pan');
         document.getElementById('playlist-canvas-wrap').classList.toggle('pan-mode', t === 'pan');
       };
       document.getElementById('tool-draw').onclick = () => setPlTool('draw');
+      document.getElementById('tool-select').onclick = () => setPlTool('select');
       document.getElementById('tool-razor').onclick = () => setPlTool('razor');
       document.getElementById('tool-pan').onclick = () => setPlTool('pan');
+      document.getElementById('btn-del-clip').onclick = () => this.removeSelectedClip();
+      window.addEventListener('keydown', (e) => {
+        if (this.activeView !== 'playlist' || !this.selectedClipId) return;
+        if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
+        if (e.key === 'Delete' || e.key === 'Backspace') {
+          e.preventDefault();
+          this.removeSelectedClip();
+        }
+      });
       document.getElementById('playlist-snap-select').onchange = (e) => {
         this.playlistSnap = parseFloat(e.target.value);
       };
@@ -3240,6 +3507,21 @@
         }
       };
 
+      canvas.ondblclick = (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const x = e.clientX - rect.left, y = e.clientY - rect.top;
+        if (y < rulerH) return;
+        const beat = Math.max(0, (x - headerW + this.playlistScrollX) / this.playlistZoomX);
+        const track = clamp(Math.floor((y - rulerH + this.playlistScrollY) / this.playlistTrackH), 0, Project.playlistTracks - 1);
+        const clip = Project.clips.find(c => c.kind === 'pattern' && c.track === track && beat >= c.startBeat && c.startBeat <= c.startBeat + c.durationBeats && beat <= c.startBeat + c.durationBeats);
+        if (clip) {
+          Project.activePatternId = clip.patternId;
+          this.renderRack();
+          this.renderChannelSelects();
+          this.switchView('piano');
+          toast(`Editing "${clip.name}" in Piano Roll`);
+        }
+      };
       canvas.oncontextmenu = (e) => e.preventDefault();
       canvas.onpointerdown = (e) => {
         if (e.button === 1 || this.playlistTool === 'pan') {
@@ -3265,15 +3547,26 @@
 
         if (e.button === 2 || e.altKey) {
           if (hitIdx >= 0) {
-            UndoManager.snapshot('Delete Clip');
+            const removed = Project.clips[hitIdx];
+            if (this.selectedClipId === removed.id) this.selectedClipId = null;
+            UndoManager.snapshot('Remove Clip from Playlist');
             Project.clips.splice(hitIdx, 1);
+            this.updateClipControls();
             this.drawPlaylist();
+            toast(`Removed "${removed.name}" from Playlist (pattern kept)`);
           }
           return;
         }
 
         if (hitIdx >= 0) {
           const clip = Project.clips[hitIdx];
+          this.selectedClipId = clip.id;
+          if (clip.kind === 'pattern' && clip.patternId) {
+            Project.activePatternId = clip.patternId;
+            this.renderRack();
+            this.renderChannelSelects();
+          }
+          this.updateClipControls();
           if (this.playlistTool === 'razor') {
             const splitBeat = snapVal(beat);
             if (splitBeat > clip.startBeat && splitBeat < clip.startBeat + clip.durationBeats) {
@@ -3281,8 +3574,12 @@
               const rightDur = (clip.startBeat + clip.durationBeats) - splitBeat;
               clip.durationBeats = splitBeat - clip.startBeat;
               Project.clips.push({ ...clip, id: uid('clip'), startBeat: splitBeat, durationBeats: rightDur });
-              this.drawPlaylist();
             }
+            this.drawPlaylist();
+            return;
+          }
+          if (this.playlistTool === 'select') {
+            this.drawPlaylist();
             return;
           }
           UndoManager.snapshot('Move Clip');
@@ -3291,21 +3588,36 @@
             kind: nearRight ? 'resize-clip' : 'move-clip',
             clip, origStart: clip.startBeat, startBeat: beat
           };
+          this.drawPlaylist();
         } else {
+          if (this.playlistTool === 'select') {
+            this.selectedClipId = null;
+            this.updateClipControls();
+            this.drawPlaylist();
+            return;
+          }
           const pat = Project.getActivePattern();
           if (!pat) return;
           UndoManager.snapshot('Place Clip');
-          Project.clips.push({
+          const newClip = {
             id: uid('clip'), kind: 'pattern', patternId: pat.id, track,
             startBeat: snapVal(beat), durationBeats: (pat.stepsCount || 16) * 0.25,
             name: pat.name, color: '#e01b24'
-          });
+          };
+          Project.clips.push(newClip);
+          this.selectedClipId = newClip.id;
+          this.updateClipControls();
           this.drawPlaylist();
         }
       };
 
       canvas.onpointermove = (e) => {
         if (!this.dragState) return;
+        if (this.dragState.kind === 'pan-wrap') {
+          this.dragState.wrap.scrollLeft = this.dragState.origL - (e.clientX - this.dragState.startX);
+          this.dragState.wrap.scrollTop = this.dragState.origT - (e.clientY - this.dragState.startY);
+          return;
+        }
         const rect = canvas.getBoundingClientRect();
         const x = e.clientX - rect.left, y = e.clientY - rect.top;
         const beat = Math.max(0, (x - headerW + this.playlistScrollX) / this.playlistZoomX);
@@ -3374,20 +3686,29 @@
         }
       }
 
+      this.updateClipControls();
       for (const c of Project.clips) {
         const x = headerW + c.startBeat * this.playlistZoomX - this.playlistScrollX;
         const cw = Math.max(12, c.durationBeats * this.playlistZoomX);
         const y = rulerH + c.track * this.playlistTrackH - this.playlistScrollY + 3;
         if (y + this.playlistTrackH < rulerH) continue;
         const ch = this.playlistTrackH - 6;
-        ctx.fillStyle = bg2;
+        const isSel = c.id === this.selectedClipId;
+        ctx.fillStyle = isSel ? '#2d1c20' : bg2;
         ctx.fillRect(x, y, cw, ch);
-        ctx.fillStyle = c.color || accent;
+        ctx.fillStyle = isSel ? accent2 : (c.color || accent);
         ctx.fillRect(x, y, cw, 16);
-        ctx.strokeStyle = accent2;
+        ctx.lineWidth = isSel ? 2.5 : 1;
+        ctx.strokeStyle = isSel ? '#ffffff' : accent2;
         ctx.strokeRect(x, y, cw, ch);
+        ctx.lineWidth = 1;
         ctx.fillStyle = '#fff'; ctx.font = 'bold 11px sans-serif';
         ctx.fillText(c.name || 'Clip', x + 5, y + 12, cw - 10);
+        if (isSel) {
+          ctx.fillStyle = 'rgba(255,255,255,0.85)';
+          ctx.font = '10px sans-serif';
+          ctx.fillText('Selected', x + 5, y + ch - 6, cw - 10);
+        }
       }
 
       const phX = headerW + Scheduler.currentBeat * this.playlistZoomX - this.playlistScrollX;
@@ -4187,7 +4508,7 @@ KaraRenosate.on('onPlay' | 'onStop' | 'onTick' | 'onNote' | 'onExport', fn);</pr
    * ========================================================================= */
   window.addEventListener('DOMContentLoaded', () => {
     ThemeManager.init();
-    Project.initDemo();
+    Project.initBlank();
     PluginManager.installBuiltins();
     (Storage.get('custom_plugins', []) || []).forEach(sp => PluginManager.installFromCode(sp.source, { ...sp.meta, _fromStorage: true }));
     LayoutManager.init();
