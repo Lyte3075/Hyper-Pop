@@ -14,13 +14,15 @@ function render(){
  if(tab==='appeals')rows=data.appeals.map(x=>{
   const ban=x.ban||{},device=x.device||{},info=device.device_info||{};
   const username=x.hyperpop_accounts?.username||'Guest / unlinked';
+  const lastAccount=x.last_connected_account?.username||'No linked account recorded';
+  const lastSeen=x.last_connected_account?.last_seen_at?(new Date(x.last_connected_account.last_seen_at)).toLocaleString():'';
   const deviceId=device.device_key||x.device_id||ban.device_id||'Not recorded';
   const banIp=x.ban_network_ip||ban.network_ip||'Not recorded';
   const deviceIp=device.last_ip||'Not recorded';
   const submitIp=x.submitted_ip||'Not recorded';
   const platform=[info.platform,info.vendor].filter(Boolean).join(' / ')||'Unknown platform';
   const agent=device.user_agent||x.user_agent||info.user_agent||'Not recorded';
-  return '<tr><td><strong>'+esc(username)+'</strong><br><small>'+esc(x.created_at?new Date(x.created_at).toLocaleString():'Date unavailable')+'</small></td><td><strong>Device</strong><br><code>'+esc(deviceId)+'</code><br><strong>Device last IP</strong><br><code>'+esc(deviceIp)+'</code><br><strong>Ban IP</strong><br><code>'+esc(banIp)+'</code><br><strong>Appeal IP</strong><br><code>'+esc(submitIp)+'</code><br><small>'+esc(platform)+'<br>'+esc(agent)+'</small></td><td>'+esc(x.message)+'</td><td><code>'+esc(x.ban_id||'No reference')+'</code><br><small>'+esc(ban.scope||'Unknown scope')+' · '+esc(ban.reason||'No ban reason')+'</small></td><td><span>'+esc(x.status)+'</span></td><td>'+(x.status==='pending'?'<button data-review="'+esc(x.id)+'" data-status="approved">Approve</button> <button data-review="'+esc(x.id)+'" data-status="denied">Deny</button>':'')+'</td></tr>';
+  return '<tr><td><strong>'+esc(username)+'</strong><br><small>Account on ban record</small><br><strong>Last connected account:</strong><br>'+esc(lastAccount==='No linked account recorded'?lastAccount:'@'+lastAccount)+(lastSeen?'<br><small>Last seen: '+esc(lastSeen)+'</small>':'')+'<br><small>Appeal submitted: '+esc(x.created_at?new Date(x.created_at).toLocaleString():'Date unavailable')+'</small></td><td><strong>Device</strong><br><code>'+esc(deviceId)+'</code><br><strong>Device last IP</strong><br><code>'+esc(deviceIp)+'</code><br><strong>Ban IP</strong><br><code>'+esc(banIp)+'</code><br><strong>Appeal IP</strong><br><code>'+esc(submitIp)+'</code><br><small>'+esc(platform)+'<br>'+esc(agent)+'</small></td><td>'+esc(x.message)+'</td><td><code>'+esc(x.ban_id||'No reference')+'</code><br><small>'+esc(ban.scope||'Unknown scope')+' · '+esc(ban.reason||'No ban reason')+'</small></td><td><span>'+esc(x.status)+'</span></td><td>'+(x.status==='pending'?'<button data-review="'+esc(x.id)+'" data-status="approved">Approve</button> <button data-review="'+esc(x.id)+'" data-status="denied">Deny</button>':'')+'</td></tr>';
  });
  if(tab==='events')rows=data.events.map(x=>'<tr><td>'+esc(x.created_at)+'</td><td>'+esc(x.event_type)+'</td><td><code>'+esc(JSON.stringify(x.details))+'</code></td></tr>');
  const appealHead=tab==='appeals'?'<thead><tr><th>Account / submitted</th><th>Device &amp; network context</th><th>Appeal message</th><th>Ban reference</th><th>Status</th><th>Review</th></tr></thead>':'';
