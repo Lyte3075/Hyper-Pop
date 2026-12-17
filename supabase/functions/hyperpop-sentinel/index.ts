@@ -212,7 +212,22 @@ Deno.serve(async (req: Request) => {
       return reply({ ok:false, error:"Could not load appeal identity details." }, 503);
     const appealUserMap = Object.fromEntries((appealAccountsResult.data || []).map(x => [x.id, x.username]));
     const appealBanMap = Object.fromEntries((appealBansResult.data || []).map(x => [x.id, x]));
-    const appealDeviceMap = Object.fromEntries((appealDevicesResult.data || []).map(x => [x.id, x]));
+    const missingAccountIds = [...new Set((appealBansResult.data || []).map(x => x.account_id).filter(id => id && !appealAccountIds.includes(id)))];
+    let extraAppealAccounts: any[] = [];
+    if (missingAccountIds.length) {
+      const { data, error } = await db.from("hyperpop_accounts").select("id,username").in("id", missingAccountIds);
+      if (error) return reply({ ok:false, error:"Could not resolve accounts linked to older appeals." }, 503);
+      extraAppealAccounts = data || [];
+    }
+    for (const x of extraAppealAccounts) appealUserMap[x.id] = x.username;
+    const missingDeviceIds = [...new Set((appealBansResult.data || []).map(x => x.device_id).filter(id => id && !appealDeviceIds.includes(id)))];
+    let extraAppealDevices: any[] = [];
+    if (missingDeviceIds.length) {
+      const { data, error } = await db.from("hyperpop_sentinel_devices").select("id,device_key,last_ip,user_agent,device_info").in("id", missingDeviceIds);
+      if (error) return reply({ ok:false, error:"Could not resolve devices linked to older appeals." }, 503);
+      extraAppealDevices = data || [];
+    }
+    const appealDeviceMap = Object.fromEntries([...(appealDevicesResult.data || []), ...extraAppealDevices].map(x => [x.id, x]));
     const deviceRows = devicesResult.data || [], deviceIds = deviceRows.map(x => x.id), linksByDevice: Record<string, any[]> = {};
     if (deviceIds.length) {
       const { data: links, error: linksError } = await db.from("hyperpop_sentinel_device_accounts").select("device_id,account_id,hyperpop_accounts(username)").in("device_id", deviceIds);
