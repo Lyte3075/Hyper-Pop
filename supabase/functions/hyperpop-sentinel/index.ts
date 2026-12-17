@@ -43,14 +43,17 @@ Deno.serve(async (req: Request) => {
       account = data;
     }
   }
+  const action = String(body.action || "check");
   const deviceKey = validDevice(body.device_key) ? body.device_key.toLowerCase() : null;
   const ip = ipOf(req);
   let deviceId: string | null = null;
   if (deviceKey) {
     const info = cleanInfo(body.device_info);
     const { data: device, error: deviceError } = await db.from("hyperpop_sentinel_devices").upsert({
-      device_key: deviceKey, last_seen_at: new Date().toISOString(), last_ip: ip,
-      user_agent: String(info.user_agent || req.headers.get("user-agent") || "").slice(0, 500), device_info: info,
+      device_key: deviceKey, last_seen_at: new Date().toISOString(),
+      last_ip: action === "appeal" ? undefined : ip,
+      user_agent: action === "appeal" ? undefined : String(info.user_agent || req.headers.get("user-agent") || "").slice(0, 500),
+      device_info: action === "appeal" ? undefined : info,
     }, { onConflict: "device_key" }).select("id").single();
     if (deviceError) console.error("[sentinel] device registration failed", deviceError.message);
     deviceId = device?.id || null;
@@ -65,7 +68,6 @@ Deno.serve(async (req: Request) => {
       if (linkError) console.error("[sentinel] account-device link failed", linkError.message);
     }
   }
-  const action = String(body.action || "check");
   const now = new Date().toISOString();
 
   if (action === "check") {
