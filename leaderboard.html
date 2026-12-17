@@ -18,7 +18,7 @@ async function load(){
     }
     const timed=['reaction','aim','number'].includes(selected);
     const heading=timed?'LOWER IS BETTER':'HIGHER IS BETTER';
-    board.innerHTML='<div class="board-row board-head"><span>#</span><span>PLAYER</span><span>'+heading+'</span></div>'+rows.map(r=>'<div class="board-row"><span>'+(r.rank??r.row_number??'—')+'</span><span>@'+String(r.username).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))+'</span><span class="board-score">'+(timed?Math.round(r.score)+' ms':(selected==='clicker'?Math.round(r.score):Math.round(r.score*100)/100))+'</span></div>').join('');
+    board.innerHTML='<div class="board-row board-head"><span>#</span><span>PLAYER</span><span>'+heading+'</span></div>'+rows.map(r=>'<div class="board-row"><span>'+(r.rank??r.row_number??'—')+'</span><span><a class="hp-profile-link" href="profile.html?username='+encodeURIComponent(r.username)+'">@'+String(r.username).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))+'</a></span><span class="board-score">'+(timed?Math.round(r.score)+' ms':(selected==='clicker'?Math.round(r.score):Math.round(r.score*100)/100))+'</span></div>').join('');
   }catch(error){
     console.error('[Hyper-Pop leaderboard]',error);
     board.innerHTML='<div class="login-needed">Leaderboard could not load. Check your connection and try again.</div>';
