@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#030303">
+<title>Profile ✦ Hyper-Pop</title>
+<link rel="stylesheet" href="style.css">
+<style>
+html,body{min-height:100%;background:#030303!important;color:#f7f4ff}
+.profile-wrap{width:min(100% - 28px,760px);margin:auto;padding-bottom:60px}
+.hp-page-nav{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.profile-card{margin:clamp(24px,7vh,64px) auto 0;padding:clamp(20px,5vw,36px);border:1px solid transparent;background:linear-gradient(#080808,#080808) padding-box,linear-gradient(125deg,#ff5db1,#9b7bff,#4be0e3,#ffe66d) border-box;text-align:center}
+.profile-avatar{width:112px;height:112px;margin:0 auto 18px;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:linear-gradient(135deg,#ff5db1,#9b7bff,#4be0e3);color:#080808;font-size:42px;font-weight:800}
+.profile-avatar img{width:100%;height:100%;object-fit:cover}
+.profile-name{font-size:clamp(28px,7vw,42px);line-height:1.1;overflow-wrap:anywhere;margin:0}
+.profile-username{margin:9px 0 0;color:#4be0e3;font:13px 'DM Mono',monospace}
+.profile-status{display:inline-flex;align-items:center;gap:8px;margin:17px 0 0;padding:8px 12px;border:1px solid #ffffff22;color:#dedbed;font:12px 'DM Mono',monospace}
+.profile-status-dot{width:9px;height:9px;border-radius:50%;background:#666879}
+.profile-status.online .profile-status-dot{background:#4ade80;box-shadow:0 0 10px #4ade80}
+.profile-status.idle .profile-status-dot{background:#fbbf24}
+.profile-status.dnd .profile-status-dot{background:#fb7185}
+.profile-bio{margin:24px auto 0;max-width:560px;color:#dedbed;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
+.profile-meta{margin-top:24px;padding-top:16px;border-top:1px solid #ffffff20;color:#aaa7c1;font:11px 'DM Mono',monospace}
+.profile-actions{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin-top:24px}
+.profile-action{padding:11px 15px;border:1px solid #4be0e3;background:#050505;color:#4be0e3;font:600 12px system-ui;cursor:pointer}
+.profile-action.primary{border-color:#ff5db1;color:#ff5db1}
+.profile-action.danger{border-color:#fb7185;color:#fb7185}
+.profile-action:disabled{opacity:.55;cursor:wait}
+.profile-note{min-height:18px;margin:13px 0 0;color:#aaa7c1;font-size:12px}
+.profile-back{display:inline-block;margin-top:22px;padding:10px 14px;border:1px solid #4be0e3;color:#4be0e3;text-decoration:none}
+</style>
+</head>
+<body>
+<div class="profile-wrap">
+<nav class="hp-page-nav"><a class="logo" href="index.html">← Hyper-Pop</a><div id="account-slot"></div></nav>
+<main class="profile-card" id="profile" aria-live="polite"><div class="profile-message">Loading profile…</div></main>
+</div>
+<script src="app.js?v=presence-profiles-2"></script>
+<script>
+(function(){
+ const root=document.getElementById('profile');
+ const username=(new URLSearchParams(location.search).get('username')||'').trim().replace(/^@/,'');
+ const API='https://iapnejlttsqqefkpmelp.supabase.co/rest/v1/rpc/';
+ const KEY='sb_publishable_TB7oC4nDlUJq-Gcb2yoTjQ_Dvbh6NlM';
+ const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};
+ let profileData=null,relationship=null,refreshing=false;
+ async function rpc(name,body){const r=await fetch(API+name,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(body)});const d=await r.json().catch(()=>({}));if(!r.ok||!d.ok)throw new Error(d.error||'Could not complete that action.');return d}
+ function statusText(data){if(!data.online||data.status==='offline'||data.status==='invisible')return'Offline';return({online:'Online',idle:'Idle',dnd:'Do not disturb'})[data.status]||'Offline'}
+ async function loadProfile(){
+  if(!/^[A-Za-z0-9_]{3,20}$/.test(username)){root.replaceChildren(el('div','profile-message','Enter a valid username to view a profile.'));return}
+  if(refreshing)return;refreshing=true;
+  try{
+   const data=await rpc('hyperpop_public_profile',{p_username:username});
+   profileData=data;
+   const avatar=el('div','profile-avatar',data.username.slice(0,1).toUpperCase());
+   if(data.avatar_url){const img=el('img');img.src=data.avatar_url;img.alt=data.username+"'s profile picture";img.onerror=()=>img.remove();avatar.replaceChildren(img)}
+   const name=el('h1','profile-name',data.display_name||data.username);
+   const handle=el('p','profile-username','@'+data.username);
+   const state=statusText(data),statusBadge=el('div','profile-status '+(data.online?data.status:'offline'));
+   statusBadge.append(el('span','profile-status-dot'),el('span','',state));
+   const bio=el('p','profile-bio',data.bio||'This user has not added a bio yet.');
+   const meta=el('div','profile-meta','HYPER-POP MEMBER');
+   if(data.created_at){const date=new Date(data.created_at);if(Number.isFinite(date.getTime()))meta.textContent='MEMBER SINCE '+date.toLocaleDateString(undefined,{month:'long',year:'numeric'});}
+   const actions=el('div','profile-actions');const note=el('p','profile-note','');
+   const back=el('a','profile-back','Back to Hyper-Pop');back.href='index.html';
+   root.replaceChildren(avatar,name,handle,statusBadge,bio,meta,actions,note,back);
+   document.title='@'+data.username+' ✦ Hyper-Pop';
+   await loadRelationship(actions,note,data.username);
+  }catch(error){root.replaceChildren(el('div','profile-message',error.message||'Could not load this profile.'))}
+  finally{refreshing=false}
+ }
+ async function loadRelationship(actions,note,target){
+  actions.replaceChildren();
+  const token=localStorage.getItem('hyperpop_token');
+  if(!token){note.textContent='Sign in to send friend requests or manage blocks.';const a=el('a','profile-action','Sign in');a.href='accounts.html';actions.append(a);return}
+  try{
+   const d=await rpc('hyperpop_profile_relationship',{p_token:token,p_username:target});relationship=d;
+   if(d.is_self){note.textContent='This is your profile.';return}
+   if(d.is_blocked_by_me){
+    addAction(actions,note,'Unblock','unblock','primary');
+    note.textContent='You have blocked this account.';
+    return;
+   }
+   if(d.is_blocked_by_them){note.textContent='This account is not available for social interactions.';return}
+   if(d.is_friend)addAction(actions,note,'Unfriend','unfriend','danger');
+   else if(d.request_received)addAction(actions,note,'Accept friend request','friend_accept','primary');
+   else if(d.request_sent){const pending=el('span','profile-note','Friend request sent.');actions.append(pending)}
+   else addAction(actions,note,'＋ Add friend','friend_request','primary');
+   addAction(actions,note,'Block','block','danger');
+  }catch(error){note.textContent=error.message||'Could not load friendship settings.'}
+ }
+ function addAction(container,note,label,action,style){
+  const button=el('button','profile-action '+style,label);button.type='button';
+  button.addEventListener('click',async()=>{
+   if(action==='block'&&!confirm('Block @'+username+'? They will no longer be able to send you friend requests or messages.'))return;
+   if(action==='unfriend'&&!confirm('Remove @'+username+' from your friends?'))return;
+   button.disabled=true;button.textContent=action==='block'?'Blocking…':action==='unblock'?'Unblocking…':action==='unfriend'?'Removing…':'Working…';
+   try{
+    await rpc('hyperpop_profile_action',{p_token:localStorage.getItem('hyperpop_token'),p_action:action,p_username:username});
+    note.textContent=({friend_request:'Friend request sent.',friend_accept:'Friend request accepted.',unfriend:'Friend removed.',block:'Account blocked.',unblock:'Account unblocked.'})[action]||'Updated.';
+    const actions=container;await loadRelationship(actions,note,username);
+   }catch(error){note.textContent=error.message||'Could not complete that action.';button.disabled=false;button.textContent=label}
+  });
+  container.append(button);
+ }
+ loadProfile();
+ const refreshTimer=setInterval(()=>{if(!document.hidden)loadProfile()},25000);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadProfile()});
+})();
+</script>
+</body>
+</html>

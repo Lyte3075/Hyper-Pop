@@ -58,7 +58,7 @@
       }
     };
   }
-  var HP_BUILD_VERSION='sidebar-bfcache-recovery-2026-12-15-a';
+  var HP_BUILD_VERSION='social-presence-profiles-2026-12-17-a';
   var soundtrackDisabled = document.body && document.body.dataset.noSoundtrack === 'true';
   if (!soundtrackDisabled && !document.getElementById('hp-sound-orb')) {
     var fallbackStyle = document.createElement('style');
@@ -88,7 +88,7 @@
       (document.body||document.documentElement).appendChild(frame);
     }
     var frameReady=false,pendingFrameAction=null,frameLoadRetries=0,frameCheckTimer=0;
-    var sidebarUrl=new URL('sidebar.html?v=blacklight-sidebar-1',base).href;
+    var sidebarUrl=new URL('sidebar.html?v=blacklight-sidebar-2',base).href;
     function pingFrame(){
       try{frame.contentWindow?.postMessage('hp-sidebar-ping',location.origin)}catch(_){}
     }
@@ -255,7 +255,7 @@
     if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',addFooterLink,{once:true});else addFooterLink();
     window.addEventListener('hyperpop:navigate',addFooterLink);
   })();
-  var files = ['terminal.js?v=cmdfix-11','chat-widget.js?v=group-chat-1','party-voice.js?v=shared-1','group-voice.js?v=group-2','voice-call.js?v=group-call-1'];
+  var files = ['terminal.js?v=cmdfix-11','chat-widget.js?v=presence-heartbeat-1','party-voice.js?v=shared-1','group-voice.js?v=group-2','voice-call.js?v=group-call-1'];
   if (!/\/accounts\.html$/.test(location.pathname)) files.unshift('account.js?v=profile-2');
   files.push('sentinel-client.js?v=sentinel-3');
   if (!soundtrackDisabled) files.push('soundtrack.js?v=page-mode-6');

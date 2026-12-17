@@ -63,6 +63,33 @@
  const embeddedHost=document.getElementById('chat-area');if(embeddedHost){win.classList.add('hp-chat-embedded','open');embeddedHost.append(win);launch.style.display='none';}else document.body.append(launch,win);
  const toast=document.createElement('div');toast.id='hp-chat-toast';toast.setAttribute('role','status');toast.innerHTML='<div class="hp-toast-icon">✦</div><div class="hp-toast-copy"><strong id="hp-toast-title"></strong><span id="hp-toast-detail"></span></div><button class="hp-toast-close" type="button" aria-label="Dismiss">×</button>';document.body.append(toast);
  let toastTimer=null,knownUnread=new Set(),hasNotificationBaseline=false,currentStatus='online';
+ const presenceSessionId=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():(Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)+'-'+Math.random().toString(36).slice(2));
+ let presenceOnline=false,presenceTimer=null;
+ function tellSidebarPresence(online){const frame=document.getElementById('hp-sidebar-frame');frame?.contentWindow?.postMessage({type:'hp-status-update',status:currentStatus,online:!!online},location.origin);}
+ async function presenceHeartbeat(online,keepalive=false){
+  const token=localStorage.getItem('hyperpop_token');
+  if(!token){presenceOnline=false;tellSidebarPresence(false);return{ok:false};}
+  if(online&&(document.visibilityState==='hidden'||!navigator.onLine))online=false;
+  try{
+   const r=await fetch('https://iapnejlttsqqefkpmelp.supabase.co/rest/v1/rpc/hyperpop_presence_heartbeat',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({p_token:token,p_session_id:presenceSessionId,p_online:!!online}),keepalive:!!keepalive});
+   const d=await r.json().catch(()=>({}));
+   if(!r.ok||!d.ok)throw new Error(d.error||'Presence update failed.');
+   presenceOnline=!!online;
+   if(d.status)currentStatus=d.status;
+   window.HyperPopPresenceStatus=currentStatus;
+   tellSidebarPresence(presenceOnline);
+   return d;
+  }catch(_){if(!navigator.onLine){presenceOnline=false;tellSidebarPresence(false)}return{ok:false};}
+ }
+ function refreshPresence(){presenceHeartbeat(document.visibilityState==='visible'&&navigator.onLine);}
+ refreshPresence();presenceTimer=setInterval(refreshPresence,25000);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)presenceHeartbeat(false,true);else{refreshPresence();pollNotifications()}});
+ window.addEventListener('pagehide',()=>presenceHeartbeat(false,true));
+ window.addEventListener('pageshow',()=>{if(document.visibilityState==='visible')refreshPresence()});
+ window.addEventListener('offline',()=>{presenceOnline=false;tellSidebarPresence(false)});
+ window.addEventListener('online',refreshPresence);
+ window.addEventListener('storage',e=>{if(e.key==='hyperpop_token'&&e.newValue)refreshPresence();if(e.key==='hyperpop_token'&&!e.newValue){presenceOnline=false;tellSidebarPresence(false)}});
+ window.addEventListener('hyperpop:session-changed',()=>{refreshPresence();pollNotifications()});
  function showToast(title,detail,onClick){
   $('hp-toast-title').textContent=title;$('hp-toast-detail').textContent=detail||'';
   toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('show'),6500);
@@ -267,8 +294,8 @@
    const d=await r.json().catch(()=>({}));
    if(!r.ok||!d.ok)throw new Error(d.error||'Could not update status.');
    currentStatus=status;window.HyperPopPresenceStatus=status;
-   const frame=document.getElementById('hp-sidebar-frame');
-   frame?.contentWindow?.postMessage({type:'hp-status-update',status},location.origin);
+   tellSidebarPresence(true);
+   await presenceHeartbeat(true);
    return d;
   }catch(e){return{ok:false,error:e.message||'Could not update status.'}}
  }
@@ -276,7 +303,7 @@
   if(e.origin!==location.origin||!e.data||typeof e.data!=='object')return;
   if(e.data.type==='hp-status-request'){
    await pollNotifications();
-   e.source?.postMessage({type:'hp-status-update',status:currentStatus},location.origin);
+   e.source?.postMessage({type:'hp-status-update',status:currentStatus,online:presenceOnline},location.origin);
   }
   if(e.data.type==='hp-set-status'){
    const d=await setPresenceStatus(e.data.status,e.source);
