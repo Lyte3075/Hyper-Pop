@@ -237,6 +237,24 @@ Deno.serve(async (req: Request) => {
       extraAppealDevices = data || [];
     }
     const appealDeviceMap = Object.fromEntries([...(appealDevicesResult.data || []), ...extraAppealDevices].map(x => [x.id, x]));
+    const appealLinkedDeviceIds = [...new Set(appealRows.map(x => x.device_id || appealBanMap[x.ban_id]?.device_id).filter(Boolean))];
+    const lastConnectedByDevice: Record<string, any> = {};
+    if (appealLinkedDeviceIds.length) {
+      const { data: recentLinks, error: recentLinksError } = await db.from("hyperpop_sentinel_device_accounts")
+        .select("device_id,account_id,last_seen_at,hyperpop_accounts(username)")
+        .in("device_id", appealLinkedDeviceIds)
+        .order("last_seen_at", { ascending:false });
+      if (recentLinksError) return reply({ ok:false, error:"Could not resolve the last account connected to appeal devices." }, 503);
+      for (const link of recentLinks || []) {
+        if (!lastConnectedByDevice[link.device_id]) {
+          lastConnectedByDevice[link.device_id] = {
+            account_id:link.account_id,
+            username:(link as any).hyperpop_accounts?.username || appealUserMap[link.account_id] || "Unknown account",
+            last_seen_at:link.last_seen_at,
+          };
+        }
+      }
+    }
     const deviceRows = devicesResult.data || [], deviceIds = deviceRows.map(x => x.id), linksByDevice: Record<string, any[]> = {};
     if (deviceIds.length) {
       const { data: links, error: linksError } = await db.from("hyperpop_sentinel_device_accounts").select("device_id,account_id,hyperpop_accounts(username)").in("device_id", deviceIds);
@@ -248,10 +266,12 @@ Deno.serve(async (req: Request) => {
     const appeals = appealRows.map(x => {
       const ban = appealBanMap[x.ban_id] || null;
       const accountId = x.account_id || ban?.account_id || null;
-      const linkedDevice = appealDeviceMap[x.device_id || ban?.device_id] || null;
+      const linkedDeviceId = x.device_id || ban?.device_id || null;
+      const linkedDevice = linkedDeviceId ? appealDeviceMap[linkedDeviceId] || null : null;
       return {
         ...x,
         hyperpop_accounts:accountId ? { username:appealUserMap[accountId] || "Account " + String(accountId).slice(0,8) } : null,
+        last_connected_account:linkedDeviceId ? lastConnectedByDevice[linkedDeviceId] || null : null,
         ban,
         device:linkedDevice ? {
           device_key:x.device_key || linkedDevice.device_key,
