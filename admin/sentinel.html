@@ -1,10 +1,51 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b0b16"><title>Sentinel Admin ✦ Hyper-Pop</title><link rel="stylesheet" href="../style.css">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#030303"><title>Sentinel Admin ✦ Hyper-Pop</title><link rel="stylesheet" href="../style.css">
 <style>
-:root{color-scheme:dark}*{box-sizing:border-box}html,body{width:100%;max-width:100%;min-height:100%;margin:0;overflow-x:hidden}body{background:#090b14;color:#f7f4ff;font-family:system-ui}.sentinel-wrap{width:min(1100px,100%);max-width:100%;margin:0 auto;padding:24px 16px 80px;overflow:hidden}.sentinel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.sentinel-head h1{font-size:clamp(30px,7vw,52px);color:#ff6672;margin:20px 0}.sentinel-muted{color:#9ca8bd;font-size:13px}.sentinel-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:12px}.sentinel-panel{min-width:0;max-width:100%;background:#121827;border:1px solid #ffffff18;border-radius:18px;padding:18px;margin:14px 0;overflow:hidden}.sentinel-panel h2{font-size:18px}.sentinel-stat{font-size:30px;font-weight:800}.sentinel-row{display:flex;gap:12px;flex-wrap:wrap;min-width:0}.sentinel-row>*{flex:1 1 180px;min-width:0}.sentinel-field{display:grid;gap:6px;margin:12px 0;min-width:0}.sentinel-field label{font-size:12px;color:#aeb9cc}.sentinel-field input,.sentinel-field select,.sentinel-field textarea{width:100%;min-width:0;max-width:100%;background:#090e19;color:#fff;border:1px solid #ffffff25;border-radius:10px;padding:12px;font:16px system-ui}.sentinel-btn{border:0;border-radius:10px;padding:11px 15px;background:#ff6470;color:#180a0d;font-weight:800}.sentinel-btn.secondary{background:#263349;color:#eaf1ff}.sentinel-tabs{display:flex;gap:8px;flex-wrap:wrap}.sentinel-tabs button{background:#1a2333;color:#dce6f7;border:1px solid #ffffff1c;border-radius:9px;padding:9px 12px}.sentinel-hidden{display:none!important}.sentinel-scroll{display:block;width:100%;max-width:100%;overflow-x:auto;overflow-y:visible;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}#table-area table{border-collapse:collapse;width:max-content;min-width:100%;max-width:none;font-size:13px}#table-area td{padding:10px;border-bottom:1px solid #ffffff14;vertical-align:top;max-width:320px;overflow-wrap:anywhere}#table-area button{border:1px solid #ffffff22;border-radius:8px;padding:7px 10px;background:#263349;color:#fff;white-space:nowrap}#table-area code{overflow-wrap:anywhere}small{color:#9ca8bd}.sentinel-msg{white-space:pre-wrap;color:#9ce7c1}.sentinel-search{width:100%;max-width:420px;margin:14px 0;padding:12px 14px;border:1px solid #ffffff25;border-radius:10px;background:#090e19;color:white;font:16px system-ui}@media(max-width:600px){.sentinel-wrap{padding:14px 10px 60px}.sentinel-panel{padding:14px}.sentinel-head h1{margin:10px 0}.sentinel-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+:root{color-scheme:dark;--bg:#030303;--panel:#080808;--panel2:#0d0d0d;--line:#555;--line-soft:#303030;--text:#f5f5f5;--muted:#a5a5a5;--red:#ff3048;--red-dark:#7d1020}
+*{box-sizing:border-box}
+html,body{width:100%;max-width:100%;min-height:100%;margin:0;overflow-x:hidden}
+body{background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,sans-serif}
+a{color:#ff6678;text-decoration:none}a:hover{color:#fff}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.sentinel-wrap{width:min(1280px,100%);max-width:100%;margin:0 auto;padding:26px 18px 90px;overflow:hidden}
+.sentinel-head{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding:0 0 20px;margin:18px 0 22px}
+.sentinel-head h1{font-size:clamp(34px,7vw,58px);line-height:1;letter-spacing:-.055em;color:#fff;margin:12px 0;font-weight:900}
+.sentinel-head h1:before{content:"";display:inline-block;width:9px;height:.8em;background:var(--red);margin-right:13px;vertical-align:-.02em}
+.sentinel-muted{color:var(--muted);font-size:13px;line-height:1.5}
+.sentinel-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));gap:10px}
+.sentinel-panel{min-width:0;max-width:100%;background:var(--panel);border:1px solid var(--line);border-radius:0;padding:18px;margin:14px 0;overflow:hidden;box-shadow:4px 4px 0 #171717}
+.sentinel-panel h2{font-size:17px;letter-spacing:.02em;text-transform:uppercase;margin:0 0 14px;padding-bottom:11px;border-bottom:1px solid var(--line-soft)}
+.sentinel-stat{font-size:34px;font-weight:850;letter-spacing:-.04em;color:#fff}
+.sentinel-row{display:flex;gap:12px;flex-wrap:wrap;min-width:0}
+.sentinel-row>*{flex:1 1 180px;min-width:0}
+.sentinel-field{display:grid;gap:7px;margin:12px 0;min-width:0}
+.sentinel-field label{font-size:11px;color:#c5c5c5;font-weight:750;letter-spacing:.1em;text-transform:uppercase}
+.sentinel-field input,.sentinel-field select,.sentinel-field textarea{width:100%;min-width:0;max-width:100%;background:#030303;color:#fff;border:1px solid #686868;border-radius:0;padding:13px;font:15px system-ui;outline:none}
+.sentinel-field input:focus,.sentinel-field select:focus,.sentinel-field textarea:focus,.sentinel-search:focus{border-color:var(--red);box-shadow:0 0 0 1px var(--red)}
+.sentinel-btn{border:1px solid var(--red);border-radius:0;padding:12px 17px;background:var(--red);color:#080808;font-size:12px;font-weight:900;letter-spacing:.08em;text-transform:uppercase}
+.sentinel-btn:hover{background:#fff;border-color:#fff}
+.sentinel-btn.secondary{background:#050505;color:#fff;border-color:#777}
+.sentinel-btn.secondary:hover{border-color:var(--red);color:#ff7585}
+.sentinel-tabs{display:flex;gap:0;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+.sentinel-tabs button{background:#050505;color:#cfcfcf;border:1px solid var(--line);border-bottom:0;border-radius:0;padding:11px 15px;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.sentinel-tabs button:hover,.sentinel-tabs button:focus{background:var(--red);color:#080808;border-color:var(--red)}
+.sentinel-hidden{display:none!important}
+.sentinel-scroll{display:block;width:100%;max-width:100%;overflow-x:auto;overflow-y:visible;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+#table-area table{border-collapse:collapse;width:max-content;min-width:100%;max-width:none;font-size:13px}
+#table-area td{padding:13px 12px;border-bottom:1px solid var(--line-soft);border-right:1px solid #242424;vertical-align:top;max-width:360px;overflow-wrap:anywhere;line-height:1.55}
+#table-area tr:hover td{background:#101010}
+#table-area button{border:1px solid #777;border-radius:0;padding:8px 10px;background:#080808;color:#fff;font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap}
+#table-area button:hover{border-color:var(--red);background:var(--red);color:#080808}
+#table-area code{overflow-wrap:anywhere;color:#ff8491;font-size:12px}
+#table-area strong{color:#fff}
+small{color:var(--muted)}
+.sentinel-msg{white-space:pre-wrap;color:#b5f2ce;font-size:13px}
+.sentinel-search{width:100%;max-width:420px;margin:14px 0;padding:12px 14px;border:1px solid #686868;border-radius:0;background:#030303;color:#fff;font:15px system-ui;outline:none}
+@media(max-width:600px){.sentinel-wrap{padding:14px 10px 60px}.sentinel-panel{padding:13px;box-shadow:3px 3px 0 #171717}.sentinel-head h1{margin:10px 0}.sentinel-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.sentinel-tabs button{flex:1 1 auto;padding:10px 8px}}
 </style></head><body><main class="sentinel-wrap">
-<nav><a href="../index.html">← Hyper-Pop</a><span style="float:right;color:#ff7580;font:12px monospace">SENTINEL / ADMIN</span></nav>
-<header class="sentinel-head"><div><h1>🛡️ Sentinel</h1><p class="sentinel-muted">Device security &amp; enforcement control center</p></div><button class="sentinel-btn secondary" id="refresh">↻ Refresh</button></header>
+<nav><a href="../index.html">← Hyper-Pop</a><span style="float:right;color:#ff3048;font:700 11px ui-monospace,monospace;letter-spacing:.16em">SENTINEL / ADMIN</span></nav>
+<header class="sentinel-head"><div><h1>Sentinel</h1><p class="sentinel-muted">SECURITY / ENFORCEMENT / APPEALS</p></div><button class="sentinel-btn secondary" id="refresh">↻ Refresh</button></header>
 <div id="status" class="sentinel-msg">Checking administrator access…</div>
 <section class="sentinel-grid"><div class="sentinel-panel"><div class="sentinel-muted">Registered devices</div><div class="sentinel-stat" id="device-count">—</div></div><div class="sentinel-panel"><div class="sentinel-muted">Active bans</div><div class="sentinel-stat" id="ban-count">—</div></div><div class="sentinel-panel"><div class="sentinel-muted">Pending appeals</div><div class="sentinel-stat" id="appeal-count">—</div></div><div class="sentinel-panel"><div class="sentinel-muted">Accounts indexed</div><div class="sentinel-stat" id="account-count">—</div></div></section>
 <section class="sentinel-panel"><h2>Issue enforcement</h2><div class="sentinel-row"><div class="sentinel-field"><label>Ban scope</label><select id="scope"><option value="account">Account only</option><option value="device">Device ban (selected browser/device ID)</option><option value="network">Network only</option><option value="account_device">Account + associated devices</option><option value="full">Full enforcement (account + associated devices + known IPs)</option></select></div><div class="sentinel-field"><label>Duration</label><select id="duration"><option value="1day">24 hours</option><option value="7days">7 days</option><option value="30days">30 days</option><option value="90days">90 days</option><option value="permanent" selected>Permanent</option></select></div></div>
