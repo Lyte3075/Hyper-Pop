@@ -102,7 +102,14 @@ Deno.serve(async (req: Request) => {
     // Associate the appeal with the identity that was banned, not just the
     // browser/session that happened to submit the form.
     const appealAccountId = ban.account_id || account?.id || null;
-    const associatedDeviceId = ban.device_id || deviceId || null;
+    let associatedDeviceId = ban.device_id || null;
+    if (!associatedDeviceId && ban.account_id) {
+      const { data: linked } = await db.from("hyperpop_sentinel_device_accounts")
+        .select("device_id").eq("account_id", ban.account_id)
+        .order("last_seen_at", { ascending: false }).limit(1).maybeSingle();
+      associatedDeviceId = linked?.device_id || null;
+    }
+    associatedDeviceId = associatedDeviceId || deviceId || null;
     let device: any = null;
     if (associatedDeviceId) {
       const { data } = await db.from("hyperpop_sentinel_devices")
