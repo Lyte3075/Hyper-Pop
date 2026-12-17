@@ -10,3 +10,77 @@
 
 /* Individual page title back links */
 .hp-page-nav .logo,.hp-page-nav .logo:visited,.hp-page-nav .logo:hover,.hp-page-nav .logo:active{color:#fff!important;text-decoration:none!important;font-family:"Space Grotesk",sans-serif!important;font-weight:800}
+
+
+/* Hyper-Pop blacklight theme: shared-style pages only */
+:root{
+  --bg:#030303;
+  --panel:#080808;
+  --panel2:#101010;
+  --ink:#f7f4ff;
+  --muted:#aaa7c1;
+  --line:#9b7bff55;
+  --hp-pink:#ff5db1;
+  --hp-cyan:#4be0e3;
+  --hp-yellow:#ffe66d;
+  --hp-purple:#9b7bff;
+}
+html{background:#030303!important;color-scheme:dark}
+body{background:#030303!important;background-color:#030303!important;color:var(--ink)!important}
+body:after{background:#030303!important;background-image:none!important}
+body:before{opacity:.045!important;background-image:radial-gradient(#fff 1px,transparent 1px)!important}
+.box,.auth-card,.board,.social-card,.panel,.presence-wrap,.push-card,.hp-announcement-card{
+  background:#080808!important;
+  border:1px solid transparent!important;
+  background-image:linear-gradient(#080808,#080808),linear-gradient(125deg,var(--hp-pink),var(--hp-purple) 36%,var(--hp-cyan) 72%,var(--hp-yellow))!important;
+  background-origin:border-box!important;
+  background-clip:padding-box,border-box!important;
+  border-radius:5px!important;
+  box-shadow:0 12px 36px #000b,0 0 18px #9b7bff0b!important;
+}
+.board{overflow:hidden}
+.board-row{border-bottom:1px solid #9b7bff30!important}
+.board-head,.eyebrow,.hp-announcement-kicker,.social-stat{color:var(--hp-cyan)!important}
+.board-score{color:var(--hp-yellow)!important}
+.tag,.pill,.accountbar a,.navlinks a,.social-tabs a,.social-item,.social-empty,.setting{
+  border:1px solid #9b7bff66!important;
+  border-radius:4px!important;
+  background:#080808!important;
+}
+.btn,.auth-card button,.social-btn,.open{
+  border:1px solid var(--hp-purple)!important;
+  border-radius:4px!important;
+  background:#090909!important;
+  color:var(--hp-cyan)!important;
+  box-shadow:inset 0 0 0 1px #4be0e322!important;
+}
+.btn.alt,.social-btn.primary{background:#090909!important;color:var(--hp-pink)!important;border-color:var(--hp-pink)!important}
+.btn:hover,.social-btn:hover,.open:hover,.accountbar a:hover,.navlinks a:hover{
+  border-color:var(--hp-yellow)!important;
+  color:var(--hp-yellow)!important;
+  box-shadow:0 0 14px #ffe66d20!important;
+}
+input,select,textarea,.auth-card input,.social-input{
+  background:#050505!important;
+  color:var(--ink)!important;
+  border:1px solid #4be0e366!important;
+  border-radius:4px!important;
+}
+input:focus,select:focus,textarea:focus{
+  outline:1px solid var(--hp-pink)!important;
+  outline-offset:2px!important;
+}
+.hero h1{
+  background:linear-gradient(100deg,var(--hp-pink),var(--hp-purple) 34%,var(--hp-cyan) 68%,var(--hp-yellow))!important;
+  -webkit-background-clip:text!important;
+  background-clip:text!important;
+}
+.msg,.social-status{color:var(--hp-cyan)!important}
+footer{color:#777!important}
+
+/* Final geometry override: square corners across shared-style UI */
+.box,.auth-card,.board,.social-card,.panel,.presence-wrap,.push-card,.hp-announcement-card,
+.btn,.auth-card button,.social-btn,.open,.tag,.pill,.accountbar a,.navlinks a,
+.setting,input,select,textarea,.social-input,.social-item,.social-empty{
+  border-radius:0!important;
+}

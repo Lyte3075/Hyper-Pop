@@ -459,6 +459,78 @@
 @media(max-width:580px){.hp-announcement-section{margin-bottom:26px}.hp-announcement-card{padding:14px;border-radius:15px}.hp-announcement-top{align-items:flex-start}.hp-announcement-date{max-width:100%}}
 
 
+
+/* Homepage blacklight redesign */
+:root{
+  --bg:#030303;--ink:#f7f4ff;--muted:#aaa7c1;
+  --pink:#ff5db1;--cyan:#4be0e3;--yellow:#ffe66d;--purple:#9b7bff;
+  --line:#9b7bff66;
+}
+html,body{background:#030303!important;background-image:none!important;color:var(--ink)}
+body:before{opacity:.035!important}
+nav .accountbar a,nav .navlinks a,.hp-header-menu{
+  border:1px solid transparent!important;
+  border-radius:0!important;
+  background:linear-gradient(#080808,#080808) padding-box,
+    linear-gradient(110deg,var(--pink),var(--purple),var(--cyan),var(--yellow)) border-box!important;
+  color:#f7f4ff!important;
+}
+.brand-icon{filter:drop-shadow(0 0 12px #ff5db144)}
+.hero h1{
+  background:linear-gradient(100deg,var(--pink),var(--purple) 34%,var(--cyan) 68%,var(--yellow))!important;
+  -webkit-background-clip:text!important;background-clip:text!important;
+}
+.hero p,.head p,.info p{color:var(--muted)!important}
+.btn,.btn.alt,.open{
+  border:1px solid var(--purple)!important;border-radius:0!important;
+  background:#080808!important;color:var(--cyan)!important;
+  box-shadow:inset 0 0 0 1px #4be0e31a!important;
+}
+.btn.alt{border-color:var(--pink)!important;color:var(--pink)!important}
+.btn:hover,.open:hover{border-color:var(--yellow)!important;color:var(--yellow)!important}
+.search{
+  border:1px solid var(--cyan)!important;border-radius:0!important;
+  background:#050505!important;color:#fff!important;
+}
+.search:focus{border-color:var(--pink)!important;box-shadow:0 0 0 1px #ff5db155!important}
+.card{
+  border:1px solid transparent!important;border-radius:0!important;
+  background:linear-gradient(#080808,#080808) padding-box,
+    linear-gradient(135deg,var(--pink),var(--purple) 35%,var(--cyan) 72%,var(--yellow)) border-box!important;
+  box-shadow:0 12px 35px #000b!important;
+}
+.card:hover{transform:translateY(-3px)!important;box-shadow:0 0 18px #9b7bff20!important}
+.preview{
+  border:1px solid #4be0e377!important;border-radius:0!important;
+  background:#050505!important;
+}
+.preview:before,.preview:after{opacity:.18!important;filter:blur(24px)!important}
+.preview-ui{
+  inset:9px!important;
+  border:0!important;border-radius:0!important;
+  background:transparent!important;backdrop-filter:none!important;
+  align-items:flex-start!important;justify-content:flex-end!important;
+  pointer-events:none!important;
+}
+.preview-ui span{
+  border:1px solid var(--pink)!important;border-radius:0!important;
+  background:#030303!important;color:var(--yellow)!important;
+  padding:5px 8px!important;font:9px "DM Mono"!important;letter-spacing:.08em!important;
+}
+.tag{
+  border:1px solid var(--cyan)!important;border-radius:0!important;
+  color:var(--cyan)!important;background:#050505!important;
+}
+.info h3{color:#f7f4ff}
+.hp-announcement-card{
+  border:1px solid transparent!important;border-radius:0!important;
+  background:linear-gradient(#080808,#080808) padding-box,
+    linear-gradient(110deg,var(--pink),var(--purple),var(--cyan),var(--yellow)) border-box!important;
+}
+.hp-announcement-avatar{box-sizing:border-box!important;border:1px solid transparent!important;border-radius:50%!important;overflow:hidden!important;background:linear-gradient(#030303,#030303) padding-box,linear-gradient(135deg,var(--pink),var(--purple),var(--cyan),var(--yellow)) border-box!important;color:#fff!important}
+.hp-announcement-avatar-image{width:100%!important;height:100%!important;display:block!important;border-radius:50%!important;object-fit:cover!important}
+footer{color:#777!important}
+
 </style>
   </head>
   <body>
@@ -1911,7 +1983,7 @@
     </footer>
   </main>
   <script src="announcements.js?v=announcement-avatar-4"></script>
-  <script src="app.js?v=party-tab-5">
+  <script src="app.js?v=sidebar-blacklight-1">
   </script>
 
   <script>
