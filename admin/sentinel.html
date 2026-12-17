@@ -43,6 +43,10 @@ small{color:var(--muted)}
 .sentinel-msg{white-space:pre-wrap;color:#b5f2ce;font-size:13px}
 .sentinel-search{width:100%;max-width:420px;margin:14px 0;padding:12px 14px;border:1px solid #686868;border-radius:0;background:#030303;color:#fff;font:15px system-ui;outline:none}
 @media(max-width:600px){.sentinel-wrap{padding:14px 10px 60px}.sentinel-panel{padding:13px;box-shadow:3px 3px 0 #171717}.sentinel-head h1{margin:10px 0}.sentinel-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.sentinel-tabs button{flex:1 1 auto;padding:10px 8px}}
+/* Hard override for the shared Hyper-Pop stylesheet's decorative background layers. */
+html,html:before,html:after{background:#030303!important;background-image:none!important}
+body,body:before,body:after{background:#030303!important;background-image:none!important}
+body:before,body:after{display:none!important;content:none!important}
 </style></head><body><main class="sentinel-wrap">
 <nav><a href="../index.html">← Hyper-Pop</a><span style="float:right;color:#ff3048;font:700 11px ui-monospace,monospace;letter-spacing:.16em">SENTINEL / ADMIN</span></nav>
 <header class="sentinel-head"><div><h1>Sentinel</h1><p class="sentinel-muted">SECURITY / ENFORCEMENT / APPEALS</p></div><button class="sentinel-btn secondary" id="refresh">↻ Refresh</button></header>
@@ -56,4 +60,4 @@ small{color:var(--muted)}
 <div id="table-area" class="sentinel-scroll">Loading…</div></section>
 
 <p class="sentinel-muted">Device profiles contain browser-reported diagnostics and a random browser ID. They are not hardware serial numbers or guaranteed physical-device identities.</p>
-</main><script src="../app.js?v=sentinel-5"></script><script src="../sentinel-admin.js?v=sentinel-5"></script></body></html>
+</main><script src="../app.js?v=sentinel-6"></script><script src="../sentinel-admin.js?v=sentinel-6"></script></body></html>
