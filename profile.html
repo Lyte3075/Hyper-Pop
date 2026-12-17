@@ -77,12 +77,12 @@ html,body{min-height:100%;background:#030303!important;color:#f7f4ff}
   try{
    const d=await rpc('hyperpop_profile_relationship',{p_token:token,p_username:target});relationship=d;
    if(d.is_self){note.textContent='This is your profile.';return}
-   if(d.is_blocked_by_them){note.textContent='This account is not available for social interactions.';return}
    if(d.is_blocked_by_me){
     addAction(actions,note,'Unblock','unblock','primary');
     note.textContent='You have blocked this account.';
     return;
    }
+   if(d.is_blocked_by_them){note.textContent='This account is not available for social interactions.';return}
    if(d.is_friend)addAction(actions,note,'Unfriend','unfriend','danger');
    else if(d.request_received)addAction(actions,note,'Accept friend request','friend_accept','primary');
    else if(d.request_sent){const pending=el('span','profile-note','Friend request sent.');actions.append(pending)}
