@@ -83,10 +83,10 @@ input:focus,textarea:focus{border-color:var(--pink);outline:1px solid var(--pink
 <a class="back" href="index.html">← Back to Hyper-Pop</a>
 <div class="eyebrow">HYPER-POP / ANNOUNCEMENTS</div>
 <h1>Announcement Maker 📣</h1>
-<p class="intro">Write an announcement and choose when it should appear and when it should disappear from the homepage. Accounts with administrator access or the Announcements role can publish announcements.</p>
+<p class="intro">Create and schedule announcements. Sentinel admins can also pin announcements above the others and edit or remove posts from any account.</p>
 <section class="panel" id="gate"><p>Checking administrator access…</p></section>
 </main>
-<script src="app.js?v=announcement-blacklight-1"></script>
+<script src="app.js?v=announcement-admin-controls-2"></script>
 <script>
 (function(){
 const API='https://iapnejlttsqqefkpmelp.supabase.co/functions/v1/hyperpop-announcements';
@@ -101,6 +101,7 @@ async function init(){
  try{
   if(!token())throw new Error('Sign in to an account with announcement permission to use the announcement maker.');
   let data=await call({action:'admin-list',token:token()});
+  const isAdmin=!!data.is_admin;
   gate.replaceChildren();
   const form=document.createElement('form');
   const heading=el('div','form-heading','Create an announcement');
@@ -124,13 +125,15 @@ async function init(){
   let editingId=null;
   function resetEditor(){editingId=null;form.reset();heading.textContent='Create an announcement';submit.textContent='Schedule announcement';cancel.hidden=true}
   function render(items){
-   list.replaceChildren();list.append(el('h2','','Your announcements'));
-   if(!items.length){list.append(el('p','hint','You have not made any announcements yet.'));return}
+   list.replaceChildren();list.append(el('h2','',isAdmin?'All announcements':'Your announcements'));
+   if(!items.length){list.append(el('p','hint',isAdmin?'There are no announcements yet.':'You have not made any announcements yet.'));return}
    items.forEach(item=>{
     const card=el('article','item');
-    card.append(el('h3','',item.title),el('p','',item.body),el('div','meta','Shown: '+fmt(item.show_at)+' · Ends: '+(item.end_at?fmt(item.end_at):'No end date')+' · Created: '+fmt(item.created_at)));
+    if(item.is_pinned)card.append(el('div','meta','★ PINNED'));
+    card.append(el('h3','',item.title),el('p','',item.body),el('div','meta',(isAdmin?'By: '+(item.author||'Unknown account')+' · ':'')+'Shown: '+fmt(item.show_at)+' · Ends: '+(item.end_at?fmt(item.end_at):'No end date')+' · Created: '+fmt(item.created_at)));
     const actions=el('div','item-actions');
     const edit=el('button','action-btn edit','Edit');edit.type='button';edit.addEventListener('click',()=>{editingId=item.id;heading.textContent='Edit announcement';title.value=item.title;text.value=item.body;show.value=localValue(item.show_at);end.value=localValue(item.end_at||new Date(new Date(item.show_at).getTime()+7*24*60*60*1000));submit.textContent='Save changes';cancel.hidden=false;status.className='status';status.textContent='Editing this announcement.';form.scrollIntoView({behavior:'smooth',block:'start'});title.focus()});
+    if(isAdmin){const pin=el('button','action-btn edit',item.is_pinned?'Unpin':'Pin to top');pin.type='button';pin.addEventListener('click',async()=>{pin.disabled=true;try{await call({action:'pin',token:token(),id:item.id,pinned:!item.is_pinned});const refreshed=await call({action:'admin-list',token:token()});render(refreshed.announcements||[]);status.className='status success';status.textContent=item.is_pinned?'Announcement unpinned.':'Announcement pinned above other announcements.'}catch(error){status.className='status error';status.textContent=error.message||'Could not update pin.';pin.disabled=false}});actions.append(pin)}
     const del=el('button','action-btn delete','Delete');del.type='button';del.addEventListener('click',async()=>{if(!confirm('Delete “'+item.title+'”? This cannot be undone.'))return;del.disabled=true;try{await call({action:'delete',token:token(),id:item.id});if(editingId===item.id)resetEditor();const refreshed=await call({action:'admin-list',token:token()});render(refreshed.announcements||[]);status.className='status success';status.textContent='Announcement deleted.'}catch(error){status.className='status error';status.textContent=error.message||'Could not delete announcement.';del.disabled=false}});
     actions.append(edit,del);card.append(actions);list.append(card);
    });
