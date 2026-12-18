@@ -3,7 +3,7 @@
   var path = location.pathname;
   // Fully standalone games must never receive the shared Hyper-Pop UI,
   // navigation, telemetry, music, terminal, or Sentinel scripts.
-  if (/\/(?:volitility\/volitility|chess\/index|skyliner|skyline-runner|rooftop-runner|karas-ide|neon-drift)(?:\.html)?\/?$/i.test(path)) return;
+  if (/\/(?:volitility\/volitility|chess\/index|skyliner|skyline-runner|rooftop-runner|karas-ide|neon-drift|cortexai)(?:\.html)?\/?$/i.test(path)) return;
   var script = document.currentScript;
   var base = new URL('.', script && script.src ? script.src : location.href);
 
