@@ -1322,6 +1322,7 @@
         <div class="view-title" id="viewTitle">Chat &amp; Reasoning</div>
       </div>
       <div class="topbar-right">
+        <button class="btn btn-sm" id="newChatTopBtn" title="Start a fresh topic without deleting saved memories">New Chat</button>
         <label class="mode-pill" title="Response synthesis mode">
           <span>Mode:</span>
           <select id="modeSelect">
@@ -1504,6 +1505,21 @@
       <div class="panel-scroll">
         <div class="panel-inner">
           <div class="card">
+            <h3>Multimodal AI Engine (Optional Gemini API)</h3>
+            <p class="desc">For true natural-language understanding, zero-guess question reading, and real image/video comprehension, enter your own Google Gemini API key. It stays stored strictly in your browser and is never sent anywhere except Google's Gemini API. Leave blank to use the local engine only.</p>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+              <input class="form-input" type="password" id="cfgGeminiKey" placeholder="Paste Gemini API key (AIza...)" style="flex:1; min-width:220px;">
+              <select class="form-input" id="cfgGeminiModel" style="width:190px;">
+                <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+                <option value="gemini-2.5-pro">gemini-2.5-pro</option>
+              </select>
+              <button class="btn btn-primary" id="saveGeminiBtn">Save Key</button>
+              <button class="btn btn-danger" id="clearGeminiBtn">Clear</button>
+            </div>
+            <div id="geminiStatus" style="font-size:12px; color:var(--text-dim);">Status: Local engine active (no API key set).</div>
+          </div>
+
+          <div class="card">
             <h3>Hyperparameters &amp; Behavior</h3>
             <p class="desc">Tune the live retrieval, reinforcement, and neural generation parameters.</p>
             <div class="setting-row">
@@ -1522,8 +1538,8 @@
                 <div class="setting-desc">Minimum similarity score required before answering from memory vs. saying "I don't know yet".</div>
               </div>
               <div class="slider-wrap">
-                <input type="range" id="cfgThreshold" min="0.05" max="0.6" step="0.01" value="0.16">
-                <span class="slider-val" id="cfgThresholdVal">0.16</span>
+                <input type="range" id="cfgThreshold" min="0.10" max="0.75" step="0.01" value="0.30">
+                <span class="slider-val" id="cfgThresholdVal">0.30</span>
               </div>
             </div>
             <div class="setting-row">
@@ -1902,9 +1918,11 @@
       wikiArticles: [],
       settings: {
         temp: 0.7,
-        threshold: 0.16,
+        threshold: 0.30,
         autoLearn: true,
         useWikipedia: true,
+        geminiApiKey: '',
+        geminiModel: 'gemini-2.5-flash',
         mode: 'balanced',
         theme: 'dark'
       }
@@ -2102,7 +2120,7 @@
     const chunks = chunkText(trimmed, 420);
     const memIds = [];
     for (const c of chunks) {
-      const m = addMemory(c, `Wikipedia: ${article.title}`, 'wiki', 0.08);
+      const m = addMemory(c, `Wikipedia: ${article.title}`, 'wiki', 0.01);
       if (m) memIds.push(m.id);
     }
     if (!brain.wikiArticles) brain.wikiArticles = [];
@@ -2504,9 +2522,9 @@
       };
     }
 
-    if (movTop) return { label: `Movie: ${movTop.title}`, url: movTop.url, text: `[Movie] ${movTop.fullText}`, traceNotes };
-    if (tvTop) return { label: `TVmaze: ${tvTop.title}`, url: tvTop.url, text: tvTop.fullText, traceNotes };
-    if (malTop) return { label: `Anime (MAL): ${malTop.title}`, url: malTop.url, text: `[Anime] ${malTop.fullText}`, traceNotes };
+    if (movTop && movScore >= 0.60) return { label: `Movie: ${movTop.title}`, url: movTop.url, text: `[Movie] ${movTop.fullText}`, traceNotes };
+    if (tvTop && tvScore >= 0.60) return { label: `TVmaze: ${tvTop.title}`, url: tvTop.url, text: tvTop.fullText, traceNotes };
+    if (malTop && malScore >= 0.65) return { label: `Anime (MAL): ${malTop.title}`, url: malTop.url, text: `[Anime] ${malTop.fullText}`, traceNotes };
     return null;
   }
 
@@ -2597,17 +2615,34 @@
     return out;
   }
 
-  function resolveCoreference(raw) {
-    // Replace pronouns like "it", "its", "that" with the last topic discussed if present
-    if (!/\b(it|its|that|this|they|their|he|his|she|her)\b/i.test(raw)) return raw;
-    if (brain.chat.length < 2) return raw;
+  function isTopicShift(raw) {
     const lastUser = [...brain.chat].reverse().find(m => m.role === 'user');
+    if (!lastUser) return true;
+    const curToks = new Set(tokenizeContent(raw));
+    const prevToks = new Set(tokenizeContent(lastUser.text));
+    if (!curToks.size) return false;
+    let overlap = 0;
+    for (const t of curToks) if (prevToks.has(t)) overlap++;
+    // If question starts with a clear new entity/subject (no overlap), it's a fresh topic
+    return overlap === 0 && !/^(what'?s? (?:its|the) (?:rating|score|director|author|genre|release|cast|year)|who (?:made|directed|wrote|sang|stars in) it|when (?:did it|was it)|is it|tell me more|more about it|how long is it|what about it)\b/i.test(raw.trim());
+  }
+
+  function resolveCoreference(raw) {
+    // NEVER rewrite if this looks like a new standalone topic
+    if (isTopicShift(raw)) return raw;
+    const words = raw.trim().split(/\s+/);
+    if (words.length > 7) return raw;
+    // Only rewrite explicit short follow-ups referencing "it"/"its"
+    if (!/\b(its|it's|it)\b/i.test(raw)) return raw;
+    if (/\b(is it true|how does it|what is it called|it takes|it means)\b/i.test(raw)) return raw;
+    if (brain.chat.length < 2) return raw;
     const lastAi = [...brain.chat].reverse().find(m => m.role === 'ai' && m.wikiTitle);
-    const topic = (lastAi && lastAi.wikiTitle)
-      ? lastAi.wikiTitle.replace(/^(Wikipedia|Anime \(MAL\)|AniList|TVmaze|Movie \(iTunes\)|Open Library|Games \(Metacritic\/Steam\)|iTunes Music|Dictionary):\s*/i, '').trim()
-      : (lastUser ? extractSearchQuery(lastUser.text, detectBestSource(lastUser.text)) : '');
+    if (!lastAi) return raw;
+    const topic = lastAi.wikiTitle
+      .replace(/^(Wikipedia|Anime \(MAL\)|AniList|TVmaze|Movie \(iTunes\)|Open Library|Games \(Metacritic\/Steam\)|iTunes Music|Dictionary):\s*/i, '')
+      .trim();
     if (!topic || topic.length < 2 || topic.length > 48) return raw;
-    return raw.replace(/\b(its|their)\b/gi, `${topic}'s`).replace(/\b(it|that)\b/gi, topic);
+    return raw.replace(/\bits\b/gi, `${topic}'s`).replace(/\b(it's|it)\b/gi, topic);
   }
 
   function trySmartUtility(raw) {
@@ -2633,6 +2668,70 @@
       }
     }
     return null;
+  }
+
+
+  /* =====================================================================
+     4F. OPTIONAL GEMINI MULTIMODAL VISION & LLM ENGINE
+     ===================================================================== */
+  function fileToBase64(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const res = String(reader.result || '');
+        const b64 = res.includes(',') ? res.split(',')[1] : res;
+        resolve(b64);
+      };
+      reader.onerror = () => reject(new Error('Could not read file.'));
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function callGeminiMultimodal(promptText, files = [], localContext = '') {
+    const key = (brain.settings.geminiApiKey || '').trim();
+    const model = brain.settings.geminiModel || 'gemini-2.5-flash';
+    if (!key) throw new Error('No Gemini API key configured.');
+
+    const parts = [];
+    // Include recent conversation history for real multi-turn context
+    const shifted = isTopicShift(promptText || '');
+    const recent = shifted ? '' : brain.chat.slice(-6).map(m => `${m.role === 'user' ? 'User' : 'Assistant'}: ${m.text}`).join('\n');
+    let sysText = 'You are Cortex AI. Answer accurately, read the user question carefully, switch topics cleanly whenever the user introduces a new subject (never carry over unrelated earlier topics), distinguish movies vs TV shows vs Japanese anime carefully, and never fabricate facts you are unsure of.';
+    if (localContext) sysText += `\n\nRelevant saved local memory:\n${localContext}`;
+    if (recent) sysText += `\n\nRecent conversation:\n${recent}`;
+    parts.push({ text: `${sysText}\n\nUser question: ${promptText || 'Analyze the attached media in detail.'}` });
+
+    for (const f of files) {
+      if (f.type.startsWith('image/') || f.type.startsWith('video/') || f.type.startsWith('audio/')) {
+        if (f.size <= 16 * 1024 * 1024) {
+          const b64 = await fileToBase64(f);
+          parts.push({ inlineData: { mimeType: f.type, data: b64 } });
+        }
+      } else if (f.type.startsWith('text/') || /\.(txt|md|csv|json|xml|html|log)$/i.test(f.name)) {
+        const txt = await f.text();
+        parts.push({ text: `Attached file (${f.name}):\n${txt.slice(0, 18000)}` });
+      }
+    }
+
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{ role: 'user', parts }],
+        generationConfig: { temperature: Math.min(1.0, brain.settings.temp || 0.4) }
+      })
+    });
+    if (!res.ok) {
+      const errTxt = await res.text().catch(() => '');
+      throw new Error(`Gemini API HTTP ${res.status}${errTxt ? ': ' + errTxt.slice(0, 160) : ''}`);
+    }
+    const data = await res.json();
+    const out = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts
+      ? data.candidates[0].content.parts.map(p => p.text || '').join('').trim()
+      : '';
+    if (!out) throw new Error('Gemini returned an empty response.');
+    return out;
   }
 
   /* =====================================================================
@@ -2854,8 +2953,11 @@
         conceptHit = Math.min(1, conceptHit / Math.max(1, qConcepts.length || 1));
       }
 
-      // RL Boost (corrections & thumbs up/down)
-      const rl = (m.type === 'correction' ? 0.14 : 0) + Math.max(-0.25, Math.min(0.35, m.scoreBoost || 0));
+      // RL Boost (capped so prior topics never overwhelm weak lexical matches on a new topic)
+      const baseMatch = 0.50 * normBm25 + 0.34 * cosine;
+      const rl = baseMatch >= 0.12
+        ? ((m.type === 'correction' ? 0.10 : 0) + Math.max(-0.20, Math.min(0.20, m.scoreBoost || 0)))
+        : 0;
 
       const score = 0.50 * normBm25 + 0.34 * cosine + 0.16 * conceptHit + rl;
       if (score > 0.04) {
@@ -2942,6 +3044,8 @@
     const threshold = brain.settings.threshold;
     const trace = [];
     let usedMemIds = [];
+    const topicShifted = isTopicShift(userText.trim());
+    if (topicShifted && brain.chat.length >= 2) trace.push('TopicSwitch -> fresh context (cleared prior topic bias)');
 
     const { intent } = classifyIntent(raw);
     trace.push(`IntentClassifier -> "${intent}"`);
@@ -3172,7 +3276,15 @@
     const bestScore = hits.length ? hits[0].score : 0;
     const isLiveLookupIntent = /\b(rating|ratings|score|who sang|who sings|who wrote|what does .+ mean|definition of)\b/i.test(raw);
 
-    if (bestScore >= threshold && !(isLiveLookupIntent && bestScore < 0.55 && brain.settings.useWikipedia)) {
+    const qContentSet = new Set(tokenizeContent(raw));
+    const topMemTokens = new Set((hits[0] && hits[0].mem && hits[0].mem.tokens) || []);
+    let exactContentMatches = 0;
+    for (const qt of qContentSet) if (topMemTokens.has(qt)) exactContentMatches++;
+    const hasStrongOverlap = qContentSet.size <= 1
+      ? exactContentMatches >= 1
+      : (exactContentMatches >= 2 || exactContentMatches / Math.max(1, qContentSet.size) >= 0.5);
+
+    if (bestScore >= threshold && hasStrongOverlap && !(isLiveLookupIntent && bestScore < 0.62 && brain.settings.useWikipedia)) {
       usedMemIds = hits.filter(h => h.score >= threshold * 0.72).map(h => h.mem.id);
       hits.forEach(h => { if (usedMemIds.includes(h.mem.id)) h.mem.hits = (h.mem.hits || 0) + 1; });
 
@@ -4015,6 +4127,78 @@
     // Remove welcome card on first message
     if (!brain.chat.length) $('chatInner').innerHTML = '';
 
+    // If user configured a Gemini API key, use real multimodal vision + LLM reasoning first!
+    if (brain.settings.geminiApiKey && brain.settings.geminiApiKey.trim()) {
+      const myGen = ++activeGenId;
+      setGeneratingUI(true);
+      const userMedia = filesToSend.map(f => ({
+        kind: f.type.startsWith('image/') ? 'image' : (f.type.startsWith('video/') ? 'video' : (f.type.startsWith('audio/') ? 'audio' : 'file')),
+        name: f.name,
+        size: f.size,
+        previewUrl: (f.type.startsWith('image/') || f.type.startsWith('video/') || f.type.startsWith('audio/')) ? URL.createObjectURL(f) : null
+      }));
+      const userMsg = {
+        id: uid(),
+        role: 'user',
+        text: text || `Analyze ${filesToSend.length} attached file${filesToSend.length > 1 ? 's' : ''}`,
+        media: userMedia,
+        ts: Date.now()
+      };
+      brain.chat.push(userMsg);
+      appendMessageDOM(userMsg, false);
+
+      const thinkId = uid();
+      const thinkEl = makeThinkingBubble(thinkId, filesToSend.length ? 'Analyzing media with Gemini Vision...' : 'Thinking with Gemini...');
+      try {
+        const memHits = text ? retrieveMemories(text, 3).filter(h => h.score >= 0.30) : [];
+        const localCtx = memHits.map(h => `- ${h.mem.text}`).join('\n');
+        const reply = await callGeminiMultimodal(text, filesToSend, localCtx);
+        if (myGen !== activeGenId) return;
+        thinkEl.remove();
+        const memIds = memHits.map(h => h.mem.id);
+        if (filesToSend.length) {
+          const saved = addMemory(`Media (${filesToSend.map(f => f.name).join(', ')}): ${reply.slice(0, 600)}`, `Vision: ${filesToSend[0].name}`, 'media', 0.15);
+          if (saved) memIds.push(saved.id);
+        }
+        const aiMsg = {
+          id: uid(),
+          role: 'ai',
+          text: reply,
+          intent: filesToSend.length ? 'gemini:vision' : 'gemini:llm',
+          confidence: 0.96,
+          trace: [`GeminiAPI -> ${brain.settings.geminiModel}`, `Attached files: ${filesToSend.length}`, `Local memories injected: ${memHits.length}`],
+          usedMemIds: memIds,
+          feedback: null,
+          ts: Date.now()
+        };
+        brain.chat.push(aiMsg);
+        if (brain.chat.length > 100) brain.chat = brain.chat.slice(-100);
+        saveBrain();
+        updateSidebarStats();
+        setGeneratingUI(false);
+        appendMessageDOM(aiMsg, true);
+      } catch (err) {
+        if (myGen !== activeGenId) return;
+        thinkEl.remove();
+        setGeneratingUI(false);
+        const failMsg = {
+          id: uid(),
+          role: 'ai',
+          text: `Gemini API call failed: ${err.message}. Check your API key in Brain Inspector or clear it to use the local engine.`,
+          intent: 'gemini:error',
+          confidence: 0,
+          trace: [`GeminiError -> ${err.message}`],
+          usedMemIds: [],
+          feedback: null,
+          ts: Date.now()
+        };
+        brain.chat.push(failMsg);
+        saveBrain();
+        appendMessageDOM(failMsg, false);
+      }
+      return;
+    }
+
     if (filesToSend.length) {
       const analyzed = [];
       for (const f of filesToSend) {
@@ -4095,7 +4279,7 @@
             const verified = await smartMediaLookup(res.wikiQuery, src);
             if (myGen !== activeGenId) return;
             if (!verified) throw new Error(`No verified match found for "${res.wikiQuery}".`);
-            const m = addMemory(verified.text, verified.label, 'wiki', 0.14);
+            const m = addMemory(verified.text, verified.label, 'wiki', 0.02);
             answerText = verified.text;
             srcTitle = verified.label;
             srcUrl = verified.url;
@@ -4119,7 +4303,7 @@
             } else {
               const ddg = await searchDuckDuckGo(res.wikiQuery);
               const top = ddg[0];
-              const m = addMemory(top.fullText, 'DuckDuckGo', 'wiki', 0.08);
+              const m = addMemory(top.fullText, 'DuckDuckGo', 'wiki', 0.01);
               answerText = `${top.fullText}\n\nIndexed from DuckDuckGo.`;
               srcTitle = top.title;
               srcUrl = top.url;
@@ -4135,7 +4319,7 @@
             }
             if (hits.length) {
               const top = hits[0];
-              const m = addMemory(top.fullText, `${top.sourceName}: ${top.title}`, 'wiki', 0.12);
+              const m = addMemory(top.fullText, `${top.sourceName}: ${top.title}`, 'wiki', 0.02);
               answerText = `${top.fullText}${hits.length > 1 ? '\n\nOther matches: ' + hits.slice(1).map(h => h.title + (h.meta ? ' (' + h.meta + ')' : '')).join(' · ') : ''}`;
               srcTitle = `${top.sourceName}: ${top.title}`;
               srcUrl = top.url;
@@ -4160,7 +4344,7 @@
               } else {
                 const ddg = await searchDuckDuckGo(res.wikiQuery);
                 const top = ddg[0];
-                const m = addMemory(top.fullText, 'DuckDuckGo', 'wiki', 0.08);
+                const m = addMemory(top.fullText, 'DuckDuckGo', 'wiki', 0.01);
                 answerText = `${top.fullText}\n\nIndexed from DuckDuckGo.`;
                 srcTitle = top.title;
                 srcUrl = top.url;
@@ -4460,7 +4644,7 @@
               $('wikiStatus').textContent = `Indexed ${trained.chunks} chunks from Wikipedia: "${trained.title}" · Total: ${brain.memories.length} memories.`;
               showToast(`Indexed ${trained.chunks} chunks: ${trained.title}`);
             } else {
-              addMemory(item.fullText, `${item.sourceName}: ${item.title}`, 'wiki', 0.12);
+              addMemory(item.fullText, `${item.sourceName}: ${item.title}`, 'wiki', 0.02);
               trainBtn.textContent = 'Indexed';
               $('wikiStatus').style.color = 'var(--green)';
               $('wikiStatus').textContent = `Indexed "${item.title}" from ${item.sourceName} · Total: ${brain.memories.length} memories.`;
@@ -4747,6 +4931,12 @@
     $('cfgThresholdVal').textContent = Number(brain.settings.threshold).toFixed(2);
     $('cfgAutoLearn').checked = !!brain.settings.autoLearn;
     $('cfgUseWiki').checked = !!brain.settings.useWikipedia;
+    $('cfgGeminiKey').value = brain.settings.geminiApiKey || '';
+    $('cfgGeminiModel').value = brain.settings.geminiModel || 'gemini-2.5-flash';
+    $('geminiStatus').textContent = brain.settings.geminiApiKey
+      ? `Status: Gemini Vision LLM active (${brain.settings.geminiModel || 'gemini-2.5-flash'}).`
+      : 'Status: Local engine active (no API key set).';
+    $('geminiStatus').style.color = brain.settings.geminiApiKey ? 'var(--green)' : 'var(--text-dim)';
 
     const iw = $('intentWeightsView');
     iw.innerHTML = '';
@@ -4773,6 +4963,20 @@
     brain.settings.autoLearn = e.target.checked;
     saveBrain();
   });
+  $('saveGeminiBtn').addEventListener('click', () => {
+    brain.settings.geminiApiKey = $('cfgGeminiKey').value.trim();
+    brain.settings.geminiModel = $('cfgGeminiModel').value;
+    saveBrain();
+    renderSettings();
+    showToast(brain.settings.geminiApiKey ? 'Gemini Vision LLM enabled!' : 'Switched to local engine.');
+  });
+  $('clearGeminiBtn').addEventListener('click', () => {
+    brain.settings.geminiApiKey = '';
+    $('cfgGeminiKey').value = '';
+    saveBrain();
+    renderSettings();
+    showToast('API key cleared — local engine active.');
+  });
   $('cfgUseWiki').addEventListener('change', e => {
     brain.settings.useWikipedia = e.target.checked;
     saveBrain();
@@ -4788,6 +4992,16 @@
       renderSettings();
       showToast('Brain wiped clean.');
     });
+  });
+
+  $('newChatTopBtn').addEventListener('click', () => {
+    activeGenId++;
+    setGeneratingUI(false);
+    brain.chat = [];
+    saveBrain();
+    renderChat();
+    switchView('chat');
+    showToast('New topic started (saved memories kept).');
   });
 
   $('clearChatBtn').addEventListener('click', () => {
