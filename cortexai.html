@@ -2008,7 +2008,23 @@
     { source: 'Core: Productivity', text: 'Spaced repetition improves long-term memory retention by reviewing information at progressively increasing intervals right before forgetting occurs. Active recall testing is more effective than passive re-reading.' },
     { source: 'Core: Climate', text: 'The greenhouse effect occurs when gases in Earths atmosphere—such as water vapor, carbon dioxide, and methane—trap outgoing infrared radiation, keeping the planet warmer than it would otherwise be.' },
     { source: 'Core: Languages', text: 'The most widely spoken languages globally by total speakers include English, Mandarin Chinese, Hindi, Spanish, French, Modern Standard Arabic, Bengali, Portuguese, Russian, and Urdu.' },
-    { source: 'Core: Software', text: 'Git is a distributed version control system that tracks changes in source code, allowing developers to create branches, collaborate asynchronously, review diffs, and revert mistakes safely.' }
+    { source: 'Core: Software', text: 'Git is a distributed version control system that tracks changes in source code, allowing developers to create branches, collaborate asynchronously, review diffs, and revert mistakes safely.' },
+    { source: 'Core: Writing & Essays', text: 'A strong essay typically follows a clear structure: an introduction that presents context and a focused thesis statement, body paragraphs that each develop one main idea with supporting evidence and analysis, and a conclusion that synthesizes the argument and explains why it matters.' },
+    { source: 'Core: Writing Clarity', text: 'Clear writing favors active voice, concrete verbs, varied sentence length, and tight paragraphs. Effective revision happens in passes: structure and argument first, clarity and flow second, and grammar and word choice last.' },
+    { source: 'Core: Reading Comprehension', text: 'Active reading improves comprehension by previewing headings, asking questions before reading, annotating main claims and evidence, summarizing each section in your own words, and distinguishing facts from opinions.' },
+    { source: 'Core: Critical Reading', text: 'Close reading examines how an authors choices—diction, tone, imagery, pacing, and structure—shape meaning. Evaluating a source involves checking the authors credibility, evidence quality, underlying assumptions, and date of publication.' },
+    { source: 'Core: Storytelling', text: 'Narrative fiction often builds around a protagonist, a clear goal, escalating conflict, a turning point or climax, and a resolution. Showing emotions through action, dialogue, and sensory detail creates stronger immersion than stating them abstractly.' },
+    { source: 'Core: Rhetoric', text: 'Classical rhetoric identifies three core modes of persuasion: ethos (credibility and trustworthiness), pathos (emotional resonance), and logos (logical reasoning supported by evidence). Strong arguments balance all three appropriately.' },
+    { source: 'Core: Poetry', text: 'Poetry uses condensed language, rhythm, sound devices (alliteration, assonance, rhyme), imagery, and metaphor to convey emotion and layered meaning. Forms range from structured sonnets and haiku to free verse.' },
+    { source: 'Core: Visual Art', text: 'The seven elements of visual art are line, shape, form, space, value (light and dark), texture, and color. Artists organize these elements using principles of design such as balance, contrast, emphasis, movement, pattern, rhythm, and unity.' },
+    { source: 'Core: Drawing & Painting', text: 'Foundational drawing and painting rely on observation, proportion, perspective (one-, two-, and three-point), gesture, and value control. Establishing accurate large shapes and light-to-shadow relationships matters more than adding small surface details early.' },
+    { source: 'Core: Color Theory', text: 'Color theory uses the color wheel to organize primary, secondary, and tertiary hues. Complementary colors sit opposite each other for high contrast; analogous colors sit side by side for harmony. Warm hues advance visually while cool hues tend to recede.' },
+    { source: 'Core: Design', text: 'Good graphic and UI design prioritizes visual hierarchy, alignment, repetition, contrast, whitespace, and legible typography. Every visual element should guide the viewers attention intentionally toward the primary goal.' },
+    { source: 'Core: Photography', text: 'Photography exposure is controlled by the exposure triangle: aperture (depth of field and light), shutter speed (motion freeze or blur), and ISO (sensor sensitivity and noise). Composition techniques include the rule of thirds, leading lines, and framing.' },
+    { source: 'Core: Filmmaking', text: 'Filmmaking combines visual storytelling, cinematography, sound design, editing, and pacing. Framing shots (wide, medium, close-up), motivated camera movement, and clean cuts guide audience emotion and comprehension.' },
+    { source: 'Core: Creativity', text: 'Creative work benefits from separating divergent thinking (generating many ideas freely without judging them) from convergent thinking (evaluating, editing, and refining the strongest ideas). Constraints often sharpen originality rather than limiting it.' },
+    { source: 'Core: World Art History', text: 'Major Western and global art movements include the Renaissance, Baroque, Romanticism, Impressionism, Expressionism, Cubism, Surrealism, Abstract Expressionism, Pop Art, and contemporary digital art.' },
+    { source: 'Core: Research & Synthesis', text: 'Effective research breaks a broad topic into focused questions, gathers perspectives from reliable primary and secondary sources, compares conflicting claims, and synthesizes findings into an original structured explanation.' }
   ];
 
   function seedDefaultKnowledge(force = false) {
@@ -2019,7 +2035,7 @@
       if (m) added++;
     }
     brain.defaultSeeded = true;
-    brain.defaultSeedVersion = 2;
+    brain.defaultSeedVersion = 3;
     saveBrain();
     updateSidebarStats();
     return added;
@@ -2696,7 +2712,7 @@
     // Include recent conversation history for real multi-turn context
     const shifted = isTopicShift(promptText || '');
     const recent = shifted ? '' : brain.chat.slice(-6).map(m => `${m.role === 'user' ? 'User' : 'Assistant'}: ${m.text}`).join('\n');
-    let sysText = 'You are Cortex AI. Answer accurately, read the user question carefully, switch topics cleanly whenever the user introduces a new subject (never carry over unrelated earlier topics), distinguish movies vs TV shows vs Japanese anime carefully, and never fabricate facts you are unsure of.';
+    let sysText = 'You are Cortex AI. Answer accurately, read the user question carefully, switch topics cleanly whenever the user introduces a new subject (never carry over unrelated earlier topics), distinguish movies vs TV shows vs Japanese anime carefully, synthesize source facts in original wording without copying sentences word-for-word, and never fabricate facts you are unsure of.';
     if (localContext) sysText += `\n\nRelevant saved local memory:\n${localContext}`;
     if (recent) sysText += `\n\nRecent conversation:\n${recent}`;
     parts.push({ text: `${sysText}\n\nUser question: ${promptText || 'Analyze the attached media in detail.'}` });
@@ -2732,6 +2748,278 @@
       : '';
     if (!out) throw new Error('Gemini returned an empty response.');
     return out;
+  }
+
+
+  /* =====================================================================
+     4G. LOCAL LONG-FORM CREATIVE & ESSAY WRITER ENGINE
+     ===================================================================== */
+  function detectWritingRequest(raw) {
+    const text = (raw || '').trim();
+    // Skip meta-questions asking ABOUT the concept itself (e.g. "what is an essay?")
+    if (/^(what is|what are|define|explain what|how do you write|how to write)\s+(?:an?\s+)?(?:essay|story|poem|outline|article|form|report|paper)\b/i.test(text)) {
+      return null;
+    }
+
+    const fmtPattern = '(short story|blog post|study sheet|fact sheet|research paper|essay|article|paper|report|guide|story|outline|poem|email|letter|paragraphs?|script|form|brief|worksheet|template)';
+    const patterns = [
+      // "can u write me a 5 paragraph essay about X" / "i need an essay on X" / "give me a story of X"
+      new RegExp(`(?:write|create|draft|compose|generate|make|build|give|need|want|do)(?:\\s+me)?\\s+(?:an?|some)?\\s*(?:[a-z0-9\\-]+\\s+){0,3}${fmtPattern}\\s+(?:about|on|of|for|regarding|explaining|covering|discussing|:)\\s+(.+)`, 'i'),
+      // Shorthand: "essay on X" / "essay about X" / "essay: X" / "form about X"
+      new RegExp(`^${fmtPattern}\\s*(?:about|on|of|for|regarding|:)\\s+(.+)`, 'i'),
+      // Reverse: "write about X in an essay"
+      new RegExp(`(?:write|draft|talk)\\s+(?:about|on)\\s+(.+?)\\s+(?:as|in)\\s+(?:an?\\s+)?${fmtPattern}`, 'i')
+    ];
+
+    let fmtRaw = null, topicRaw = null;
+    for (let i = 0; i < patterns.length; i++) {
+      const m = text.match(patterns[i]);
+      if (m) {
+        if (i === 2) { topicRaw = m[1]; fmtRaw = m[2]; }
+        else { fmtRaw = m[1]; topicRaw = m[2]; }
+        break;
+      }
+    }
+    if (!fmtRaw || !topicRaw) return null;
+
+    const fl = fmtRaw.toLowerCase();
+    let format = 'essay';
+    if (/story/.test(fl)) format = 'story';
+    else if (/outline/.test(fl)) format = 'outline';
+    else if (/poem/.test(fl)) format = 'poem';
+    else if (/email|letter/.test(fl)) format = 'email';
+    else if (/form|worksheet|template|fact sheet|study sheet|brief/.test(fl)) format = 'form';
+    else if (/article|blog|guide|report|paper/.test(fl)) format = 'article';
+    else if (/script/.test(fl)) format = 'script';
+    else if (/paragraph/.test(fl)) format = 'paragraphs';
+
+    const topic = topicRaw
+      .replace(/[?!.]+$/g, '')
+      .replace(/\s+(?:please|thanks|thank you|for me|in your own words|without copying).*$/i, '')
+      .replace(/^(?:the|a|an)\s+/i, '')
+      .trim();
+    if (topic.length < 2) return null;
+    return { format, topic };
+  }
+
+  const PHRASE_REWRITES = [
+    [/\s*\[[0-9,\s]+\]/g, ''],
+    [/\(\s*(?:listen|pronunciation|born [^)]{1,30})[^)]*\)/gi, ''],
+    [/\bis defined as\b/gi, 'generally refers to'],
+    [/\bis known as\b/gi, 'is widely recognized as'],
+    [/\bis used to\b/gi, 'helps'],
+    [/\bused for\b/gi, 'applied to'],
+    [/\bconsists of\b/gi, 'brings together'],
+    [/\bcomposed of\b/gi, 'made up of'],
+    [/\bleads to\b/gi, 'can drive'],
+    [/\bcauses\b/gi, 'contributes to'],
+    [/\bin order to\b/gi, 'to'],
+    [/\bdue to the fact that\b/gi, 'because'],
+    [/\bfor example,?\b/gi, 'for instance,'],
+    [/\bhowever,?\b/gi, 'even so,'],
+    [/\btherefore,?\b/gi, 'as a result,'],
+    [/\bin addition,?\b/gi, 'beyond that,'],
+    [/\bimportant\b/gi, 'significant'],
+    [/\bdifferent\b/gi, 'distinct'],
+    [/\bcreates\b/gi, 'produces'],
+    [/\ballows\b/gi, 'enables'],
+    [/\bshows\b/gi, 'illustrates'],
+    [/\bhelps\b/gi, 'supports'],
+    [/\bvery large\b/gi, 'substantial'],
+    [/\blarge\b/gi, 'broad'],
+    [/\bmany\b/gi, 'numerous'],
+    [/\boften\b/gi, 'frequently'],
+    [/\buses\b/gi, 'relies on'],
+    [/\bneed to\b/gi, 'must'],
+    [/\bcan be\b/gi, 'may be'],
+    [/\bmost common\b/gi, 'widely encountered'],
+    [/\bresearchers\b/gi, 'scholars and analysts'],
+    [/\bscientists\b/gi, 'researchers'],
+    [/\bplays a key role in\b/gi, 'is central to'],
+    [/\bplays an important role in\b/gi, 'is central to']
+  ];
+
+  function paraphraseSentence(sent, topic) {
+    let out = (sent || '').trim();
+    // Clean encyclopedic noise
+    for (const [re, rep] of PHRASE_REWRITES) out = out.replace(re, rep);
+    out = out.replace(/\s{2,}/g, ' ').replace(/\s+([.,;:])/g, '$1').trim();
+
+    // Structural clause flip when sentence has a clear "X, Y" or "X because Y" or "X is a Y that Z"
+    const defM = out.match(/^([A-Z][^,]{2,42})\s+(?:is|are)\s+(?:a|an|the)\s+([^.,;]{4,60})\s+(?:that|which)\s+(.+?)[.]?$/);
+    if (defM) {
+      const subj = defM[1].trim(), cat = defM[2].trim(), tail = defM[3].trim();
+      out = `As ${/^[aeiou]/i.test(cat) ? 'an' : 'a'} ${cat}, ${subj} ${tail.replace(/\.$/, '')}.`;
+    } else if (/^because\s+/i.test(out) === false && /\s+because\s+/i.test(out)) {
+      const parts = out.split(/\s+because\s+/i);
+      if (parts.length === 2 && parts[0].length > 16 && parts[1].length > 16) {
+        const cause = parts[1].replace(/\.$/, '');
+        const effect = parts[0].charAt(0).toLowerCase() + parts[0].slice(1).replace(/\.$/, '');
+        out = `Since ${cause}, ${effect}.`;
+      }
+    }
+
+    // Strip redundant leading topic echo on non-first sentences occasionally
+    if (!/[.!?]$/.test(out)) out += '.';
+    return out.charAt(0).toUpperCase() + out.slice(1);
+  }
+
+  function extractDistinctParaphrasedFacts(factsText, topic, maxCount = 8) {
+    const rawSents = splitSentences(factsText);
+    const out = [];
+    const seen = new Set();
+    for (const st of rawSents) {
+      if (st.length < 30 || st.length > 340) continue;
+      const key = st.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 44);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      out.push(paraphraseSentence(st, topic));
+      if (out.length >= maxCount) break;
+    }
+    return out;
+  }
+
+  function weaveParagraph(leadIn, sentences, closing = '') {
+    if (!sentences.length) return '';
+    const first = sentences[0];
+    const body = leadIn
+      ? `${leadIn} ${first.charAt(0).toLowerCase() + first.slice(1)}`
+      : first;
+    const rest = sentences.slice(1).join(' ');
+    return [body, rest, closing].filter(Boolean).join(' ').replace(/\s{2,}/g, ' ').trim();
+  }
+
+  function composeLongFormFromFacts(format, topic, factsText, sourceLabel = '') {
+    const titleTopic = topic.charAt(0).toUpperCase() + topic.slice(1);
+    const paraphrased = extractDistinctParaphrasedFacts(factsText, topic, 10);
+    const concepts = extractConcepts(factsText).slice(0, 6);
+    const conceptStr = concepts.length ? concepts.join(', ') : topic;
+
+    if (format === 'form') {
+      const overview = weaveParagraph('In summary,', paraphrased.slice(0, 2));
+      const keyPoints = paraphrased.slice(2, 7).length ? paraphrased.slice(2, 7) : paraphrased.slice(0, 4);
+      return [
+        `STRUCTURED INFORMATION FORM: ${titleTopic.toUpperCase()}`,
+        `================================================`,
+        `Topic / Subject: ${titleTopic}`,
+        `Key Concepts: ${conceptStr}`,
+        `Date Generated: ${new Date().toLocaleDateString()}`,
+        ``,
+        `1. OVERVIEW`,
+        overview || `Brief reference notes covering ${topic} and its core elements.`,
+        ``,
+        `2. KEY FACTS & DETAILS (PARAPHRASED)`,
+        ...(keyPoints.length ? keyPoints.map((pt, i) => `   ${i + 1}. ${pt}`) : [`   1. Add notes on ${topic} to expand this section.`]),
+        ``,
+        `3. SIGNIFICANCE / TAKEAWAYS`,
+        `   - ${topic.charAt(0).toUpperCase() + topic.slice(1)} ties together ${conceptStr}.`,
+        `   - Use these notes as a starting point for further study, review, or drafting.`,
+        ``,
+        `4. NOTES / FOLLOW-UP QUESTIONS`,
+        `   - What aspects of ${topic} need deeper verification?`,
+        `   - How do these ideas connect to your current project or question?`,
+        sourceLabel ? `\nReference Source: ${sourceLabel} (rewritten in original phrasing)` : ''
+      ].filter(x => x !== undefined).join('\n');
+    }
+
+    if (format === 'outline') {
+      const bodyPts = paraphrased.slice(0, 6);
+      return [
+        `OUTLINE: ${titleTopic}`,
+        ``,
+        `I. Introduction`,
+        `   - Frame what ${topic} represents and why it deserves attention.`,
+        `   - Central themes: ${conceptStr}.`,
+        ``,
+        `II. Background & Core Ideas`,
+        ...(bodyPts.slice(0, 3).map(pt => `   - ${pt}`)),
+        ``,
+        `III. Key Details & Connections`,
+        ...(bodyPts.slice(3, 6).length ? bodyPts.slice(3, 6).map(pt => `   - ${pt}`) : [`   - Explore how ${conceptStr} shape outcomes around ${topic}.`]),
+        ``,
+        `IV. Broader Impact`,
+        `   - Discuss practical applications, open questions, and real-world context.`,
+        ``,
+        `V. Conclusion`,
+        `   - Synthesize the main insight and leave the reader with a clear takeaway.`,
+        sourceLabel ? `\nReference Source: ${sourceLabel} (paraphrased)` : ''
+      ].filter(x => x !== undefined).join('\n');
+    }
+
+    if (format === 'poem') {
+      return [
+        `${titleTopic}`,
+        ``,
+        `In quiet lines where thoughts begin to grow,`,
+        `${titleTopic} shapes the patterns that we know.`,
+        `Through ${concepts[0] || 'shadow'} and through ${concepts[1] || 'light'},`,
+        `Each detail brings a clearer world in sight.`,
+        ``,
+        `Not built from haste, but patient craft and care,`,
+        `With ${concepts[2] || 'meaning'} woven gently through the air.`,
+        `We read the signs, we question, test, and see`,
+        `How ${topic} turns idea into reality.`
+      ].join('\n');
+    }
+
+    if (format === 'email') {
+      const summary = weaveParagraph('Specifically,', paraphrased.slice(0, 2)) || `I wanted to share a concise update regarding ${topic}.`;
+      return [
+        `Subject: Overview of ${titleTopic}`,
+        ``,
+        `Hello,`,
+        ``,
+        `I'm reaching out with a brief summary on ${topic}. ${summary}`,
+        ``,
+        `Key areas to keep in mind include ${concepts.slice(0, 3).join(', ') || topic}. Please let me know if you'd like to explore any of these points further.`,
+        ``,
+        `Best regards,`,
+        `[Your Name]`
+      ].join('\n');
+    }
+
+    if (format === 'story') {
+      const detail = paraphrased[0] || `${titleTopic} lingered in her mind all afternoon.`;
+      return [
+        `${titleTopic}`,
+        ``,
+        `The desk lamp hummed quietly when Mara opened her notebook to ${topic}. She had skimmed past the topic before, assuming it was straightforward, yet her notes suggested otherwise. ${detail}`,
+        ``,
+        `By midnight, the table held sketched arrows linking ${concepts.slice(0, 3).join(', ') || topic}. Each connection reshaped her first impression and pulled her deeper into the puzzle.`,
+        ``,
+        `When morning arrived, she closed the notebook with a clearer picture than when she began—ready to turn scattered research into something original.`
+      ].join('\n');
+    }
+
+    // Essay / Article / Guide / Paragraphs — fully rephrased synthesis with cohesive transitions
+    const intro = weaveParagraph(
+      'At its core,',
+      paraphrased.slice(0, 2),
+      `Exploring ${topic} closely brings themes like ${conceptStr} into sharper focus.`
+    ) || `${titleTopic} brings together several interrelated ideas that are best understood in context.`;
+
+    const body1 = paraphrased.slice(2, 5).length
+      ? weaveParagraph('One foundational aspect is that', paraphrased.slice(2, 5))
+      : `A closer look at ${topic} reveals how its defining elements reinforce one another in practice.`;
+
+    const body2 = paraphrased.slice(5, 8).length
+      ? weaveParagraph('From a broader perspective,', paraphrased.slice(5, 8))
+      : `Beyond basic definitions, connecting ${conceptStr} helps explain why ${topic} continues to hold practical and intellectual relevance.`;
+
+    const body3 = paraphrased.slice(8, 10).length
+      ? weaveParagraph('Taken further,', paraphrased.slice(8, 10))
+      : '';
+
+    const header = format === 'article' ? `${titleTopic}: Synthesis & Overview` : titleTopic;
+    const paras = [header, ``, intro, ``, body1, ``, body2];
+    if (body3) paras.push(``, body3);
+    if (format !== 'paragraphs') {
+      paras.push(
+        ``,
+        `In short, ${topic} is best appreciated by looking at how ${concepts.slice(0, 4).join(', ') || topic} work together rather than treating any single detail in isolation.${sourceLabel ? ' [Synthesized from ' + sourceLabel + ' in original wording]' : ''}`
+      );
+    }
+    return paras.join('\n');
   }
 
   /* =====================================================================
@@ -3142,6 +3430,41 @@
         confidence: 1.0,
         trace,
         usedMemIds: mem ? [mem.id] : []
+      };
+    }
+
+    // 6B. Long-Form Writing Engine (Essays, Articles, Stories, Outlines, Poems, Emails, Paragraphs)
+    const writeReq = detectWritingRequest(raw);
+    if (writeReq) {
+      const localHits = retrieveMemories(writeReq.topic, 8).filter(h => h.score >= 0.30 && !/Core:\s*(Writing|Reading)/i.test(h.mem.source || ''));
+      const localFacts = localHits.map(h => h.mem.text).join(' ');
+      trace.push(`LongFormWriter -> format="${writeReq.format}", topic="${writeReq.topic}", localHits=${localHits.length}`);
+      if (localHits.length >= 2 || !brain.settings.useWikipedia || ['poem', 'email', 'story'].includes(writeReq.format)) {
+        const draft = composeLongFormFromFacts(
+          writeReq.format,
+          writeReq.topic,
+          localFacts,
+          localHits.length ? `local memory (${localHits.length} entries)` : ''
+        );
+        return {
+          text: draft,
+          intent: `write:${writeReq.format}`,
+          confidence: localHits.length ? Math.min(0.95, localHits[0].score + 0.15) : 0.78,
+          trace,
+          usedMemIds: localHits.slice(0, 5).map(h => h.mem.id)
+        };
+      }
+      // If thin local memory on an essay/article/outline, fetch FULL Wikipedia extract first!
+      trace.push(`LongFormWriter -> fetching full Wikipedia extract for "${writeReq.topic}"`);
+      return {
+        text: '',
+        intent: 'wiki:pending',
+        confidence: 0,
+        trace,
+        usedMemIds: [],
+        wikiQuery: writeReq.topic,
+        extSource: 'longform_wiki',
+        writeFormat: writeReq.format
       };
     }
 
@@ -4275,7 +4598,32 @@
             ? `Cross-checking TVmaze, MAL, Movies & Wikipedia for "${res.wikiQuery}"...`
             : `Querying ${src} & verifying sources...`);
 
-          if (['media_verify', 'shows', 'movies', 'anime'].includes(src)) {
+          if (src === 'longform_wiki') {
+            setStatus(`Gathering web sources for "${res.wikiQuery}" & rewriting in original phrasing...`);
+            let trained = null, ddgText = '';
+            const [wRes, dRes] = await Promise.allSettled([
+              wikiSearch(res.wikiQuery, 2).then(wh => wh.length ? trainFromWikipediaTitle(wh[0].title, 'full') : null),
+              searchDuckDuckGo(res.wikiQuery)
+            ]);
+            if (wRes.status === 'fulfilled' && wRes.value) trained = wRes.value;
+            if (dRes.status === 'fulfilled' && dRes.value && dRes.value.length) {
+              ddgText = dRes.value.slice(0, 3).map(x => x.fullText).join(' ');
+            }
+            const localFacts = retrieveMemories(res.wikiQuery, 6).map(h => h.mem.text).join(' ');
+            const facts = [trained ? trained.text : '', ddgText, localFacts].filter(Boolean).join(' ');
+            extraTrace.push(`Sources -> wiki=${trained ? trained.title : 'none'}, ddg=${ddgText ? 'yes' : 'no'}, local=${localFacts ? 'yes' : 'no'}`);
+            extraTrace.push('ParaphraseEngine -> clause & lexical rewrite applied (non-verbatim)');
+            answerText = composeLongFormFromFacts(
+              res.writeFormat || 'essay',
+              res.wikiQuery,
+              facts,
+              trained ? `Wikipedia: ${trained.title}` : ''
+            );
+            srcTitle = trained ? `Wikipedia: ${trained.title}` : '';
+            srcUrl = trained ? trained.url : '';
+            memIds = trained ? trained.memIds : [];
+            extraTrace.push(`LongFormWriter -> drafted ${res.writeFormat || 'essay'} (${answerText.split(/\s+/).length} words)`);
+          } else if (['media_verify', 'shows', 'movies', 'anime'].includes(src)) {
             const verified = await smartMediaLookup(res.wikiQuery, src);
             if (myGen !== activeGenId) return;
             if (!verified) throw new Error(`No verified match found for "${res.wikiQuery}".`);
@@ -5048,7 +5396,7 @@
   });
 
   /* ---- Init ---- */
-  if (!brain.defaultSeeded || brain.defaultSeedVersion !== 2 || brain.memories.length === 0) {
+  if (!brain.defaultSeeded || brain.defaultSeedVersion !== 3 || brain.memories.length === 0) {
     const seeded = seedDefaultKnowledge(false);
     if (seeded > 0) logActivity(`Auto-seeded ${seeded} core default knowledge entries.`);
   }
