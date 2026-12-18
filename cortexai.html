@@ -1,0 +1,4848 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Cortex AI</title>
+<style>
+  :root {
+    --bg: #000000;
+    --bg-elev: #07080a;
+    --bg-card: #0d0f14;
+    --bg-hover: #161a24;
+    --border: #3d485c;
+    --border-subtle: #273040;
+    --text: #ffffff;
+    --text-muted: #d4dce8;
+    --text-dim: #a3b2c7;
+    --accent: #2563eb;
+    --accent-hover: #60a5fa;
+    --accent-soft: rgba(37, 99, 235, 0.22);
+    --green: #60a5fa;
+    --green-soft: rgba(59, 130, 246, 0.18);
+    --amber: #fbbf24;
+    --amber-soft: rgba(251, 191, 36, 0.16);
+    --rose: #f87171;
+    --rose-soft: rgba(248, 113, 113, 0.16);
+    --radius: 0px;
+    --radius-sm: 0px;
+    --shadow: 0 12px 32px rgba(0, 0, 0, 0.85);
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", Helvetica, Arial, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  html.light {
+    --bg: #f8fafc;
+    --bg-elev: #ffffff;
+    --bg-card: #f1f5f9;
+    --bg-hover: #e2e8f0;
+    --border: #cbd5e1;
+    --border-subtle: #e2e8f0;
+    --text: #0f172a;
+    --text-muted: #475569;
+    --text-dim: #64748b;
+    --accent: #1d4ed8;
+    --accent-hover: #2563eb;
+    --accent-soft: rgba(29, 78, 216, 0.08);
+    --green: #2563eb;
+    --green-soft: rgba(37, 99, 235, 0.08);
+    --amber: #d97706;
+    --amber-soft: rgba(217, 119, 6, 0.12);
+    --rose: #e11d48;
+    --rose-soft: rgba(225, 29, 72, 0.10);
+    --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; height: 100%; width: 100%;
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button, input, textarea, select {
+    font-family: inherit;
+    color: inherit;
+  }
+
+  /* Layout */
+  .app {
+    display: flex;
+    height: 100vh;
+    height: 100dvh;
+    width: 100%;
+    max-width: 100vw;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .sidebar {
+    width: 268px;
+    min-width: 268px;
+    background: var(--bg-elev);
+    border-right: 1px solid var(--border-subtle);
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.25s ease;
+    z-index: 30;
+  }
+
+  .brand {
+    padding: 16px 18px;
+    border-bottom: 1px solid var(--border-subtle);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .brand-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .orb {
+    width: 34px; height: 34px;
+    border-radius: 0px;
+    background: #2563eb;
+    border: 1px solid #3b82f6;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: none;
+    flex-shrink: 0;
+  }
+
+  .brand-title {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+
+  .brand-sub {
+    font-size: 11px;
+    color: var(--green);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 2px;
+    font-weight: 500;
+  }
+
+  .dot-live {
+    width: 6px; height: 6px;
+    border-radius: 0px;
+    background: var(--green);
+    animation: pulse 2.2s infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.45; transform: scale(0.85); }
+  }
+
+  .nav {
+    padding: 12px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .nav-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 0px;
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--text-muted);
+    font-size: 13.5px;
+    font-weight: 500;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.15s ease;
+    width: 100%;
+  }
+
+  .nav-btn:hover {
+    background: var(--bg-hover);
+    color: var(--text);
+  }
+
+  .nav-btn.active {
+    background: var(--accent-soft);
+    color: #ffffff;
+    border-color: #3b82f6;
+    font-weight: 600;
+  }
+
+  html.light .nav-btn.active {
+    color: var(--accent);
+  }
+
+  .nav-badge {
+    margin-left: auto;
+    font-size: 11px;
+    padding: 1px 7px;
+    border-radius: 0px;
+    background: var(--bg-card);
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .stats-panel {
+    margin: 8px 12px;
+    padding: 12px;
+    border-radius: 0px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+  }
+
+  .stats-title {
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-dim);
+    font-weight: 700;
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .stat-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .stat-box {
+    padding: 7px 8px;
+    border-radius: 0px;
+    background: var(--bg-elev);
+    border: 1px solid var(--border-subtle);
+  }
+
+  .stat-val {
+    font-size: 16px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+  }
+
+  .stat-lbl {
+    font-size: 10.5px;
+    color: var(--text-dim);
+    margin-top: 2px;
+  }
+
+  .sidebar-footer {
+    margin-top: auto;
+    padding: 12px;
+    border-top: 1px solid var(--border-subtle);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .btn-row {
+    display: flex;
+    gap: 6px;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 12px;
+    border-radius: 0px;
+    font-size: 12.5px;
+    font-weight: 600;
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+  }
+
+  .btn:hover { background: var(--bg-hover); }
+  .btn:active { transform: translateY(1px); }
+
+  .btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .btn-primary:hover { background: #1d4ed8; border-color: #60a5fa; }
+
+  .btn-green {
+    background: var(--green-soft);
+    border-color: rgba(59, 130, 246, 0.35);
+    color: var(--green);
+  }
+  .btn-green:hover { background: rgba(59, 130, 246, 0.20); }
+
+  .btn-danger {
+    background: var(--rose-soft);
+    border-color: #f87171;
+    color: var(--rose);
+  }
+  .btn-danger:hover { background: rgba(248, 113, 113, 0.24); }
+
+  .btn-sm { padding: 5px 9px; font-size: 11.5px; }
+  .btn-icon { padding: 7px; border-radius: 0px; }
+
+  /* Main Area */
+  .main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    height: 100%;
+    position: relative;
+  }
+
+  .topbar {
+    height: 56px;
+    min-height: 56px;
+    padding: 0 18px;
+    border-bottom: 1px solid var(--border-subtle);
+    background: var(--bg-elev);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .menu-toggle {
+    display: none;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 0px;
+    padding: 6px;
+    cursor: pointer;
+    color: var(--text);
+  }
+
+  .view-title {
+    font-size: 15px;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .mode-pill {
+    font-size: 11.5px;
+    padding: 4px 10px;
+    border-radius: 0px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+  }
+
+  .mode-pill select {
+    background: transparent;
+    border: none;
+    outline: none;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text);
+    cursor: pointer;
+  }
+  .mode-pill select option {
+    background: var(--bg-elev);
+    color: var(--text);
+  }
+
+  .view {
+    display: none;
+    flex: 1;
+    min-height: 0;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .view.active { display: flex; }
+
+  /* Chat View */
+  .chat-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px 18px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .chat-inner {
+    max-width: 820px;
+    width: 100%;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .welcome-card {
+    background: var(--bg-elev);
+    border: 1px solid var(--border-subtle);
+    border-radius: 0px;
+    padding: 24px;
+    box-shadow: var(--shadow);
+  }
+
+  .welcome-card h2 {
+    margin: 0 0 8px;
+    font-size: 20px;
+    letter-spacing: -0.02em;
+  }
+
+  .welcome-card p {
+    margin: 0 0 16px;
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: var(--text-muted);
+  }
+
+  .chip-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .chip {
+    text-align: left;
+    padding: 10px 12px;
+    border-radius: 0px;
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .chip:hover {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+  .chip-k { font-size: 12px; font-weight: 600; color: var(--text); margin-bottom: 3px; }
+  .chip-v { font-size: 11px; color: var(--text-dim); line-height: 1.35; }
+
+  .msg {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    animation: fadeIn 0.2s ease;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .msg.user { flex-direction: row-reverse; }
+
+  .avatar {
+    width: 30px; height: 30px;
+    border-radius: 0px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700;
+    flex-shrink: 0;
+  }
+  .msg.ai .avatar {
+    background: #10141b;
+    border: 1px solid #2563eb;
+    color: #3b82f6;
+  }
+  .msg.user .avatar {
+    background: var(--bg-hover);
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+
+  .msg-body {
+    max-width: min(680px, 85%);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .bubble {
+    padding: 12px 15px;
+    border-radius: 0px;
+    font-size: 14px;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  .msg.user .bubble {
+    background: var(--accent);
+    color: #fff;
+    border-top-right-radius: 0px;
+  }
+
+  .msg.ai .bubble {
+    background: var(--bg-elev);
+    border: 1px solid var(--border-subtle);
+    border-top-left-radius: 0px;
+  }
+
+  .meta-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--text-dim);
+  }
+
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 7px;
+    border-radius: 0px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    font-size: 10.5px;
+    font-weight: 500;
+  }
+  .tag-green { background: var(--green-soft); color: var(--green); border-color: rgba(59, 130, 246, 0.30); }
+  .tag-amber { background: var(--amber-soft); color: var(--amber); border-color: rgba(245, 158, 11, 0.25); }
+  .tag-indigo { background: var(--accent-soft); color: var(--accent-hover); border-color: rgba(37, 99, 235, 0.40); }
+  html.light .tag-indigo { color: var(--accent); }
+
+  .action-btn {
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 0px;
+    padding: 2px 6px;
+    font-size: 11px;
+    color: var(--text-dim);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transition: all 0.12s;
+  }
+  .action-btn:hover { background: var(--bg-hover); color: var(--text); }
+  .action-btn.voted-up { color: var(--green); background: var(--green-soft); }
+  .action-btn.voted-down { color: var(--rose); background: var(--rose-soft); }
+
+  .trace-box {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 0px;
+    padding: 10px 12px;
+    font-size: 11.5px;
+    color: var(--text-muted);
+    font-family: var(--mono);
+    line-height: 1.5;
+    display: none;
+  }
+  .trace-box.open { display: block; }
+
+  .correct-box {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 0px;
+    padding: 10px;
+    display: none;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .correct-box.open { display: flex; }
+
+  .correct-box textarea {
+    width: 100%;
+    min-height: 60px;
+    resize: vertical;
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: 0px;
+    padding: 8px 10px;
+    font-size: 13px;
+    outline: none;
+  }
+
+  .composer-wrap {
+    padding: 10px 16px max(14px, env(safe-area-inset-bottom));
+    border-top: 1px solid var(--border-subtle);
+    background: var(--bg-elev);
+  }
+
+  .composer {
+    max-width: 820px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .input-shell {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 0px;
+    padding: 8px 10px 8px 14px;
+    transition: border-color 0.15s;
+  }
+  .input-shell:focus-within {
+    border-color: #60a5fa;
+    box-shadow: 0 0 0 1px #60a5fa;
+  }
+  input::placeholder, textarea::placeholder { color: #8c9db5; opacity: 1; }
+
+  .input-shell textarea {
+    flex: 1;
+    border: none;
+    background: transparent;
+    outline: none;
+    resize: none;
+    max-height: 140px;
+    min-height: 24px;
+    line-height: 1.45;
+    font-size: 14px;
+    padding: 3px 0;
+  }
+
+  .composer-hint {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--text-dim);
+    padding: 0 4px;
+  }
+
+  /* Scrollable Panel Views */
+  .panel-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px 18px 32px;
+  }
+
+  .panel-inner {
+    max-width: 960px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .card {
+    background: var(--bg-elev);
+    border: 1px solid var(--border-subtle);
+    border-radius: 0px;
+    padding: 18px;
+  }
+
+  .card h3 {
+    margin: 0 0 6px;
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  .card p.desc {
+    margin: 0 0 12px;
+    font-size: 12.5px;
+    color: var(--text-muted);
+    line-height: 1.5;
+  }
+
+  .form-textarea {
+    width: 100%;
+    min-height: 150px;
+    resize: vertical;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 0px;
+    padding: 12px;
+    font-size: 13.5px;
+    line-height: 1.5;
+    outline: none;
+  }
+  .form-textarea:focus { border-color: var(--accent); }
+
+  .form-input {
+    width: 100%;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 0px;
+    padding: 9px 11px;
+    font-size: 13px;
+    outline: none;
+  }
+  .form-input:focus { border-color: var(--accent); }
+
+  .train-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+    align-items: center;
+  }
+
+  .progress-wrap {
+    margin-top: 12px;
+    display: none;
+  }
+  .progress-wrap.show { display: block; }
+  .progress-track {
+    height: 8px;
+    background: var(--bg-card);
+    border-radius: 0px;
+    overflow: hidden;
+    border: 1px solid var(--border-subtle);
+  }
+  .progress-bar {
+    height: 100%;
+    width: 0%;
+    background: var(--accent);
+    transition: width 0.2s ease;
+  }
+  .progress-txt {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    margin-top: 6px;
+    font-family: var(--mono);
+  }
+
+  /* Memory List */
+  .mem-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+
+  .mem-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .mem-item {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 0px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .mem-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .mem-text {
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--text);
+    white-space: pre-wrap;
+  }
+
+  .mem-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
+  /* Knowledge Graph Canvas */
+  .graph-wrap {
+    position: relative;
+    height: 360px;
+    border-radius: 0px;
+    overflow: hidden;
+    background: var(--bg);
+    border: 1px solid var(--border-subtle);
+  }
+  #graphCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: grab;
+  }
+  #graphCanvas:active { cursor: grabbing; }
+  .graph-overlay {
+    position: absolute;
+    bottom: 10px;
+    left: 10px;
+    right: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    pointer-events: none;
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+  .graph-pill {
+    pointer-events: auto;
+    background: rgba(17, 24, 39, 0.82);
+    backdrop-filter: blur(6px);
+    border: 1px solid var(--border);
+    padding: 5px 10px;
+    border-radius: 0px;
+  }
+  html.light .graph-pill {
+    background: rgba(255, 255, 255, 0.88);
+  }
+
+  /* Settings */
+  .setting-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+  .setting-row:last-child { border-bottom: none; }
+  .setting-label { font-size: 13.5px; font-weight: 600; }
+  .setting-desc { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+  .slider-wrap { display: flex; align-items: center; gap: 8px; min-width: 160px; }
+  .slider-wrap input[type="range"] { flex: 1; accent-color: var(--accent); }
+  .slider-val { font-size: 12px; font-family: var(--mono); min-width: 34px; text-align: right; }
+
+  .log-box {
+    background: var(--bg);
+    border: 1px solid var(--border-subtle);
+    border-radius: 0px;
+    padding: 10px 12px;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--text-muted);
+    max-height: 240px;
+    overflow-y: auto;
+    line-height: 1.55;
+  }
+
+  /* Toast & Modal */
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 10px 16px;
+    border-radius: 0px;
+    font-size: 13px;
+    font-weight: 500;
+    box-shadow: var(--shadow);
+    z-index: 100;
+    opacity: 0;
+    transform: translateY(10px);
+    pointer-events: none;
+    transition: all 0.2s ease;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(3px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 90;
+    padding: 16px;
+  }
+  .modal-backdrop.show { display: flex; }
+  .modal {
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: 0px;
+    padding: 20px;
+    max-width: 420px;
+    width: 100%;
+    box-shadow: var(--shadow);
+  }
+  .modal h4 { margin: 0 0 8px; font-size: 16px; }
+  .modal p { margin: 0 0 16px; font-size: 13px; color: var(--text-muted); line-height: 1.5; }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
+
+  .sidebar-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 25;
+  }
+
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  .wiki-result {
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 0px;
+    padding: 10px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .wiki-result-body { flex: 1; min-width: 200px; }
+  .wiki-result-title { font-size: 13.5px; font-weight: 700; color: var(--text); margin-bottom: 3px; }
+  .wiki-result-snip { font-size: 12px; color: var(--text-muted); line-height: 1.45; }
+  .bubble a, .tag a { color: var(--accent-hover); text-decoration: underline; }
+  .msg.user .bubble a { color: #fff; }
+  .tag-wiki { background: rgba(56, 189, 248, 0.14); color: #38bdf8; border-color: rgba(56, 189, 248, 0.3); }
+  html.light .tag-wiki { color: #0284c7; }
+
+  /* Empty state */
+  .empty {
+    text-align: center;
+    padding: 28px 16px;
+    color: var(--text-dim);
+    font-size: 13px;
+  }
+
+
+  /* Media Attachments & Visual Comprehension */
+  .attach-strip {
+    display: none;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 6px 2px 2px;
+  }
+  .attach-strip.has-items { display: flex; }
+  .attach-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 0px;
+    padding: 5px 8px;
+    font-size: 12px;
+    max-width: 240px;
+  }
+  .attach-chip img, .attach-chip video {
+    width: 30px; height: 30px;
+    object-fit: cover;
+    border-radius: 0px;
+    flex-shrink: 0;
+  }
+  .attach-chip-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 135px;
+  }
+  .attach-remove {
+    background: transparent;
+    border: none;
+    color: var(--text-dim);
+    cursor: pointer;
+    font-size: 15px;
+    line-height: 1;
+    padding: 0 2px;
+  }
+  .attach-remove:hover { color: var(--rose); }
+
+  .media-card {
+    margin-bottom: 8px;
+    border-radius: 0px;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.14);
+    background: rgba(0,0,0,0.22);
+    max-width: 100%;
+  }
+  html.light .media-card {
+    border-color: var(--border);
+    background: var(--bg-card);
+  }
+  .media-card img {
+    display: block;
+    max-width: 100%;
+    max-height: 280px;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    margin: 0 auto;
+  }
+  .media-card video {
+    display: block;
+    width: 100%;
+    max-height: 280px;
+    background: #000;
+  }
+  .media-card audio {
+    display: block;
+    width: 100%;
+    min-width: 220px;
+  }
+  .media-meta-row {
+    padding: 6px 10px;
+    font-size: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    opacity: 0.9;
+  }
+  .swatch-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .swatch {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 7px;
+    border-radius: 0px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    font-size: 10.5px;
+    font-family: var(--mono);
+  }
+  .swatch-dot {
+    width: 10px; height: 10px;
+    border-radius: 0px;
+    border: 1px solid rgba(255,255,255,0.25);
+    flex-shrink: 0;
+  }
+  .keyframe-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .keyframe-row img {
+    width: 100%;
+    height: 68px;
+    object-fit: cover;
+    border-radius: 0px;
+    border: 1px solid var(--border-subtle);
+  }
+  .drop-overlay {
+    position: absolute;
+    inset: 10px;
+    border: 2px dashed var(--accent);
+    background: rgba(37, 99, 235, 0.12);
+    backdrop-filter: blur(4px);
+    border-radius: 0px;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 6px;
+    z-index: 40;
+    pointer-events: none;
+    color: var(--text);
+    font-weight: 700;
+    font-size: 16px;
+  }
+  .drop-overlay.show { display: flex; }
+
+  .media-dropzone {
+    border: 2px dashed var(--border);
+    border-radius: 0px;
+    padding: 18px;
+    text-align: center;
+    background: var(--bg-card);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+  .media-dropzone:hover {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--text);
+  }
+
+  .attach-btn {
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    width: 34px;
+    height: 34px;
+    border-radius: 0px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.15s;
+  }
+  .attach-btn:hover {
+    background: var(--bg-hover);
+    color: var(--text);
+  }
+
+  /* Smooth touch scroll & zero horizontal overflow */
+  .chat-scroll, .panel-scroll {
+    -webkit-overflow-scrolling: touch;
+    overflow-x: hidden;
+  }
+
+  /* Enhanced Tablet & Mobile Responsive Scaling */
+  @media (max-width: 960px) {
+    .sidebar { width: 248px; min-width: 248px; }
+    .chat-scroll, .panel-scroll { padding: 16px 14px; }
+  }
+  @media (max-width: 820px) {
+    .sidebar {
+      width: min(84vw, 300px);
+      min-width: 0;
+      box-shadow: var(--shadow);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    .topbar {
+      padding: 0 12px;
+      height: 54px;
+      min-height: 54px;
+    }
+    .view-title { font-size: 14px; }
+    .mode-pill { padding: 4px 8px; }
+    .mode-pill span { display: none; }
+    .mode-pill select { max-width: 132px; font-size: 11px; }
+    .welcome-card { padding: 18px 16px; border-radius: 0px; }
+    .welcome-card h2 { font-size: clamp(17px, 4.8vw, 20px); }
+    .welcome-card p { font-size: 13px; }
+    .bubble { font-size: 13.5px; padding: 10px 13px; }
+    .msg-body { max-width: calc(100% - 40px); }
+    .avatar { width: 28px; height: 28px; font-size: 11px; border-radius: 0px; }
+    .composer-wrap { padding: 8px 10px max(12px, env(safe-area-inset-bottom)); }
+    .composer-hint { font-size: 10.5px; }
+    .composer-hint span:first-child { display: none; }
+    .card { padding: 14px; }
+    .mem-toolbar input.form-input, .mem-toolbar select.form-input { width: 100% !important; }
+    .setting-row { flex-direction: column; align-items: flex-start; gap: 10px; }
+    .slider-wrap { width: 100%; }
+    .graph-wrap { height: 300px; }
+    .keyframe-row img { height: 56px; }
+    .nav-btn { min-height: 44px; }
+    .btn { min-height: 38px; }
+    .btn-sm { min-height: 32px; }
+  }
+  @media (max-width: 480px) {
+    .chat-scroll { padding: 12px 10px; gap: 12px; }
+    .msg { gap: 8px; }
+    .attach-btn { width: 32px; height: 32px; }
+    .input-shell { padding: 6px 8px; gap: 6px; border-radius: 0px; }
+    .input-shell textarea { font-size: 16px; } /* prevents iOS zoom on focus */
+    .form-input, .form-textarea { font-size: 16px; } /* prevents iOS zoom */
+    .train-actions .btn { flex: 1 1 auto; }
+  }
+
+
+  /* Modern Chatbot Generating / Stop Indicator */
+  #sendBtn.is-generating {
+    background: #0d0f14 !important;
+    border-color: #3b82f6 !important;
+    color: #ffffff !important;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .btn-spinner {
+    width: 11px;
+    height: 11px;
+    border: 2px solid rgba(96, 165, 250, 0.35);
+    border-top-color: #60a5fa;
+    border-radius: 50% !important;
+    animation: spin 0.75s linear infinite;
+    display: inline-block;
+    flex-shrink: 0;
+  }
+  .stop-sq {
+    width: 8px;
+    height: 8px;
+    background: #ffffff;
+    display: inline-block;
+    flex-shrink: 0;
+  }
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+  .thinking-line {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #d4dce8;
+    font-size: 13px;
+  }
+  .thinking-dots {
+    display: inline-flex;
+    gap: 3px;
+  }
+  .thinking-dots i {
+    width: 4px; height: 4px;
+    background: #60a5fa;
+    display: inline-block;
+    animation: blink 1.2s infinite ease-in-out;
+  }
+  .thinking-dots i:nth-child(2) { animation-delay: 0.2s; }
+  .thinking-dots i:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes blink {
+    0%, 80%, 100% { opacity: 0.25; }
+    40% { opacity: 1; }
+  }
+
+  /* Responsive */
+  @media (max-width: 820px) {
+    .sidebar {
+      position: fixed;
+      top: 0; left: 0; bottom: 0;
+      transform: translateX(-100%);
+    }
+    .sidebar.open { transform: translateX(0); }
+    .sidebar-backdrop.open { display: block; }
+    .menu-toggle { display: inline-flex; }
+    .two-col, .chip-grid { grid-template-columns: 1fr; }
+    .msg-body { max-width: 90%; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-left">
+        <div class="orb">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"></path>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">Cortex AI</div>
+          <div class="brand-sub"><span class="dot-live"></span> Active</div>
+        </div>
+      </div>
+      <button class="btn btn-icon btn-sm" id="themeBtn" title="Toggle light/dark theme">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path></svg>
+      </button>
+    </div>
+
+    <nav class="nav">
+      <button class="nav-btn active" data-view="chat">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+        Chat &amp; Reason
+      </button>
+      <button class="nav-btn" data-view="train">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+        Teach &amp; Train
+      </button>
+      <button class="nav-btn" data-view="memory">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line></svg>
+        Memory &amp; Graph
+        <span class="nav-badge" id="navMemBadge">0</span>
+      </button>
+      <button class="nav-btn" data-view="settings">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09c-.658.003-1.25.396-1.51 1z"></path></svg>
+        Brain Inspector
+      </button>
+    </nav>
+
+    <div class="stats-panel">
+      <div class="stats-title">
+        <span>Index Status</span>
+        <span id="statUpdates" style="color:var(--green)">0 updates</span>
+      </div>
+      <div class="stat-grid">
+        <div class="stat-box">
+          <div class="stat-val" id="statMemories">0</div>
+          <div class="stat-lbl">Memories</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="statVocab">0</div>
+          <div class="stat-lbl">Vocab Size</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="statConcepts">0</div>
+          <div class="stat-lbl">Concepts</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="statNgrams">0</div>
+          <div class="stat-lbl">N-Grams</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="btn-row">
+        <button class="btn btn-sm" style="flex:1" id="exportBtn">Export JSON</button>
+        <button class="btn btn-sm" style="flex:1" id="importTriggerBtn">Import JSON</button>
+        <input type="file" id="importFile" accept=".json" style="display:none">
+      </div>
+      <button class="btn btn-sm btn-danger" id="clearChatBtn">Clear Chat History</button>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="menu-toggle" id="menuToggle" aria-label="Menu">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+        </button>
+        <div class="view-title" id="viewTitle">Chat &amp; Reasoning</div>
+      </div>
+      <div class="topbar-right">
+        <label class="mode-pill" title="Response synthesis mode">
+          <span>Mode:</span>
+          <select id="modeSelect">
+            <option value="balanced">Balanced (RAG + Synth)</option>
+            <option value="concise">Concise Direct</option>
+            <option value="detailed">Detailed Multi-Source</option>
+            <option value="generative">Creative N-Gram Gen</option>
+          </select>
+        </label>
+      </div>
+    </header>
+
+    <!-- View 1: Chat -->
+    <section class="view active" id="view-chat">
+      <div class="drop-overlay" id="dropOverlay">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+        <span>Drop image, video, audio, or document to analyze</span>
+      </div>
+      <div class="chat-scroll" id="chatScroll">
+        <div class="chat-inner" id="chatInner"></div>
+      </div>
+      <div class="composer-wrap">
+        <div class="composer">
+          <div class="attach-strip" id="attachStrip"></div>
+          <div class="input-shell">
+            <button class="attach-btn" id="attachBtn" title="Attach image, video, audio, or document">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path></svg>
+            </button>
+            <input type="file" id="mediaInput" multiple accept="image/*,video/*,audio/*,.txt,.md,.csv,.json,.xml,.html,.pdf" style="display:none">
+            <textarea id="chatInput" rows="1" placeholder="Ask anything, attach image/video/files, or teach me..."></textarea>
+            <button class="btn btn-primary btn-sm" id="sendBtn" style="height:34px; padding:0 14px; border-radius: 0px;">
+              Send
+            </button>
+          </div>
+          <div class="composer-hint">
+            <span>Enter to send · Shift+Enter for new line</span>
+            <span id="hintStatus">Saved locally in your browser</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- View 2: Teach & Train -->
+    <section class="view" id="view-train">
+      <div class="panel-scroll">
+        <div class="panel-inner">
+          <div class="card">
+            <h3>Media &amp; File Analysis</h3>
+            <p class="desc">Upload images, video, audio, or text documents to extract metadata and index into memory.</p>
+            <div class="media-dropzone" id="trainMediaDropzone">
+              Click to select images, videos, audio, or documents — or drop files here
+              <input type="file" id="trainMediaInput" multiple accept="image/*,video/*,audio/*,.txt,.md,.csv,.json,.xml,.html,.pdf" style="display:none">
+            </div>
+            <div id="trainMediaResults" style="display:flex; flex-direction:column; gap:10px; margin-top:12px;"></div>
+          </div>
+
+          <div class="card">
+            <h3>External Sources</h3>
+            <p class="desc">Search and index knowledge from Wikipedia, Anime (MyAnimeList), TV &amp; Movies (TVmaze), Music (iTunes), Books (Open Library), Dictionary, and General (DuckDuckGo).</p>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+              <select class="form-input" id="extSourceSelect" style="width:190px;">
+                <option value="wikipedia">Wikipedia (General)</option>
+                <option value="anime">Anime (MAL + AniList)</option>
+                <option value="shows">TV Shows (TVmaze)</option>
+                <option value="movies">Movies (iTunes + Wiki)</option>
+                <option value="games">Video Games (Metacritic/Steam)</option>
+                <option value="music">Music (iTunes)</option>
+                <option value="books">Books (Open Library)</option>
+                <option value="dictionary">Dictionary (Definitions)</option>
+                <option value="general">Pop Culture / Web (DDG)</option>
+              </select>
+              <input class="form-input" id="wikiSearchInput" placeholder="Search topic, anime, show, movie, artist, or book..." style="flex:1; min-width:220px;">
+              <select class="form-input" id="wikiDepth" style="width:130px;">
+                <option value="intro">Intro</option>
+                <option value="full">Full Extract</option>
+              </select>
+              <button class="btn btn-primary" id="wikiSearchBtn">Search</button>
+              <button class="btn btn-green" id="wikiQuickTrainBtn">Search &amp; Index</button>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;">
+              <button class="btn btn-sm" data-wikitopic="Artificial intelligence" data-source="wikipedia">Wiki: AI</button>
+              <button class="btn btn-sm" data-wikitopic="Cowboy Bebop" data-source="anime">Anime: Cowboy Bebop</button>
+              <button class="btn btn-sm" data-wikitopic="Breaking Bad" data-source="shows">Show: Breaking Bad</button>
+              <button class="btn btn-sm" data-wikitopic="Inception" data-source="movies">Movie: Inception</button>
+              <button class="btn btn-sm" data-wikitopic="Elden Ring" data-source="games">Game: Elden Ring</button>
+              <button class="btn btn-sm" data-wikitopic="Daft Punk" data-source="music">Music: Daft Punk</button>
+              <button class="btn btn-sm" data-wikitopic="Dune" data-source="books">Book: Dune</button>
+              <button class="btn btn-sm" data-wikitopic="entropy" data-source="dictionary">Define: entropy</button>
+            </div>
+            <div id="wikiStatus" style="font-size:12px; color:var(--text-muted); margin-bottom:8px;"></div>
+            <div id="wikiResults" style="display:flex; flex-direction:column; gap:8px;"></div>
+          </div>
+
+          <div class="card">
+            <h3>Text Training</h3>
+            <p class="desc">Paste notes, documentation, or reference text to index into memory.</p>
+            <div style="margin-bottom:10px;">
+              <input class="form-input" id="trainLabel" placeholder="Source label (e.g., Physics Notes, Project Spec, Personal Facts)">
+            </div>
+            <textarea class="form-textarea" id="trainText" placeholder="Paste text here... Example:&#10;Photosynthesis is the process by which green plants convert sunlight, water, and carbon dioxide into glucose and oxygen. It occurs inside chloroplasts using the pigment chlorophyll."></textarea>
+            <div class="train-actions">
+              <button class="btn btn-primary" id="trainBtn">Train on Text</button>
+              <button class="btn" id="uploadDocBtn">Upload .txt / .md</button>
+              <input type="file" id="uploadDocInput" accept=".txt,.md,.csv,.json" style="display:none">
+              <button class="btn btn-green" id="loadSampleBtn">Reload Default Knowledge</button>
+              <button class="btn" id="trainClearBtn">Clear Box</button>
+            </div>
+            <div class="progress-wrap" id="trainProgressWrap">
+              <div class="progress-track"><div class="progress-bar" id="trainProgressBar"></div></div>
+              <div class="progress-txt" id="trainProgressTxt">Idle</div>
+            </div>
+          </div>
+
+          <div class="two-col">
+            <div class="card">
+              <h3>Q&amp;A Entry</h3>
+              <p class="desc">Add a question-and-answer pair directly to memory.</p>
+              <div style="display:flex; flex-direction:column; gap:8px;">
+                <input class="form-input" id="qaQuestion" placeholder="Question (e.g., How do I deploy the app?)">
+                <textarea class="form-textarea" id="qaAnswer" style="min-height:85px;" placeholder="Answer it should learn..."></textarea>
+                <button class="btn btn-primary" id="teachQaBtn">Add Q&amp;A Memory</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3>Text Summarizer</h3>
+              <p class="desc">Extract the key sentences from pasted text.</p>
+              <div style="display:flex; flex-direction:column; gap:8px;">
+                <textarea class="form-textarea" id="sumInput" style="min-height:85px;" placeholder="Paste 3+ sentences to extract the highest-centrality summary..."></textarea>
+                <div class="btn-row">
+                  <button class="btn" id="sumRunBtn" style="flex:1">Summarize (3 sentences)</button>
+                  <button class="btn btn-green" id="sumLearnBtn">Summarize &amp; Learn</button>
+                </div>
+                <div id="sumOutput" style="font-size:12.5px; color:var(--text-muted); line-height:1.5; white-space:pre-wrap;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- View 3: Memory & Graph -->
+    <section class="view" id="view-memory">
+      <div class="panel-scroll">
+        <div class="panel-inner">
+          <div class="card">
+            <h3>Live Concept Knowledge Graph</h3>
+            <p class="desc">Nodes are concepts extracted from everything you've taught. Edges represent learned co-occurrence and definition links ("concepts that fire together wire together"). Drag nodes or click one to inspect related memories.</p>
+            <div class="graph-wrap">
+              <canvas id="graphCanvas"></canvas>
+              <div class="graph-overlay">
+                <span class="graph-pill" id="graphInfo">No concepts yet — teach a fact to build the graph.</span>
+                <button class="graph-pill btn-sm" id="graphReshuffleBtn" style="cursor:pointer;">Re-layout</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="mem-toolbar">
+              <h3 style="margin:0; margin-right:auto;">Stored Memories (<span id="memCountLabel">0</span>)</h3>
+              <input class="form-input" id="memSearch" placeholder="Search memories..." style="width:220px;">
+              <select class="form-input" id="memFilter" style="width:140px;">
+                <option value="all">All types</option>
+                <option value="fact">Direct facts</option>
+                <option value="doc">Documents</option>
+                <option value="wiki">Wikipedia</option>
+                <option value="media">Media Analysis</option>
+                <option value="qa">Q&amp;A pairs</option>
+                <option value="correction">Corrections</option>
+              </select>
+            </div>
+            <div class="mem-list" id="memList"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- View 4: Brain Inspector & Settings -->
+    <section class="view" id="view-settings">
+      <div class="panel-scroll">
+        <div class="panel-inner">
+          <div class="card">
+            <h3>Hyperparameters &amp; Behavior</h3>
+            <p class="desc">Tune the live retrieval, reinforcement, and neural generation parameters.</p>
+            <div class="setting-row">
+              <div>
+                <div class="setting-label">Temperature (Creativity)</div>
+                <div class="setting-desc">Controls randomness in Generative N-Gram mode and phrasing variation.</div>
+              </div>
+              <div class="slider-wrap">
+                <input type="range" id="cfgTemp" min="0.1" max="1.6" step="0.05" value="0.7">
+                <span class="slider-val" id="cfgTempVal">0.70</span>
+              </div>
+            </div>
+            <div class="setting-row">
+              <div>
+                <div class="setting-label">Recall Threshold</div>
+                <div class="setting-desc">Minimum similarity score required before answering from memory vs. saying "I don't know yet".</div>
+              </div>
+              <div class="slider-wrap">
+                <input type="range" id="cfgThreshold" min="0.05" max="0.6" step="0.01" value="0.16">
+                <span class="slider-val" id="cfgThresholdVal">0.16</span>
+              </div>
+            </div>
+            <div class="setting-row">
+              <div>
+                <div class="setting-label">Auto-Query External Sources</div>
+                <div class="setting-desc">When local confidence is low, automatically query Wikipedia, Anime, Shows, Music, Books, Dictionary, or DuckDuckGo and index results into memory.</div>
+              </div>
+              <input type="checkbox" id="cfgUseWiki" checked style="width:18px; height:18px; accent-color:var(--accent); cursor:pointer;">
+            </div>
+            <div class="setting-row">
+              <div>
+                <div class="setting-label">Auto-Learn from Statements</div>
+                <div class="setting-desc">Automatically absorb declarative statements typed in chat into vector memory &amp; N-gram model.</div>
+              </div>
+              <input type="checkbox" id="cfgAutoLearn" checked style="width:18px; height:18px; accent-color:var(--accent); cursor:pointer;">
+            </div>
+            <div class="setting-row">
+              <div>
+                <div class="setting-label">Reset Entire Brain</div>
+                <div class="setting-desc">Deletes all memories, concept edges, N-gram counts, and learned feedback weights.</div>
+              </div>
+              <button class="btn btn-danger btn-sm" id="resetBrainBtn">Wipe Brain</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Online Naive Bayes Intent Classifier Weights</h3>
+            <p class="desc">Shows how many training examples the local classifier has absorbed per intent (updates live from chat &amp; feedback).</p>
+            <div id="intentWeightsView" style="display:flex; flex-wrap:wrap; gap:8px;"></div>
+          </div>
+
+          <div class="card">
+            <h3>Real-Time Neural Activity Log</h3>
+            <p class="desc">Inspect tokenization, BM25/TF-IDF scores, graph hops, and weight updates as they happen.</p>
+            <div class="log-box" id="activityLog"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- Confirm Modal -->
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal">
+    <h4 id="modalTitle">Confirm Action</h4>
+    <p id="modalMsg">Are you sure?</p>
+    <div class="modal-actions">
+      <button class="btn" id="modalCancel">Cancel</button>
+      <button class="btn btn-danger" id="modalConfirm">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* =====================================================================
+     1. UTILITIES & NLP PRIMITIVES
+     ===================================================================== */
+  const STORAGE_KEY = 'cortex_local_brain_v1';
+  const STOPWORDS = new Set([
+    'a','an','the','and','or','but','if','then','else','when','at','by','for','with',
+    'about','against','between','into','through','during','before','after','above',
+    'below','to','from','up','down','in','out','on','off','over','under','again',
+    'further','once','here','there','where','why','how','all','any','both','each',
+    'few','more','most','other','some','such','no','nor','not','only','own','same',
+    'so','than','too','very','s','t','can','will','just','don','should','now','is',
+    'are','was','were','be','been','being','have','has','had','do','does','did','i',
+    'me','my','myself','we','our','ours','you','your','yours','he','him','his','she',
+    'her','hers','it','its','they','them','their','what','which','who','whom','this',
+    'that','these','those','am','as','of','also','would','could','may','might','must'
+  ]);
+
+  function uid() {
+    return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  }
+
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, s => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[s]));
+  }
+
+  function tokenizeRaw(text) {
+    return (text || '')
+      .toLowerCase()
+      .replace(/[^a-z0-9'\-\s]/g, ' ')
+      .split(/\s+/)
+      .map(w => w.replace(/^['\-]+|['\-]+$/g, ''))
+      .filter(w => w.length > 0);
+  }
+
+  function lightStem(w) {
+    if (w.length <= 3) return w;
+    if (w.endsWith('ies') && w.length > 4) return w.slice(0, -3) + 'y';
+    if (w.endsWith('ing') && w.length > 5) return w.slice(0, -3);
+    if (w.endsWith('tion') && w.length > 6) return w.slice(0, -4) + 't';
+    if (w.endsWith('ment') && w.length > 6) return w.slice(0, -4);
+    if (w.endsWith('ness') && w.length > 6) return w.slice(0, -4);
+    if (w.endsWith('ed') && w.length > 4) return w.slice(0, -2);
+    if (w.endsWith('es') && w.length > 4) return w.slice(0, -2);
+    if (w.endsWith('s') && !w.endsWith('ss') && w.length > 3) return w.slice(0, -1);
+    return w;
+  }
+
+  function tokenizeContent(text) {
+    return tokenizeRaw(text)
+      .filter(w => w.length > 1 && !STOPWORDS.has(w))
+      .map(lightStem);
+  }
+
+  function splitSentences(text) {
+    const cleaned = (text || '').replace(/\r/g, '').replace(/\n+/g, '. ').trim();
+    if (!cleaned) return [];
+    const parts = cleaned.match(/[^.!?]+[.!?]*/g) || [cleaned];
+    return parts.map(s => s.trim()).filter(s => s.length > 8);
+  }
+
+  function chunkText(text, maxChars = 420) {
+    const paras = (text || '').split(/\n{2,}/).map(p => p.trim()).filter(Boolean);
+    const chunks = [];
+    for (const p of paras) {
+      if (p.length <= maxChars) {
+        chunks.push(p);
+        continue;
+      }
+      const sents = splitSentences(p);
+      let buf = '';
+      for (const s of sents) {
+        if ((buf + ' ' + s).trim().length > maxChars && buf.length > 0) {
+          chunks.push(buf.trim());
+          // Slight overlap with previous sentence for continuity
+          buf = s;
+        } else {
+          buf = (buf + ' ' + s).trim();
+        }
+      }
+      if (buf.trim()) chunks.push(buf.trim());
+    }
+    return chunks;
+  }
+
+  /* =====================================================================
+     2. SAFE MATH EVALUATOR & UNIT CONVERTER (NO eval!)
+     ===================================================================== */
+  function safeEvalMath(expr) {
+    let s = expr.toLowerCase()
+      .replace(/\bpi\b/g, String(Math.PI))
+      .replace(/\be\b/g, String(Math.E))
+      .replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-')
+      .replace(/(\d+(?:\.\d+)?)\s*%\s*of\s*(\d+(?:\.\d+)?)/g, '($1/100*$2)')
+      .replace(/(\d+(?:\.\d+)?)\s*%/g, '($1/100)')
+      .replace(/\s+/g, '');
+
+    if (!/^[0-9+\-*/^().,a-z]+$/.test(s)) return null;
+
+    const tokens = [];
+    let i = 0;
+    while (i < s.length) {
+      const ch = s[i];
+      if (/[0-9.]/.test(ch)) {
+        let num = '';
+        while (i < s.length && /[0-9.]/.test(s[i])) num += s[i++];
+        const val = parseFloat(num);
+        if (Number.isNaN(val)) return null;
+        tokens.push({ t: 'num', v: val });
+      } else if (/[a-z]/.test(ch)) {
+        let fn = '';
+        while (i < s.length && /[a-z]/.test(s[i])) fn += s[i++];
+        if (!['sqrt','sin','cos','tan','log','ln','abs','floor','ceil','round'].includes(fn)) return null;
+        tokens.push({ t: 'fn', v: fn });
+      } else if ('+-*/^()'.includes(ch)) {
+        tokens.push({ t: 'op', v: ch });
+        i++;
+      } else {
+        return null;
+      }
+    }
+    if (!tokens.length) return null;
+
+    let pos = 0;
+    const peek = () => tokens[pos];
+    const eat = () => tokens[pos++];
+
+    function parseExpr() {
+      let left = parseTerm();
+      while (peek() && peek().t === 'op' && (peek().v === '+' || peek().v === '-')) {
+        const op = eat().v;
+        const right = parseTerm();
+        left = op === '+' ? left + right : left - right;
+      }
+      return left;
+    }
+    function parseTerm() {
+      let left = parsePow();
+      while (peek() && peek().t === 'op' && (peek().v === '*' || peek().v === '/')) {
+        const op = eat().v;
+        const right = parsePow();
+        if (op === '/' && right === 0) throw new Error('Division by zero');
+        left = op === '*' ? left * right : left / right;
+      }
+      return left;
+    }
+    function parsePow() {
+      let base = parseUnary();
+      if (peek() && peek().t === 'op' && peek().v === '^') {
+        eat();
+        base = Math.pow(base, parsePow());
+      }
+      return base;
+    }
+    function parseUnary() {
+      if (peek() && peek().t === 'op' && peek().v === '-') { eat(); return -parseUnary(); }
+      if (peek() && peek().t === 'op' && peek().v === '+') { eat(); return parseUnary(); }
+      return parsePrimary();
+    }
+    function parsePrimary() {
+      const tk = peek();
+      if (!tk) throw new Error('Unexpected end');
+      if (tk.t === 'num') { eat(); return tk.v; }
+      if (tk.t === 'fn') {
+        const fn = eat().v;
+        if (!peek() || peek().v !== '(') throw new Error('Expected (');
+        eat();
+        const arg = parseExpr();
+        if (!peek() || peek().v !== ')') throw new Error('Expected )');
+        eat();
+        switch (fn) {
+          case 'sqrt': return Math.sqrt(arg);
+          case 'sin': return Math.sin(arg);
+          case 'cos': return Math.cos(arg);
+          case 'tan': return Math.tan(arg);
+          case 'log': return Math.log10(arg);
+          case 'ln': return Math.log(arg);
+          case 'abs': return Math.abs(arg);
+          case 'floor': return Math.floor(arg);
+          case 'ceil': return Math.ceil(arg);
+          case 'round': return Math.round(arg);
+        }
+      }
+      if (tk.t === 'op' && tk.v === '(') {
+        eat();
+        const val = parseExpr();
+        if (!peek() || peek().v !== ')') throw new Error('Expected )');
+        eat();
+        return val;
+      }
+      throw new Error('Bad syntax');
+    }
+
+    try {
+      const res = parseExpr();
+      if (pos !== tokens.length || !Number.isFinite(res)) return null;
+      return res;
+    } catch {
+      return null;
+    }
+  }
+
+  function tryUnitConvert(text) {
+    const m = text.toLowerCase().match(/(?:convert\s+)?(-?\d+(?:\.\d+)?)\s*(°?c|°?f|celsius|fahrenheit|km|kilometers?|mi|miles?|kg|kilograms?|lb|lbs|pounds?|oz|ounces?|g|grams?|m|meters?|ft|feet|foot|in|inches?|cm|gal|gallons?|l|liters?)\s+(?:to|in|into)\s+(°?c|°?f|celsius|fahrenheit|km|kilometers?|mi|miles?|kg|kilograms?|lb|lbs|pounds?|oz|ounces?|g|grams?|m|meters?|ft|feet|foot|in|inches?|cm|gal|gallons?|l|liters?)\b/);
+    if (!m) return null;
+    const val = parseFloat(m[1]);
+    const norm = u => {
+      if (/^°?c|celsius$/.test(u)) return 'C';
+      if (/^°?f|fahrenheit$/.test(u)) return 'F';
+      if (/^km|kilometer/.test(u)) return 'km';
+      if (/^mi|mile/.test(u)) return 'mi';
+      if (/^kg|kilogram/.test(u)) return 'kg';
+      if (/^lb|pound/.test(u)) return 'lb';
+      if (/^oz|ounce/.test(u)) return 'oz';
+      if (/^g|gram/.test(u)) return 'g';
+      if (/^ft|feet|foot$/.test(u)) return 'ft';
+      if (/^in|inch/.test(u)) return 'in';
+      if (/^cm/.test(u)) return 'cm';
+      if (/^m|meter/.test(u)) return 'm';
+      if (/^gal|gallon/.test(u)) return 'gal';
+      if (/^l|liter/.test(u)) return 'L';
+      return u;
+    };
+    const from = norm(m[2]), to = norm(m[3]);
+    if (from === to) return `${val} ${from} = ${val} ${to}`;
+    // Temp
+    if (from === 'C' && to === 'F') return `${val}°C = ${(val * 9/5 + 32).toFixed(2)}°F`;
+    if (from === 'F' && to === 'C') return `${val}°F = ${((val - 32) * 5/9).toFixed(2)}°C`;
+    const groups = [
+      { km: 1000, mi: 1609.344, m: 1, ft: 0.3048, in: 0.0254, cm: 0.01 },
+      { kg: 1000, lb: 453.59237, oz: 28.349523, g: 1 },
+      { gal: 3.78541178, L: 1 }
+    ];
+    for (const g of groups) {
+      if (from in g && to in g) {
+        const out = val * g[from] / g[to];
+        return `${val} ${from} = ${Number(out.toPrecision(6))} ${to}`;
+      }
+    }
+    return null;
+  }
+
+  /* =====================================================================
+     3. TEXTRANK EXTRACTIVE SUMMARIZER
+     ===================================================================== */
+  function textRankSummarize(text, k = 3) {
+    const sents = splitSentences(text);
+    if (sents.length <= k) return sents.join(' ');
+    const vecs = sents.map(s => {
+      const counts = {};
+      for (const tok of tokenizeContent(s)) counts[tok] = (counts[tok] || 0) + 1;
+      return counts;
+    });
+    const sim = (a, b) => {
+      let dot = 0, na = 0, nb = 0;
+      for (const key in a) { na += a[key] * a[key]; if (b[key]) dot += a[key] * b[key]; }
+      for (const key in b) nb += b[key] * b[key];
+      if (!na || !nb) return 0;
+      return dot / (Math.sqrt(na) * Math.sqrt(nb));
+    };
+    const n = sents.length;
+    const mat = Array.from({ length: n }, () => new Array(n).fill(0));
+    for (let i = 0; i < n; i++) {
+      for (let j = i + 1; j < n; j++) {
+        const s = sim(vecs[i], vecs[j]);
+        mat[i][j] = s;
+        mat[j][i] = s;
+      }
+    }
+    let scores = new Array(n).fill(1 / n);
+    const d = 0.85;
+    for (let iter = 0; iter < 15; iter++) {
+      const next = new Array(n).fill((1 - d) / n);
+      for (let i = 0; i < n; i++) {
+        let sumW = 0;
+        for (let j = 0; j < n; j++) sumW += mat[i][j];
+        if (sumW > 0) {
+          for (let j = 0; j < n; j++) next[j] += d * scores[i] * (mat[i][j] / sumW);
+        }
+      }
+      scores = next;
+    }
+    const topIdx = scores
+      .map((sc, idx) => ({ sc, idx }))
+      .sort((a, b) => b.sc - a.sc)
+      .slice(0, k)
+      .sort((a, b) => a.idx - b.idx)
+      .map(x => x.idx);
+    return topIdx.map(i => sents[i]).join(' ');
+  }
+
+  /* =====================================================================
+     4. BRAIN STATE (PERSISTENT LOCAL AI ENGINE)
+     ===================================================================== */
+  function createEmptyBrain() {
+    return {
+      version: 1,
+      memories: [],         // { id, text, source, type, tokens, ts, scoreBoost, hits, concepts }
+      df: {},               // stem -> document frequency
+      vocab: {},            // raw word -> count
+      bigrams: {},          // "w1" -> { w2: count }
+      trigrams: {},         // "w1 w2" -> { w3: count }
+      concepts: {},         // concept -> { label, count, edges: { other: weight } }
+      intentCounts: {       // Online Naive Bayes intent classifier
+        question:   { _docs: 4, what: 2, who: 2, why: 2, how: 2, when: 1, where: 1, explain: 1, tell: 1, define: 1 },
+        teach:      { _docs: 4, remember: 3, learn: 3, note: 2, save: 2, know: 1, store: 1, means: 1 },
+        summarize:  { _docs: 2, summarize: 3, summary: 3, tldr: 2, shorten: 2, recap: 2 },
+        generate:   { _docs: 2, write: 2, generate: 3, draft: 2, compose: 2, story: 2, creative: 2 },
+        correction: { _docs: 2, wrong: 3, actually: 3, correction: 3, no: 1, incorrect: 3, instead: 2 }
+      },
+      totalUpdates: 0,
+      chat: [],
+      defaultSeeded: false,
+      wikiArticles: [],
+      settings: {
+        temp: 0.7,
+        threshold: 0.16,
+        autoLearn: true,
+        useWikipedia: true,
+        mode: 'balanced',
+        theme: 'dark'
+      }
+    };
+  }
+
+  let brain = loadBrain();
+  let activityLogs = [];
+
+  function logActivity(msg) {
+    const t = new Date().toLocaleTimeString([], { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    activityLogs.unshift(`[${t}] ${msg}`);
+    if (activityLogs.length > 80) activityLogs.pop();
+    const el = document.getElementById('activityLog');
+    if (el) el.textContent = activityLogs.join('\n');
+  }
+
+  function loadBrain() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.memories)) {
+          return Object.assign(createEmptyBrain(), parsed, {
+            settings: Object.assign(createEmptyBrain().settings, parsed.settings || {})
+          });
+        }
+      }
+    } catch (e) { /* storage unavailable */ }
+    return createEmptyBrain();
+  }
+
+  function saveBrain() {
+    try {
+      const safeChat = brain.chat.map(m => {
+        if (!m.media) return m;
+        return Object.assign({}, m, { media: m.media.map(x => ({ kind: x.kind, name: x.name, size: x.size })) });
+      });
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(Object.assign({}, brain, { chat: safeChat })));
+    } catch (e) {
+      logActivity('Warning: localStorage quota reached — brain kept in RAM.');
+    }
+  }
+
+
+  /* =====================================================================
+     4B. DEFAULT BUILT-IN KNOWLEDGE & WIKIPEDIA API ENGINE
+     ===================================================================== */
+  const DEFAULT_KNOWLEDGE = [
+    { source: 'Core: AI & ML', text: 'Artificial intelligence (AI) is the simulation of human-like intelligence in machines capable of learning, reasoning, and problem-solving. Machine learning is a subset of AI where systems improve their performance from data and feedback instead of relying only on explicitly hardcoded rules.' },
+    { source: 'Core: RAG & Vectors', text: 'Retrieval-Augmented Generation (RAG) combines information retrieval with language generation. When a question arrives, the system searches its memory using vector similarity (such as TF-IDF cosine similarity) or BM25 ranking, retrieves the most relevant passages, and synthesizes a grounded answer.' },
+    { source: 'Core: Neural Networks', text: 'Neural networks are computing models inspired by biological brains, made of connected layers of nodes called neurons. During training, the network adjusts connection weights to minimize prediction error using feedback signals such as gradient descent and backpropagation.' },
+    { source: 'Core: Computer Science', text: 'An algorithm is a finite, step-by-step procedure for solving a problem or performing a computation. Data structures such as arrays, hash maps, trees, and graphs organize information so algorithms can search, insert, and update data efficiently.' },
+    { source: 'Core: Web & Security', text: 'HTTP (Hypertext Transfer Protocol) is the protocol used by web browsers and servers to exchange data. HTTPS adds TLS encryption so communication stays private and protected against eavesdropping or tampering.' },
+    { source: 'Core: Biology', text: 'Photosynthesis is the process by which green plants, algae, and some bacteria convert sunlight, water, and carbon dioxide into glucose and oxygen. It occurs inside chloroplasts using the pigment chlorophyll.' },
+    { source: 'Core: Genetics', text: 'DNA (deoxyribonucleic acid) is the molecule that carries the genetic instructions for the development, functioning, growth, and reproduction of living organisms. It has a double-helix structure formed by pairs of nucleotide bases: adenine with thymine, and cytosine with guanine.' },
+    { source: 'Core: Physics', text: 'Gravity is the natural force of attraction between objects that have mass. On Earth, gravity accelerates falling objects at roughly 9.81 meters per second squared. Light travels in a vacuum at approximately 299,792 kilometers per second.' },
+    { source: 'Core: Chemistry', text: 'Atoms are the basic building blocks of matter, composed of a nucleus containing positively charged protons and neutral neutrons, surrounded by negatively charged electrons. Chemical bonds form when atoms share or transfer electrons.' },
+    { source: 'Core: Astronomy', text: 'The Solar System consists of the Sun and everything bound to it by gravity, including eight planets: Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus, and Neptune. Earth is the third planet from the Sun and completes one orbit in about 365.25 days.' },
+    { source: 'Core: Earth Science', text: 'The water cycle describes the continuous movement of water on, above, and below Earths surface through evaporation, condensation into clouds, precipitation as rain or snow, and collection in rivers, lakes, and oceans.' },
+    { source: 'Core: Mathematics', text: 'The Pythagorean theorem states that in a right triangle, the square of the hypotenuse equals the sum of the squares of the other two sides: a squared plus b squared equals c squared. A prime number is an integer greater than 1 with no positive divisors other than 1 and itself.' },
+    { source: 'Core: Scientific Method', text: 'The scientific method is an empirical process for acquiring knowledge: make an observation, form a testable hypothesis, run controlled experiments, analyze the resulting data, and refine or reject the hypothesis based on evidence.' },
+    { source: 'Core: History', text: 'The printing press, invented by Johannes Gutenberg in the mid-15th century, dramatically lowered the cost of producing books and accelerated the spread of knowledge during the Renaissance and Scientific Revolution.' },
+    { source: 'Core: Everyday Health', text: 'Balanced nutrition combines protein, complex carbohydrates, healthy fats, fiber, vitamins, and minerals. Regular sleep (typically 7 to 9 hours for most adults) supports memory consolidation, immune function, and focus.' },
+    { source: 'Core: Personal Finance', text: 'Compound interest is interest calculated on both the initial principal and the accumulated interest from previous periods. Over long time horizons, compounding causes savings and investments to grow exponentially.' },
+    { source: 'Core: Economics', text: 'Supply and demand is the core pricing mechanism in market economies. When demand exceeds supply, prices tend to rise; when supply exceeds demand, prices tend to fall toward equilibrium.' },
+    { source: 'Core: Psychology', text: 'Confirmation bias is the tendency to search for, interpret, and remember information in a way that confirms existing beliefs while giving less attention to contradictory evidence.' },
+    { source: 'Core: Logic', text: 'Occams razor is a problem-solving principle suggesting that when multiple hypotheses explain the same evidence equally well, the explanation requiring the fewest assumptions is usually preferred.' },
+    { source: 'Core: Geography', text: 'Earth has seven continents: Africa, Antarctica, Asia, Europe, North America, South America, and Oceania. The Pacific Ocean is the largest and deepest ocean on Earth.' },
+    { source: 'Core: Space', text: 'A black hole is a region of spacetime where gravity is so strong that nothing, including light, can escape past its event horizon. Supermassive black holes lie at the centers of most large galaxies, including the Milky Way.' },
+    { source: 'Core: Computing', text: 'RAM (Random Access Memory) provides fast, temporary working memory for active programs, while SSDs and hard drives provide persistent long-term storage that retains data when power is off.' },
+    { source: 'Core: Networking', text: 'DNS (Domain Name System) translates human-readable domain names like example.com into numeric IP addresses that computers use to route traffic across the internet.' },
+    { source: 'Core: Cryptography', text: 'Public-key cryptography uses a mathematically linked key pair: a public key anyone can use to encrypt messages or verify signatures, and a private key kept secret by the owner.' },
+    { source: 'Core: Cinema', text: 'Classic and critically acclaimed films frequently studied in cinema history include The Godfather (1972), The Shawshank Redemption (1994), Pulp Fiction (1994), The Dark Knight (2008), Inception (2010), Parasite (2019), and Spirited Away (2001). Ask for any movie rating to look up live details.' },
+    { source: 'Core: Television', text: 'Notable drama and comedy television series include Breaking Bad, Better Call Saul, The Wire, The Sopranos, Game of Thrones, Stranger Things, Succession, The Office, and Chernobyl. Ask for any show rating to pull live TVmaze scores.' },
+    { source: 'Core: Anime', text: 'Widely acclaimed anime series include Fullmetal Alchemist: Brotherhood, Attack on Titan, Death Note, Cowboy Bebop, Steins;Gate, Hunter x Hunter, Vinland Saga, Jujutsu Kaisen, Demon Slayer, and Frieren: Beyond Journeys End. Ask for any anime rating to fetch live MyAnimeList and AniList scores.' },
+    { source: 'Core: Gaming', text: 'Major critically acclaimed video games span action RPGs, open worlds, and indie classics, including Elden Ring, The Witcher 3: Wild Hunt, Red Dead Redemption 2, Baldurs Gate 3, Portal 2, Hollow Knight, and The Legend of Zelda: Breath of the Wild.' },
+    { source: 'Core: Music', text: 'Modern music spans rock, hip-hop, pop, electronic, jazz, R&B, classical, and indie genres. Music theory organizes sound through melody, harmony, rhythm, tempo, and dynamics built on scales and chord progressions.' },
+    { source: 'Core: Literature', text: 'Influential works of world literature and sci-fi/fantasy include 1984 by George Orwell, Dune by Frank Herbert, The Lord of the Rings by J. R. R. Tolkien, To Kill a Mockingbird by Harper Lee, Pride and Prejudice by Jane Austen, and The Great Gatsby by F. Scott Fitzgerald.' },
+    { source: 'Core: Physics (Thermodynamics)', text: 'The laws of thermodynamics govern energy and heat. The first law states energy is conserved and cannot be created or destroyed; the second law states entropy in an isolated system tends to increase over time.' },
+    { source: 'Core: Quantum', text: 'Quantum mechanics describes physics at atomic and subatomic scales, where particles exhibit wave-particle duality, discrete energy levels, superposition, and entanglement.' },
+    { source: 'Core: World History', text: 'The Industrial Revolution began in Great Britain in the late 18th century, transforming economies from agrarian handcraft to mechanized factory production powered by steam and later electricity.' },
+    { source: 'Core: Productivity', text: 'Spaced repetition improves long-term memory retention by reviewing information at progressively increasing intervals right before forgetting occurs. Active recall testing is more effective than passive re-reading.' },
+    { source: 'Core: Climate', text: 'The greenhouse effect occurs when gases in Earths atmosphere—such as water vapor, carbon dioxide, and methane—trap outgoing infrared radiation, keeping the planet warmer than it would otherwise be.' },
+    { source: 'Core: Languages', text: 'The most widely spoken languages globally by total speakers include English, Mandarin Chinese, Hindi, Spanish, French, Modern Standard Arabic, Bengali, Portuguese, Russian, and Urdu.' },
+    { source: 'Core: Software', text: 'Git is a distributed version control system that tracks changes in source code, allowing developers to create branches, collaborate asynchronously, review diffs, and revert mistakes safely.' }
+  ];
+
+  function seedDefaultKnowledge(force = false) {
+    if (!force && brain.defaultSeeded) return 0;
+    let added = 0;
+    for (const item of DEFAULT_KNOWLEDGE) {
+      const m = addMemory(item.text, item.source, 'doc', 0.04);
+      if (m) added++;
+    }
+    brain.defaultSeeded = true;
+    brain.defaultSeedVersion = 2;
+    saveBrain();
+    updateSidebarStats();
+    return added;
+  }
+
+  async function wikiSearch(query, limit = 5) {
+    const q = encodeURIComponent(query.trim());
+    // Primary: MediaWiki Search API
+    try {
+      const url = `https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${q}&srlimit=${limit}&utf8=1&format=json&origin=*`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`Wikipedia HTTP ${res.status}`);
+      const data = await res.json();
+      const list = (data && data.query && data.query.search) || [];
+      if (list.length) {
+        return list.map(item => ({
+          title: item.title,
+          snippet: (item.snippet || '').replace(/<[^>]+>/g, ''),
+          url: `https://en.wikipedia.org/wiki/${encodeURIComponent(item.title.replace(/ /g, '_'))}`
+        }));
+      }
+    } catch (primaryErr) {
+      logActivity(`Wiki primary search failed (${primaryErr.message}), trying OpenSearch fallback...`);
+    }
+    // Fallback: OpenSearch API
+    try {
+      const osUrl = `https://en.wikipedia.org/w/api.php?action=opensearch&search=${q}&limit=${limit}&namespace=0&format=json&origin=*`;
+      const res2 = await fetch(osUrl);
+      if (res2.ok) {
+        const arr = await res2.json();
+        const titles = arr[1] || [], descs = arr[2] || [], urls = arr[3] || [];
+        if (titles.length) {
+          return titles.map((title, i) => ({
+            title,
+            snippet: descs[i] || 'Wikipedia article',
+            url: urls[i] || `https://en.wikipedia.org/wiki/${encodeURIComponent(title.replace(/ /g, '_'))}`
+          }));
+        }
+      }
+    } catch (fallbackErr) {
+      logActivity(`Wiki OpenSearch fallback failed (${fallbackErr.message}), trying REST summary...`);
+    }
+    // Final fallback: direct REST v1 summary lookup by title
+    const restTitle = encodeURIComponent(query.trim().replace(/\s+/g, '_'));
+    const restRes = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${restTitle}`);
+    if (!restRes.ok) throw new Error(`Wikipedia unreachable or no match (HTTP ${restRes.status})`);
+    const d = await restRes.json();
+    if (!d || !d.extract) throw new Error('No readable summary returned.');
+    return [{
+      title: d.title || query.trim(),
+      snippet: d.extract.slice(0, 180),
+      url: (d.content_urls && d.content_urls.desktop && d.content_urls.desktop.page) || `https://en.wikipedia.org/wiki/${restTitle}`
+    }];
+  }
+
+  async function wikiFetchExtract(title, mode = 'intro') {
+    const t = encodeURIComponent(title.trim());
+    // Primary: MediaWiki extracts API
+    try {
+      const introParam = mode === 'full' ? '' : '&exintro=1';
+      const url = `https://en.wikipedia.org/w/api.php?action=query&prop=extracts${introParam}&explaintext=1&redirects=1&titles=${t}&format=json&origin=*`;
+      const res = await fetch(url);
+      if (res.ok) {
+        const data = await res.json();
+        const pages = (data && data.query && data.query.pages) || {};
+        const page = Object.values(pages)[0];
+        if (page && page.missing === undefined && page.extract && page.extract.trim()) {
+          const canonicalTitle = page.title || title;
+          return {
+            title: canonicalTitle,
+            text: page.extract.trim(),
+            url: `https://en.wikipedia.org/wiki/${encodeURIComponent(canonicalTitle.replace(/ /g, '_'))}`
+          };
+        }
+      }
+    } catch (e) {
+      logActivity(`Wiki extract API failed (${e.message}), trying REST summary fallback...`);
+    }
+    // Fallback: REST v1 summary endpoint (works cleanly in browsers & supports CORS)
+    const restTitle = encodeURIComponent(title.trim().replace(/\s+/g, '_'));
+    const restRes = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${restTitle}`);
+    if (!restRes.ok) return null;
+    const d = await restRes.json();
+    if (!d || !d.extract) return null;
+    const canonicalTitle = d.title || title;
+    return {
+      title: canonicalTitle,
+      text: d.extract.trim(),
+      url: (d.content_urls && d.content_urls.desktop && d.content_urls.desktop.page) || `https://en.wikipedia.org/wiki/${encodeURIComponent(canonicalTitle.replace(/ /g, '_'))}`
+    };
+  }
+
+  async function trainFromWikipediaTitle(title, mode = 'intro') {
+    const article = await wikiFetchExtract(title, mode);
+    if (!article) throw new Error(`No readable Wikipedia article found for "${title}".`);
+    // Cap full extract to keep localStorage fast & healthy
+    const trimmed = mode === 'full' ? article.text.slice(0, 6500) : article.text.slice(0, 2600);
+    const chunks = chunkText(trimmed, 420);
+    const memIds = [];
+    for (const c of chunks) {
+      const m = addMemory(c, `Wikipedia: ${article.title}`, 'wiki', 0.08);
+      if (m) memIds.push(m.id);
+    }
+    if (!brain.wikiArticles) brain.wikiArticles = [];
+    if (!brain.wikiArticles.includes(article.title)) brain.wikiArticles.push(article.title);
+    saveBrain();
+    updateSidebarStats();
+    logActivity(`WIKI TRAIN "${article.title}" -> ${chunks.length} chunks learned (${mode})`);
+    return { title: article.title, url: article.url, chunks: chunks.length, memIds, text: trimmed };
+  }
+
+
+  /* =====================================================================
+     4C. ADDITIONAL EXTERNAL KNOWLEDGE SOURCES (FREE PUBLIC CORS APIS)
+     ===================================================================== */
+  async function searchAnimeJikan(query, limit = 5) {
+    const q = encodeURIComponent(query.trim());
+    const res = await fetch(`https://api.jikan.moe/v4/anime?q=${q}&limit=${limit}&sfw=true`);
+    if (!res.ok) throw new Error(`Jikan HTTP ${res.status}`);
+    const data = await res.json();
+    const list = (data && data.data) || [];
+    return list.map(a => {
+      const title = a.title_english || a.title || 'Unknown Anime';
+      const score = a.score ? `${a.score}/10` : 'Unrated';
+      const rank = a.rank ? `Rank #${a.rank}` : '';
+      const eps = a.episodes ? `${a.episodes} eps` : 'Ongoing/Unknown';
+      const year = a.year || (a.aired && a.aired.prop && a.aired.prop.from && a.aired.prop.from.year) || '';
+      const genres = (a.genres || []).map(g => g.name).join(', ');
+      const syn = (a.synopsis || 'No synopsis available.').replace(/\[Written by MAL Rewrite\]/gi, '').trim();
+      const summaryText = `${title}${year ? ' (' + year + ')' : ''} — Anime Rating: ${score}${rank ? ' (' + rank + ')' : ''}, ${eps}, Status: ${a.status || 'Unknown'}${genres ? ', Genres: ' + genres : ''}. ${syn}`;
+      return {
+        sourceName: 'Anime (MAL)',
+        title,
+        meta: `MAL ${score} · ${eps}`,
+        snippet: syn.slice(0, 180),
+        fullText: summaryText,
+        url: a.url || `https://myanimelist.net/anime/${a.mal_id}`
+      };
+    });
+  }
+
+  async function searchShowsTVmaze(query, limit = 5) {
+    const q = encodeURIComponent(query.trim());
+    const res = await fetch(`https://api.tvmaze.com/search/shows?q=${q}`);
+    if (!res.ok) throw new Error(`TVmaze HTTP ${res.status}`);
+    const data = await res.json();
+    return (data || []).slice(0, limit).map(entry => {
+      const sh = entry.show || {};
+      const title = sh.name || 'Unknown Show';
+      const rating = sh.rating && sh.rating.average ? `${sh.rating.average}/10` : 'Unrated';
+      const year = sh.premiered ? sh.premiered.slice(0, 4) : '';
+      const net = (sh.network && sh.network.name) || (sh.webChannel && sh.webChannel.name) || '';
+      const country = (sh.network && sh.network.country && sh.network.country.code) || (sh.webChannel && sh.webChannel.country && sh.webChannel.country.code) || '';
+      const showType = sh.type || 'Scripted';
+      const genres = (sh.genres || []).join(', ');
+      const isAnime = country === 'JP' && /animation|anime/i.test(showType + ' ' + genres);
+      const labelType = isAnime ? 'Anime (Japanese)' : (/animation/i.test(showType) ? 'Animated TV Series (Not Anime)' : 'TV Show');
+      const syn = (sh.summary || 'No summary available.').replace(/<[^>]+>/g, '').trim();
+      const summaryText = `[${labelType}] ${title}${year ? ' (' + year + ')' : ''} — Rating: ${rating}${net ? ', Network: ' + net : ''}${country ? ' (' + country + ')' : ''}, Status: ${sh.status || 'Unknown'}${genres ? ', Genres: ' + genres : ''}. ${syn}`;
+      return {
+        sourceName: 'TVmaze',
+        title,
+        country,
+        showType,
+        isAnime,
+        labelType,
+        rating,
+        meta: `${labelType} · ${rating}${net ? ' · ' + net : ''}`,
+        snippet: syn.slice(0, 180),
+        fullText: summaryText,
+        url: sh.url || `https://www.tvmaze.com/shows/${sh.id}`
+      };
+    });
+  }
+
+  async function searchMusicItunes(query, limit = 5) {
+    const q = encodeURIComponent(query.trim());
+    const res = await fetch(`https://itunes.apple.com/search?term=${q}&media=music&limit=${limit}`);
+    if (!res.ok) throw new Error(`iTunes HTTP ${res.status}`);
+    const data = await res.json();
+    return ((data && data.results) || []).map(item => {
+      const title = item.trackName ? `${item.trackName} — ${item.artistName}` : (item.collectionName || item.artistName || 'Unknown');
+      const album = item.collectionName ? `Album: ${item.collectionName}` : '';
+      const year = item.releaseDate ? item.releaseDate.slice(0, 4) : '';
+      const genre = item.primaryGenreName || '';
+      const dur = item.trackTimeMillis ? `${Math.floor(item.trackTimeMillis / 60000)}:${String(Math.floor((item.trackTimeMillis % 60000) / 1000)).padStart(2, '0')}` : '';
+      const fullText = `${title}${year ? ' (' + year + ')' : ''}${genre ? ' · Genre: ' + genre : ''}${album ? ' · ' + album : ''}${dur ? ' · Length: ' + dur : ''}.`;
+      return {
+        sourceName: 'iTunes Music',
+        title,
+        meta: `${genre || 'Music'}${year ? ' · ' + year : ''}`,
+        snippet: fullText,
+        fullText,
+        url: item.trackViewUrl || item.collectionViewUrl || item.artistViewUrl || 'https://music.apple.com'
+      };
+    });
+  }
+
+  async function searchBooksOpenLibrary(query, limit = 5) {
+    const q = encodeURIComponent(query.trim());
+    const res = await fetch(`https://openlibrary.org/search.json?q=${q}&limit=${limit}`);
+    if (!res.ok) throw new Error(`Open Library HTTP ${res.status}`);
+    const data = await res.json();
+    return ((data && data.docs) || []).slice(0, limit).map(d => {
+      const title = d.title || 'Unknown Book';
+      const author = (d.author_name || []).slice(0, 2).join(', ') || 'Unknown Author';
+      const year = d.first_publish_year || '';
+      const rating = d.ratings_average ? `${Number(d.ratings_average).toFixed(2)}/5` : 'Unrated';
+      const subjects = (d.subject || []).slice(0, 5).join(', ');
+      const fullText = `Book: ${title} by ${author}${year ? ' (' + year + ')' : ''} — Rating: ${rating}${subjects ? '. Subjects: ' + subjects : ''}.`;
+      return {
+        sourceName: 'Open Library',
+        title: `${title} (${author})`,
+        meta: `${rating}${year ? ' · ' + year : ''}`,
+        snippet: fullText,
+        fullText,
+        url: d.key ? `https://openlibrary.org${d.key}` : 'https://openlibrary.org'
+      };
+    });
+  }
+
+  async function searchDictionary(word) {
+    const w = encodeURIComponent(word.trim().split(/\s+/)[0]);
+    const res = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${w}`);
+    if (!res.ok) throw new Error(`Dictionary HTTP ${res.status}`);
+    const data = await res.json();
+    if (!Array.isArray(data) || !data.length) throw new Error('No definition found.');
+    const entry = data[0];
+    const lines = [];
+    for (const m of (entry.meanings || []).slice(0, 3)) {
+      const def = m.definitions && m.definitions[0];
+      if (def) {
+        lines.push(`${m.partOfSpeech}: ${def.definition}${def.example ? ' Example: "' + def.example + '"' : ''}`);
+      }
+    }
+    const fullText = `${entry.word}${entry.phonetic ? ' ' + entry.phonetic : ''} — ${lines.join(' ')}`;
+    return [{
+      sourceName: 'Dictionary',
+      title: `${entry.word}${entry.phonetic ? ' (' + entry.phonetic + ')' : ''}`,
+      meta: `${(entry.meanings || []).length} parts of speech`,
+      snippet: lines[0] || fullText,
+      fullText,
+      url: `https://en.wiktionary.org/wiki/${encodeURIComponent(entry.word)}`
+    }];
+  }
+
+  async function searchDuckDuckGo(query) {
+    const q = encodeURIComponent(query.trim());
+    const res = await fetch(`https://api.duckduckgo.com/?q=${q}&format=json&no_html=1&skip_disambig=1`);
+    if (!res.ok) throw new Error(`DDG HTTP ${res.status}`);
+    const data = await res.json();
+    const results = [];
+    if (data.AbstractText) {
+      results.push({
+        sourceName: 'DuckDuckGo',
+        title: data.Heading || query.trim(),
+        meta: data.AbstractSource || 'Instant Answer',
+        snippet: data.AbstractText.slice(0, 180),
+        fullText: `${data.Heading || query.trim()}: ${data.AbstractText}`,
+        url: data.AbstractURL || `https://duckduckgo.com/?q=${q}`
+      });
+    }
+    const rel = (data.RelatedTopics || []).filter(t => t && t.Text && t.FirstURL).slice(0, 4);
+    for (const r of rel) {
+      results.push({
+        sourceName: 'DuckDuckGo',
+        title: r.Text.split(' - ')[0].slice(0, 60),
+        meta: 'Related Topic',
+        snippet: r.Text.slice(0, 180),
+        fullText: r.Text,
+        url: r.FirstURL
+      });
+    }
+    if (!results.length) throw new Error('No instant answer found — try Wikipedia.');
+    return results;
+  }
+
+
+  async function searchAnimeAniList(query, limit = 3) {
+    const gql = `query ($search: String, $perPage: Int) {
+      Page(perPage: $perPage) {
+        media(search: $search, type: ANIME, sort: POPULARITY_DESC) {
+          id title { romaji english } averageScore episodes status seasonYear genres siteUrl description(asHtml: false)
+        }
+      }
+    }`;
+    const res = await fetch('https://graphql.anilist.co', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({ query: gql, variables: { search: query.trim(), perPage: limit } })
+    });
+    if (!res.ok) throw new Error(`AniList HTTP ${res.status}`);
+    const data = await res.json();
+    const list = (data && data.data && data.data.Page && data.data.Page.media) || [];
+    return list.map(a => {
+      const title = (a.title && (a.title.english || a.title.romaji)) || 'Unknown Anime';
+      const score = a.averageScore ? `${a.averageScore}%` : 'Unrated';
+      const eps = a.episodes ? `${a.episodes} eps` : 'Ongoing/Unknown';
+      const genres = (a.genres || []).join(', ');
+      const desc = (a.description || '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+      const fullText = `${title}${a.seasonYear ? ' (' + a.seasonYear + ')' : ''} — AniList Score: ${score}, ${eps}, Status: ${a.status || 'Unknown'}${genres ? ', Genres: ' + genres : ''}. ${desc}`;
+      return {
+        sourceName: 'AniList',
+        title,
+        meta: `AniList ${score} · ${eps}`,
+        snippet: desc.slice(0, 180),
+        fullText,
+        url: a.siteUrl || `https://anilist.co/anime/${a.id}`
+      };
+    });
+  }
+
+  async function searchMoviesItunes(query, limit = 5) {
+    const q = encodeURIComponent(query.trim());
+    const res = await fetch(`https://itunes.apple.com/search?term=${q}&media=movie&limit=${limit}`);
+    if (!res.ok) throw new Error(`Movies HTTP ${res.status}`);
+    const data = await res.json();
+    const list = (data && data.results) || [];
+    return list.map(m => {
+      const title = m.trackName || 'Unknown Movie';
+      const year = m.releaseDate ? m.releaseDate.slice(0, 4) : '';
+      const dir = m.artistName ? `Director: ${m.artistName}` : '';
+      const genre = m.primaryGenreName || '';
+      const advisory = m.contentAdvisoryRating || '';
+      const mins = m.trackTimeMillis ? `${Math.round(m.trackTimeMillis / 60000)} min` : '';
+      const desc = (m.longDescription || m.shortDescription || 'No synopsis available.').trim();
+      const fullText = `${title}${year ? ' (' + year + ')' : ''}${advisory ? ' [' + advisory + ']' : ''}${genre ? ' · ' + genre : ''}${mins ? ' · ' + mins : ''}${dir ? ' · ' + dir : ''}. ${desc}`;
+      return {
+        sourceName: 'Movie (iTunes)',
+        title,
+        meta: `${advisory || 'Movie'}${year ? ' · ' + year : ''}${mins ? ' · ' + mins : ''}`,
+        snippet: desc.slice(0, 180),
+        fullText,
+        url: m.trackViewUrl || 'https://tv.apple.com'
+      };
+    });
+  }
+
+  async function searchGamesCheapShark(query, limit = 5) {
+    const q = encodeURIComponent(query.trim());
+    const res = await fetch(`https://www.cheapshark.com/api/1.0/deals?title=${q}&pageSize=${limit}`);
+    if (!res.ok) throw new Error(`Games HTTP ${res.status}`);
+    const data = await res.json();
+    const seen = new Set();
+    const out = [];
+    for (const g of (data || [])) {
+      if (!g || !g.title || seen.has(g.title.toLowerCase())) continue;
+      seen.add(g.title.toLowerCase());
+      const meta = g.metacriticScore && g.metacriticScore !== '0' ? `Metacritic ${g.metacriticScore}/100` : '';
+      const steam = g.steamRatingPercent && g.steamRatingPercent !== '0' ? `Steam ${g.steamRatingPercent}% (${g.steamRatingText || 'Rated'})` : '';
+      const ratingStr = [meta, steam].filter(Boolean).join(' · ') || 'No rating listed';
+      const price = g.normalPrice ? `Normal price: $${g.normalPrice}` : '';
+      const fullText = `Video Game: ${g.title} — ${ratingStr}${price ? ' · ' + price : ''}.`;
+      out.push({
+        sourceName: 'Games (Metacritic/Steam)',
+        title: g.title,
+        meta: [meta, steam].filter(Boolean).join(' | ') || 'Game',
+        snippet: fullText,
+        fullText,
+        url: g.metacriticLink ? `https://www.metacritic.com${g.metacriticLink}` : (g.steamAppID ? `https://store.steampowered.com/app/${g.steamAppID}` : 'https://www.cheapshark.com')
+      });
+    }
+    return out;
+  }
+
+  async function searchExternalSource(source, query, limit = 5) {
+    switch (source) {
+      case 'anime': {
+        // Combine MAL (Jikan) + AniList when available
+        let mal = [], ani = [];
+        try { mal = await searchAnimeJikan(query, limit); } catch {}
+        try { ani = await searchAnimeAniList(query, Math.min(3, limit)); } catch {}
+        if (mal.length && ani.length) {
+          mal[0].meta += ` | ${ani[0].meta}`;
+          mal[0].fullText += ` (Also on AniList: ${ani[0].meta})`;
+          return mal;
+        }
+        return mal.length ? mal : ani;
+      }
+      case 'shows': return searchShowsTVmaze(query, limit);
+      case 'movies': return searchMoviesItunes(query, limit);
+      case 'games': return searchGamesCheapShark(query, limit);
+      case 'music': return searchMusicItunes(query, limit);
+      case 'books': return searchBooksOpenLibrary(query, limit);
+      case 'dictionary': return searchDictionary(query);
+      case 'general': return searchDuckDuckGo(query);
+      case 'wikipedia':
+      default: {
+        const hits = await wikiSearch(query, limit);
+        return hits.map(h => ({
+          sourceName: 'Wikipedia',
+          title: h.title,
+          meta: 'Encyclopedia',
+          snippet: h.snippet,
+          fullText: null, // fetched on train
+          url: h.url
+        }));
+      }
+    }
+  }
+
+
+
+  function titleMatchScore(query, candidateTitle) {
+    const q = (query || '').toLowerCase().replace(/[^a-z0-9\s]/g, '').trim();
+    const c = (candidateTitle || '').toLowerCase().replace(/[^a-z0-9\s]/g, '').trim();
+    if (!q || !c) return 0;
+    if (c === q) return 1.0;
+    if (c.startsWith(q) || q.startsWith(c)) return 0.88;
+    if (c.includes(q)) return 0.78;
+    const qt = new Set(q.split(/\s+/).filter(Boolean));
+    const ct = new Set(c.split(/\s+/).filter(Boolean));
+    let hit = 0;
+    for (const w of qt) if (ct.has(w)) hit++;
+    return qt.size ? (hit / qt.size) * 0.7 : 0;
+  }
+
+  async function smartMediaLookup(query, hintSource) {
+    const traceNotes = [];
+    const [tvRes, malRes, movRes, wikiRes] = await Promise.allSettled([
+      searchShowsTVmaze(query, 3),
+      searchAnimeJikan(query, 3),
+      searchMoviesItunes(query, 3),
+      wikiFetchExtract(query, 'intro')
+    ]);
+
+    const tvTop = tvRes.status === 'fulfilled' && tvRes.value.length ? tvRes.value[0] : null;
+    const malTop = malRes.status === 'fulfilled' && malRes.value.length ? malRes.value[0] : null;
+    const movTop = movRes.status === 'fulfilled' && movRes.value.length ? movRes.value[0] : null;
+    const wiki = wikiRes.status === 'fulfilled' && wikiRes.value ? wikiRes.value : null;
+
+    const wikiLow = wiki ? (wiki.text || '').toLowerCase() : '';
+    const tvScore = tvTop ? titleMatchScore(query, tvTop.title) : 0;
+    const malScore = malTop ? titleMatchScore(query, malTop.title) : 0;
+    const movScore = movTop ? titleMatchScore(query, movTop.title) : 0;
+
+    const wikiSaysAnime = /\bjapanese (?:manga|anime|animated)|anime (?:series|television series|film)\b/.test(wikiLow);
+    const wikiSaysWesternAnim = /\b(?:danish|american|canadian|british|french|australian)[^.]{0,60}animated\b/.test(wikiLow);
+    const wikiSaysMovie = /\b(?:feature film|theatrical film|is a \d{4} [a-z\-]+ film)\b/.test(wikiLow);
+    const wikiSaysTv = /\b(?:television series|tv series|animated series|sitcom)\b/.test(wikiLow);
+
+    traceNotes.push(`Disambig -> tv=${tvScore.toFixed(2)}(${tvTop ? tvTop.country || '?' : 'none'}), mal=${malScore.toFixed(2)}, mov=${movScore.toFixed(2)}, wikiAnime=${wikiSaysAnime}, wikiWestAnim=${wikiSaysWesternAnim}, wikiMovie=${wikiSaysMovie}`);
+
+    // Rule 1: Non-Japanese animated series (e.g., Ninjago, Avatar, Arcane) -> NEVER anime
+    if ((tvTop && tvScore >= 0.72 && !tvTop.isAnime && /animation/i.test(tvTop.showType)) || (wikiSaysWesternAnim && !wikiSaysAnime)) {
+      const base = tvTop ? tvTop.fullText : (wiki ? `[Animated TV Series (Not Anime)] ${wiki.title}: ${textRankSummarize(wiki.text, 2)}` : '');
+      const clarify = ` Classification: "${tvTop ? tvTop.title : (wiki ? wiki.title : query)}" is a non-Japanese animated TV series, NOT an anime.`;
+      return {
+        label: tvTop ? `TVmaze: ${tvTop.title}` : `Wikipedia: ${wiki.title}`,
+        url: tvTop ? tvTop.url : wiki.url,
+        text: base + clarify,
+        traceNotes: [...traceNotes, 'Classified as Animated TV Series (Non-Anime)']
+      };
+    }
+
+    // Rule 2: Verified Japanese Anime
+    if (malTop && ((wikiSaysAnime && malScore >= 0.55) || (malScore >= 0.85 && (!tvTop || tvTop.isAnime) && !wikiSaysMovie && !wikiSaysWesternAnim))) {
+      let aniNote = '';
+      try {
+        const ani = await searchAnimeAniList(query, 1);
+        if (ani.length && titleMatchScore(query, ani[0].title) >= 0.7) {
+          aniNote = ` (Also on AniList: ${ani[0].meta})`;
+        }
+      } catch {}
+      return {
+        label: `Anime (MAL): ${malTop.title}`,
+        url: malTop.url,
+        text: `[Anime — Japanese Animation] ${malTop.fullText}${aniNote}`,
+        traceNotes: [...traceNotes, 'Classified as Anime (Japanese Animation)']
+      };
+    }
+
+    // Rule 3: Feature Movie
+    if (movTop && ((wikiSaysMovie && !wikiSaysTv) || (hintSource === 'movies' && movScore >= 0.72 && !wikiSaysTv))) {
+      return {
+        label: `Movie: ${movTop.title}`,
+        url: movTop.url,
+        text: `[Movie] ${movTop.fullText}`,
+        traceNotes: [...traceNotes, 'Classified as Movie']
+      };
+    }
+
+    // Rule 4: TV Show
+    if (tvTop && tvScore >= 0.65 && (!wikiSaysMovie || wikiSaysTv)) {
+      return {
+        label: `TVmaze: ${tvTop.title}`,
+        url: tvTop.url,
+        text: tvTop.fullText,
+        traceNotes: [...traceNotes, `Classified as ${tvTop.labelType}`]
+      };
+    }
+
+    // Rule 5: Wikipedia fallback
+    if (wiki) {
+      return {
+        label: `Wikipedia: ${wiki.title}`,
+        url: wiki.url,
+        text: textRankSummarize(wiki.text, 3),
+        traceNotes: [...traceNotes, 'Resolved via Wikipedia summary']
+      };
+    }
+
+    if (movTop) return { label: `Movie: ${movTop.title}`, url: movTop.url, text: `[Movie] ${movTop.fullText}`, traceNotes };
+    if (tvTop) return { label: `TVmaze: ${tvTop.title}`, url: tvTop.url, text: tvTop.fullText, traceNotes };
+    if (malTop) return { label: `Anime (MAL): ${malTop.title}`, url: malTop.url, text: `[Anime] ${malTop.fullText}`, traceNotes };
+    return null;
+  }
+
+  /* =====================================================================
+     4D. AUTOMATIC NATURAL-LANGUAGE SOURCE ROUTER
+     ===================================================================== */
+  function detectBestSource(text) {
+    const low = (text || '').toLowerCase();
+    // Dictionary definitions
+    if (/\b(what does .+ mean|meaning of|definition of|how do you define|synonym of)\b/.test(low) || /^define\s+/.test(low)) {
+      return 'dictionary';
+    }
+    // Anime / Manga (Jikan / MyAnimeList)
+    if (/\b(anime|manga|myanimelist|\bmal\b|isekai|shonen|seinen|shojo|crunchyroll|ova|subbed|dubbed)\b/.test(low)) {
+      return 'anime';
+    }
+    // Books / Literature (Open Library)
+    if (/\b(book|novel|who wrote|author of|goodreads|isbn|hardcover|paperback|literature)\b/.test(low)) {
+      return 'books';
+    }
+    // Music (iTunes)
+    if (/\b(song|music|album|artist|band|singer|who sang|who sings|who performs|tracklist|discography|spotify|billboard|single by)\b/.test(low)) {
+      return 'music';
+    }
+    // Video Games (CheapShark Metacritic + Steam rating %)
+    if (/\b(video game|game|steam|metacritic|ps5|playstation|xbox|nintendo|switch|rpg|fps|indie game|esports)\b/.test(low)) {
+      return 'games';
+    }
+    // Movies (iTunes Movies + Wikipedia rating fallback)
+    if (/\b(movie|film|cinema|director|box office|oscar|academy award|theatrical|feature film)\b/.test(low)) {
+      return 'movies';
+    }
+    // TV Shows & Ratings (TVmaze -> Movies/Wiki fallback)
+    if (/\b(tv show|television|series|show|sitcom|season \d|episodes? of|netflix|hbo|disney\+|hulu|prime video|imdb|rotten tomatoes|rating for|rating of|how good is|watch)\b/.test(low)) {
+      return 'shows';
+    }
+    // Pop Culture / Slang / General (DuckDuckGo -> Wikipedia fallback)
+    if (/\b(pop culture|slang|meme|trending|viral|internet culture)\b/.test(low)) {
+      return 'general';
+    }
+    // Default encyclopedia knowledge
+    return 'wikipedia';
+  }
+
+  function extractSearchQuery(text, source) {
+    let q = (text || '').trim().replace(/[?!.,]+$/g, '');
+    if (source === 'dictionary') {
+      const m = q.match(/what does\s+(.+?)\s+mean/i) || q.match(/(?:meaning|definition|synonym)\s+of\s+(.+)/i) || q.match(/^define\s+(.+)/i);
+      if (m) return m[1].replace(/["']/g, '').trim();
+    }
+    q = q
+      .replace(/^(what is the rating (?:of|for)|what are the ratings (?:of|for)|what's the rating (?:of|for)|how good is|how is|rate|tell me about|who sang|who sings|who wrote|who made|who created|who is|who was|what is|what are|what was|where is|when was|when did|why is|why do|how does|how do|explain|define|find info on|look up|search for)\s+/i, '')
+      .replace(/\b(the anime|anime|the manga|manga|the tv show|tv show|the show|show|the series|series|the movie|movie|the film|film|the book|book|the novel|novel|the song|song|the album|album|rating|ratings|score|reviews?|on netflix|on hbo|on crunchyroll|on spotify|on mal|mean|meaning)\b/gi, ' ')
+      .replace(/^\s*(a|an|the|of|for|about)\s+/i, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+    return q.length >= 2 ? q : text.replace(/[?!.,]/g, ' ').trim();
+  }
+
+
+  /* =====================================================================
+     4E. SMART REASONING HELPERS (SYNONYMS, COREFERENCE, DATES, TIPS)
+     ===================================================================== */
+  const SYNONYMS = {
+    ai: ['artificial', 'intelligence'],
+    ml: ['machine', 'learning'],
+    tv: ['television', 'show'],
+    pc: ['computer'],
+    cs: ['computer', 'science'],
+    bio: ['biology'],
+    math: ['mathematics'],
+    def: ['definition'],
+    ep: ['episode'],
+    eps: ['episodes'],
+    avg: ['average'],
+    temp: ['temperature'],
+    uk: ['united', 'kingdom'],
+    us: ['united', 'states'],
+    nyc: ['new', 'york', 'city'],
+    jp: ['japan']
+  };
+
+  function expandQueryTokens(tokens) {
+    const out = [...tokens];
+    for (const t of tokens) {
+      if (SYNONYMS[t]) out.push(...SYNONYMS[t]);
+    }
+    return out;
+  }
+
+  function resolveCoreference(raw) {
+    // Replace pronouns like "it", "its", "that" with the last topic discussed if present
+    if (!/\b(it|its|that|this|they|their|he|his|she|her)\b/i.test(raw)) return raw;
+    if (brain.chat.length < 2) return raw;
+    const lastUser = [...brain.chat].reverse().find(m => m.role === 'user');
+    const lastAi = [...brain.chat].reverse().find(m => m.role === 'ai' && m.wikiTitle);
+    const topic = (lastAi && lastAi.wikiTitle)
+      ? lastAi.wikiTitle.replace(/^(Wikipedia|Anime \(MAL\)|AniList|TVmaze|Movie \(iTunes\)|Open Library|Games \(Metacritic\/Steam\)|iTunes Music|Dictionary):\s*/i, '').trim()
+      : (lastUser ? extractSearchQuery(lastUser.text, detectBestSource(lastUser.text)) : '');
+    if (!topic || topic.length < 2 || topic.length > 48) return raw;
+    return raw.replace(/\b(its|their)\b/gi, `${topic}'s`).replace(/\b(it|that)\b/gi, topic);
+  }
+
+  function trySmartUtility(raw) {
+    const low = raw.toLowerCase();
+    // Tip calculator: "18% tip on 65" or "tip 20% on $80"
+    const tipM = low.match(/(?:tip\s+)?(\d+(?:\.\d+)?)%\s*(?:tip\s*)?(?:on|of|for)\s*\$?(\d+(?:\.\d+)?)/);
+    if (tipM && /tip/.test(low)) {
+      const pct = parseFloat(tipM[1]), bill = parseFloat(tipM[2]);
+      const tip = bill * (pct / 100), total = bill + tip;
+      return `Tip (${pct}% on $${bill.toFixed(2)}): $${tip.toFixed(2)} · Total: $${total.toFixed(2)}`;
+    }
+    // Days until a date: "how many days until December 25, 2026"
+    const dayM = raw.match(/how many days (?:until|to|left until)\s+(.+?)\??$/i);
+    if (dayM) {
+      const target = new Date(dayM[1].trim());
+      if (!Number.isNaN(target.getTime())) {
+        const now = new Date();
+        const start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        const diff = Math.ceil((target - start) / 86400000);
+        return diff >= 0
+          ? `${diff} day${diff === 1 ? '' : 's'} until ${target.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}.`
+          : `${Math.abs(diff)} day${Math.abs(diff) === 1 ? '' : 's'} ago (${target.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}).`;
+      }
+    }
+    return null;
+  }
+
+  /* =====================================================================
+     5. LEARNING ALGORITHMS (VECTOR + GRAPH + N-GRAM + NAIVE BAYES)
+     ===================================================================== */
+  function extractConcepts(text) {
+    // Extract capitalized multi-word terms + high-salience content words
+    const found = new Set();
+    const caps = text.match(/\b[A-Z][a-zA-Z0-9]{2,}(?:\s+[A-Z][a-zA-Z0-9]{2,})?\b/g) || [];
+    for (const c of caps) {
+      const low = c.toLowerCase();
+      if (!STOPWORDS.has(low) && !['The','This','That','These','Those','What','When','Where','Remember','Learn','Actually','Please','Thanks'].includes(c)) {
+        found.add(low);
+      }
+    }
+    const toks = tokenizeRaw(text).filter(w => w.length >= 4 && !STOPWORDS.has(w) && /^[a-z]/.test(w));
+    const freq = {};
+    for (const t of toks) freq[t] = (freq[t] || 0) + 1;
+    Object.entries(freq)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 6)
+      .forEach(([w]) => found.add(w));
+    return Array.from(found).slice(0, 8);
+  }
+
+  function trainNgrams(text) {
+    const words = tokenizeRaw(text);
+    for (let i = 0; i < words.length; i++) {
+      const w = words[i];
+      brain.vocab[w] = (brain.vocab[w] || 0) + 1;
+      if (i + 1 < words.length) {
+        const w2 = words[i + 1];
+        if (!brain.bigrams[w]) brain.bigrams[w] = {};
+        brain.bigrams[w][w2] = (brain.bigrams[w][w2] || 0) + 1;
+      }
+      if (i + 2 < words.length) {
+        const k = words[i] + ' ' + words[i + 1];
+        const w3 = words[i + 2];
+        if (!brain.trigrams[k]) brain.trigrams[k] = {};
+        brain.trigrams[k][w3] = (brain.trigrams[k][w3] || 0) + 1;
+      }
+    }
+  }
+
+  function updateConceptGraph(conceptList) {
+    for (const c of conceptList) {
+      if (!brain.concepts[c]) {
+        brain.concepts[c] = { label: c, count: 0, edges: {} };
+      }
+      brain.concepts[c].count += 1;
+    }
+    for (let i = 0; i < conceptList.length; i++) {
+      for (let j = i + 1; j < conceptList.length; j++) {
+        const a = conceptList[i], b = conceptList[j];
+        brain.concepts[a].edges[b] = (brain.concepts[a].edges[b] || 0) + 1;
+        brain.concepts[b].edges[a] = (brain.concepts[b].edges[a] || 0) + 1;
+      }
+    }
+  }
+
+  function addMemory(text, source = 'Chat', type = 'fact', scoreBoost = 0) {
+    const cleaned = (text || '').trim();
+    if (cleaned.length < 3) return null;
+
+    // Deduplicate identical text
+    const existing = brain.memories.find(m => m.text.toLowerCase() === cleaned.toLowerCase());
+    if (existing) {
+      existing.scoreBoost = Math.max(existing.scoreBoost || 0, scoreBoost) + 0.05;
+      existing.ts = Date.now();
+      brain.totalUpdates += 1;
+      saveBrain();
+      updateSidebarStats();
+      return Object.assign({}, existing, { _wasNew: false });
+    }
+
+    const tokens = tokenizeContent(cleaned);
+    const uniqueToks = new Set(tokens);
+    for (const t of uniqueToks) {
+      brain.df[t] = (brain.df[t] || 0) + 1;
+    }
+
+    const concepts = extractConcepts(cleaned);
+    const mem = {
+      id: uid(),
+      text: cleaned,
+      source,
+      type,
+      tokens,
+      concepts,
+      ts: Date.now(),
+      scoreBoost,
+      hits: 0
+    };
+    brain.memories.push(mem);
+    trainNgrams(cleaned);
+    updateConceptGraph(concepts);
+    brain.totalUpdates += 1;
+    logActivity(`LEARN [${type}] "${cleaned.slice(0, 52)}${cleaned.length > 52 ? '…' : ''}" (+${concepts.length} concepts, +${tokens.length} toks)`);
+    saveBrain();
+    updateSidebarStats();
+    return Object.assign({}, mem, { _wasNew: true });
+  }
+
+  function rebuildIndexes() {
+    brain.df = {};
+    brain.vocab = {};
+    brain.bigrams = {};
+    brain.trigrams = {};
+    brain.concepts = {};
+    for (const m of brain.memories) {
+      m.tokens = tokenizeContent(m.text);
+      m.concepts = extractConcepts(m.text);
+      for (const t of new Set(m.tokens)) brain.df[t] = (brain.df[t] || 0) + 1;
+      trainNgrams(m.text);
+      updateConceptGraph(m.concepts);
+    }
+    saveBrain();
+    updateSidebarStats();
+  }
+
+  function trainIntent(intent, text) {
+    if (!brain.intentCounts[intent]) brain.intentCounts[intent] = { _docs: 0 };
+    const cls = brain.intentCounts[intent];
+    cls._docs += 1;
+    for (const tok of tokenizeRaw(text)) {
+      if (tok.length > 1) cls[tok] = (cls[tok] || 0) + 1;
+    }
+    brain.totalUpdates += 1;
+    saveBrain();
+  }
+
+  function classifyIntent(text) {
+    const toks = tokenizeRaw(text);
+    const intents = Object.keys(brain.intentCounts);
+    let totalDocs = 0;
+    for (const k of intents) totalDocs += brain.intentCounts[k]._docs || 1;
+    const vocabSize = Math.max(100, Object.keys(brain.vocab).length);
+
+    let best = 'question', bestScore = -Infinity;
+    const scores = {};
+    for (const intent of intents) {
+      const cls = brain.intentCounts[intent];
+      let totalW = 0;
+      for (const k in cls) if (k !== '_docs') totalW += cls[k];
+      let logP = Math.log((cls._docs || 1) / totalDocs);
+      for (const t of toks) {
+        logP += Math.log(((cls[t] || 0) + 1) / (totalW + vocabSize));
+      }
+      scores[intent] = logP;
+      if (logP > bestScore) { bestScore = logP; best = intent; }
+    }
+    return { intent: best, scores };
+  }
+
+  /* =====================================================================
+     6. HYBRID RETRIEVAL (BM25 + TF-IDF COSINE + GRAPH BOOST + RL FEEDBACK)
+     ===================================================================== */
+  function retrieveMemories(query, topK = 5) {
+    const qTokens = expandQueryTokens(tokenizeContent(query));
+    if (!qTokens.length || !brain.memories.length) return [];
+    const N = brain.memories.length;
+    const avgLen = brain.memories.reduce((a, m) => a + m.tokens.length, 0) / Math.max(1, N);
+    const qSet = new Set(qTokens);
+    const qConcepts = extractConcepts(query);
+
+    // Graph expansion (1-hop neighbors)
+    const expandedConcepts = new Set(qConcepts);
+    for (const qc of qConcepts) {
+      const node = brain.concepts[qc];
+      if (node && node.edges) {
+        Object.entries(node.edges)
+          .sort((a, b) => b[1] - a[1])
+          .slice(0, 3)
+          .forEach(([nb]) => expandedConcepts.add(nb));
+      }
+    }
+
+    const qtf = {};
+    for (const t of qTokens) qtf[t] = (qtf[t] || 0) + 1;
+
+    const k1 = 1.4, b = 0.72;
+    const scored = [];
+
+    for (const m of brain.memories) {
+      if (!m.tokens.length) continue;
+      const dtf = {};
+      for (const t of m.tokens) dtf[t] = (dtf[t] || 0) + 1;
+
+      // BM25
+      let bm25 = 0;
+      for (const t of qSet) {
+        const f = dtf[t] || 0;
+        if (!f) continue;
+        const df = brain.df[t] || 0.5;
+        const idf = Math.log(1 + (N - df + 0.5) / (df + 0.5));
+        bm25 += idf * ((f * (k1 + 1)) / (f + k1 * (1 - b + b * (m.tokens.length / Math.max(1, avgLen)))));
+      }
+      const normBm25 = bm25 / (bm25 + 2.2); // squash to [0, 1)
+
+      // TF-IDF Cosine
+      let dot = 0, qa = 0, da = 0;
+      for (const t in qtf) {
+        const idf = Math.log(1 + N / (1 + (brain.df[t] || 0)));
+        const w = qtf[t] * idf;
+        qa += w * w;
+        if (dtf[t]) dot += w * (dtf[t] * idf);
+      }
+      for (const t in dtf) {
+        const idf = Math.log(1 + N / (1 + (brain.df[t] || 0)));
+        const w = dtf[t] * idf;
+        da += w * w;
+      }
+      const cosine = (qa && da) ? dot / (Math.sqrt(qa) * Math.sqrt(da)) : 0;
+
+      // Concept & Graph overlap
+      let conceptHit = 0;
+      if (m.concepts && m.concepts.length) {
+        for (const c of m.concepts) if (expandedConcepts.has(c)) conceptHit += 1;
+        conceptHit = Math.min(1, conceptHit / Math.max(1, qConcepts.length || 1));
+      }
+
+      // RL Boost (corrections & thumbs up/down)
+      const rl = (m.type === 'correction' ? 0.14 : 0) + Math.max(-0.25, Math.min(0.35, m.scoreBoost || 0));
+
+      const score = 0.50 * normBm25 + 0.34 * cosine + 0.16 * conceptHit + rl;
+      if (score > 0.04) {
+        scored.push({ mem: m, score, bm25: normBm25, cosine, conceptHit });
+      }
+    }
+
+    scored.sort((a, b) => b.score - a.score);
+    return scored.slice(0, topK);
+  }
+
+  /* =====================================================================
+     7. GENERATIVE N-GRAM LANGUAGE MODEL (WITH TEMPERATURE SAMPLING)
+     ===================================================================== */
+  function sampleWeighted(distObj, temp = 0.7) {
+    const entries = Object.entries(distObj);
+    if (!entries.length) return null;
+    const t = Math.max(0.1, temp);
+    const weights = entries.map(([, c]) => Math.pow(c, 1 / t));
+    const sum = weights.reduce((a, b) => a + b, 0);
+    let r = Math.random() * sum;
+    for (let i = 0; i < entries.length; i++) {
+      r -= weights[i];
+      if (r <= 0) return entries[i][0];
+    }
+    return entries[entries.length - 1][0];
+  }
+
+  function generateFromNgrams(seedText, maxWords = 45, temp = 0.7) {
+    const allStarts = Object.keys(brain.bigrams);
+    if (!allStarts.length) return null;
+    const seedToks = tokenizeRaw(seedText).filter(w => brain.bigrams[w] || brain.vocab[w]);
+    const out = seedToks.length ? seedToks.slice(-2) : [allStarts[Math.floor(Math.random() * allStarts.length)]];
+
+    for (let i = 0; i < maxWords; i++) {
+      let next = null;
+      if (out.length >= 2) {
+        const triKey = out[out.length - 2] + ' ' + out[out.length - 1];
+        if (brain.trigrams[triKey]) next = sampleWeighted(brain.trigrams[triKey], temp);
+      }
+      if (!next) {
+        const biKey = out[out.length - 1];
+        if (brain.bigrams[biKey]) next = sampleWeighted(brain.bigrams[biKey], temp);
+      }
+      if (!next) {
+        // Soft jump to a random learned word
+        if (i > 12) break;
+        next = allStarts[Math.floor(Math.random() * allStarts.length)];
+      }
+      out.push(next);
+    }
+    const text = out.join(' ');
+    return text.charAt(0).toUpperCase() + text.slice(1) + '.';
+  }
+
+  /* =====================================================================
+     8. RESPONSE SYNTHESIS ENGINE (REASONING PIPELINE)
+     ===================================================================== */
+  function findGraphPath(conceptA, conceptB) {
+    if (!brain.concepts[conceptA] || !brain.concepts[conceptB] || conceptA === conceptB) return null;
+    const queue = [[conceptA]];
+    const visited = new Set([conceptA]);
+    while (queue.length) {
+      const path = queue.shift();
+      if (path.length > 4) continue;
+      const last = path[path.length - 1];
+      const edges = brain.concepts[last]?.edges || {};
+      for (const next of Object.keys(edges)) {
+        if (next === conceptB) return [...path, next];
+        if (!visited.has(next)) {
+          visited.add(next);
+          queue.push([...path, next]);
+        }
+      }
+    }
+    return null;
+  }
+
+  function processMessage(userText) {
+    const raw = resolveCoreference(userText.trim());
+    const low = raw.toLowerCase();
+    if (raw !== userText.trim()) trace.push(`Coref -> resolved to "${raw}"`);
+    const mode = brain.settings.mode;
+    const threshold = brain.settings.threshold;
+    const trace = [];
+    let usedMemIds = [];
+
+    const { intent } = classifyIntent(raw);
+    trace.push(`IntentClassifier -> "${intent}"`);
+
+    // 0. Smart Utilities (Tip Calculator, Days Until Date)
+    const utilOut = trySmartUtility(raw);
+    if (utilOut) {
+      trace.push(`SmartUtil -> deterministic calculation`);
+      return { text: utilOut, intent: 'tool:util', confidence: 1.0, trace, usedMemIds };
+    }
+
+    // 1. Unit Conversion
+    const conv = tryUnitConvert(raw);
+    if (conv) {
+      trace.push(`UnitConverter -> matched conversion`);
+      return { text: conv, intent: 'tool:convert', confidence: 1.0, trace, usedMemIds };
+    }
+
+    // 2. Date / Time
+    if (/\b(what time is it|current time|today'?s date|what date is it|what day is it)\b/.test(low)) {
+      const now = new Date();
+      trace.push(`ClockTool -> local system clock`);
+      return {
+        text: `It is currently ${now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} on ${now.toLocaleDateString([], { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}.`,
+        intent: 'tool:clock',
+        confidence: 1.0,
+        trace,
+        usedMemIds
+      };
+    }
+
+    // 3. Math Evaluator (check pure expression or "calculate X" / "what is X")
+    const mathCandidate = raw
+      .replace(/^(what is|what's|calculate|compute|solve|evaluate)\s+/i, '')
+      .replace(/\?+$/, '')
+      .trim();
+    if (/[\d].*[+\-*/^%]|^(sqrt|sin|cos|tan|log|ln|abs)\(/i.test(mathCandidate) && mathCandidate.length < 80) {
+      const val = safeEvalMath(mathCandidate);
+      if (val !== null) {
+        const formatted = Number.isInteger(val) ? val.toLocaleString() : Number(val.toPrecision(10)).toString();
+        trace.push(`MathParser -> safeEval("${mathCandidate}") = ${formatted}`);
+        return { text: `${mathCandidate} = ${formatted}`, intent: 'tool:math', confidence: 1.0, trace, usedMemIds };
+      }
+    }
+
+    // 4. Explicit Summarization
+    if (/^(summarize|summary of|tldr|shorten)\s*[:\-]?\s*/i.test(raw)) {
+      const body = raw.replace(/^(summarize|summary of|tldr|shorten)\s*[:\-]?\s*/i, '').trim();
+      if (body.length > 60) {
+        const s = textRankSummarize(body, 3);
+        trace.push(`TextRank -> summarized ${splitSentences(body).length} sentences to 3`);
+        return { text: s, intent: 'tool:summarize', confidence: 0.92, trace, usedMemIds };
+      }
+      // Otherwise summarize learned memories about the topic
+      const hits = retrieveMemories(body, 5);
+      if (hits.length) {
+        const combined = hits.map(h => h.mem.text).join(' ');
+        usedMemIds = hits.map(h => h.mem.id);
+        trace.push(`TextRank+RAG -> summarized ${hits.length} learned memories`);
+        return { text: textRankSummarize(combined, 3), intent: 'summarize', confidence: hits[0].score, trace, usedMemIds };
+      }
+    }
+
+    // 5. Explicit Teach / Remember Command
+    const teachMatch = raw.match(/^(?:remember(?:\s+that)?|learn(?:\s+that)?|note(?:\s+that)?|save(?:\s+this)?|teach)\s*[:\-]?\s+(.+)/is);
+    if (teachMatch) {
+      const fact = teachMatch[1].trim();
+      const mem = addMemory(fact, 'Chat (taught)', 'fact', 0.12);
+      trainIntent('teach', raw);
+      if (mem) {
+        trace.push(`MemoryWrite -> stored fact (${mem.concepts.length} concepts, ${mem.tokens.length} stems)`);
+        const related = mem.concepts.filter(c => brain.concepts[c] && Object.keys(brain.concepts[c].edges).length > 0).slice(0, 3);
+        const relTxt = related.length ? ` Linked concepts: ${related.join(', ')}.` : '';
+        return {
+          text: `Got it—I've learned and indexed that.${relTxt}`,
+          intent: 'teach',
+          confidence: 1.0,
+          trace,
+          usedMemIds: [mem.id]
+        };
+      }
+    }
+
+    // 6. Correction in Chat ("No, actually ...")
+    const corrMatch = raw.match(/^(?:no,?\s+actually|actually|that's wrong|correction)\s*[,:\-]?\s+(.+)/is);
+    if (corrMatch) {
+      const fact = corrMatch[1].trim();
+      const mem = addMemory(fact, 'Chat (correction)', 'correction', 0.25);
+      trainIntent('correction', raw);
+      trace.push(`RLUpdate -> stored high-priority correction`);
+      return {
+        text: `Thanks for correcting me. I've updated my memory and boosted the new information so I prioritize it next time.`,
+        intent: 'correction',
+        confidence: 1.0,
+        trace,
+        usedMemIds: mem ? [mem.id] : []
+      };
+    }
+
+    // 7. Creative N-Gram Generation Mode (or explicit "generate/write about")
+    if (mode === 'generative' || /^(write|generate|compose)\s+(about|something on|a paragraph on|a story about)\s+/i.test(raw)) {
+      const topic = raw.replace(/^(write|generate|compose)\s+(about|something on|a paragraph on|a story about)\s+/i, '');
+      const gen = generateFromNgrams(topic, 42, brain.settings.temp);
+      if (gen) {
+        trace.push(`NgramLM -> generated from ${Object.keys(brain.trigrams).length} trigrams, ${Object.keys(brain.bigrams).length} bigrams (temp=${brain.settings.temp})`);
+        return { text: gen, intent: 'generate', confidence: 0.65, trace, usedMemIds };
+      }
+      return {
+        text: `My language model doesn't have enough words trained yet to generate text. Paste some text in the Teach & Train tab first!`,
+        intent: 'generate',
+        confidence: 0,
+        trace,
+        usedMemIds
+      };
+    }
+
+    // 8. Conversational Meta Checks (honest identity & capabilities)
+    if (/^(hi|hello|hey|good morning|good afternoon|good evening)\b[!.\s]*$/i.test(raw)) {
+      const count = brain.memories.length;
+      trace.push(`Greeting -> reporting live memory count (${count})`);
+      return {
+        text: count === 0
+          ? `Hello! I'm running locally with a blank brain right now (0 memories). Teach me anything by saying "Remember that...", pasting text in Teach & Train, or ask me math, unit conversions, or summaries.`
+          : `Hello! I currently have ${count} learned ${count === 1 ? 'memory' : 'memories'} and ${Object.keys(brain.concepts).length} linked concepts. What would you like to ask or teach me?`,
+        intent: 'chat',
+        confidence: 1.0,
+        trace,
+        usedMemIds
+      };
+    }
+
+    // 9. Knowledge Graph Path Query ("how are X and Y connected/related")
+    const relMatch = low.match(/(?:connect|relat|link)\w*\s+(?:between\s+)?([a-z0-9]+)\s+(?:and|to|with)\s+([a-z0-9]+)/i);
+    if (relMatch) {
+      const a = relMatch[1], b = relMatch[2];
+      const path = findGraphPath(a, b);
+      if (path) {
+        trace.push(`GraphBFS -> path found: ${path.join(' -> ')}`);
+        return {
+          text: `In my learned concept graph, "${a}" and "${b}" connect via: ${path.join(' → ')}.`,
+          intent: 'graph',
+          confidence: 0.85,
+          trace,
+          usedMemIds
+        };
+      }
+    }
+
+    // 9B. Smart External Source Triggers (Anime, Shows/Movies, Music, Books, Dictionary, Wikipedia, General)
+    const cleanTopic = t => t.replace(/\?+$/, '').replace(/^(for|about|of|on|the rating of|rating for|ratings for)\s+/i, '').trim();
+    const isMediaQ = raw.match(/^is\s+(.+?)\s+(?:an?\s+)?(?:anime|movie|film|tv\s+show|show|series|cartoon)\b\??$/i);
+    if (isMediaQ) {
+      const topic = isMediaQ[1].replace(/\bthe\b/gi, '').trim();
+      if (topic.length >= 2) {
+        trace.push(`MediaClassifier -> cross-checking "${topic}" across TVmaze, MAL, Movies & Wikipedia`);
+        return {
+          text: '',
+          intent: 'wiki:pending',
+          confidence: 0,
+          trace,
+          usedMemIds: [],
+          wikiQuery: topic,
+          extSource: 'media_verify'
+        };
+      }
+    }
+
+    const srcMatch = [
+      { source: 'anime', re: /^(?:anime|mal|myanimelist)(?:\s+rating|\s+info|\s+search)?[:\s]+(.+)/i },
+      { source: 'movies', re: /^(?:movie|film)(?:\s+rating|\s+info|\s+search)?[:\s]+(.+)/i },
+      { source: 'games', re: /^(?:game|videogame|video\s+game)(?:\s+rating|\s+info|\s+search)?[:\s]+(.+)/i },
+      { source: 'shows', re: /^(?:show|tv|series)(?:\s+rating|\s+info|\s+search)?[:\s]+(.+)/i },
+      { source: 'music', re: /^(?:music|song|album|artist|band)(?:\s+info|\s+search)?[:\s]+(.+)/i },
+      { source: 'books', re: /^(?:book|novel)(?:\s+rating|\s+info|\s+search)?[:\s]+(.+)/i },
+      { source: 'dictionary', re: /^(?:define|definition\s+of|meaning\s+of)[:\s]+(.+)/i },
+      { source: 'general', re: /^(?:ddg|pop\s*culture|search)[:\s]+(.+)/i },
+      { source: 'wikipedia', re: /^(?:search\s+)?(?:wikipedia|wiki)(?:\s+for|\s+about|:)?\s+(.+)/i },
+      { source: 'wikipedia', re: /^(?:learn|train)(?:\s+about|\s+on)?\s+(.+?)\s+(?:from|on)\s+wikipedia\b/i },
+      { source: 'wikipedia', re: /^train\s+(?:on|about)\s+(.+)/i }
+    ];
+    for (const rule of srcMatch) {
+      const m = raw.match(rule.re);
+      if (m) {
+        const topic = cleanTopic(m[1]);
+        if (topic.length >= 2) {
+          trace.push(`SourceRouter -> ${rule.source} query "${topic}"`);
+          return {
+            text: '',
+            intent: 'wiki:pending',
+            confidence: 0,
+            trace,
+            usedMemIds: [],
+            wikiQuery: topic,
+            extSource: rule.source
+          };
+        }
+      }
+    }
+
+    // 9C. Local Side-by-Side Comparison ("compare X and Y" / "X vs Y")
+    const cmpM = raw.match(/^(?:compare\s+)(.+?)\s+(?:and|with|vs\.?|versus)\s+(.+?)\??$/i)
+      || raw.match(/^(.+?)\s+(?:vs\.?|versus)\s+(.+?)\??$/i);
+    if (cmpM) {
+      const a = cmpM[1].trim(), b = cmpM[2].trim();
+      const hitsA = retrieveMemories(a, 1), hitsB = retrieveMemories(b, 1);
+      if (hitsA.length && hitsB.length && hitsA[0].score >= 0.14 && hitsB[0].score >= 0.14) {
+        trace.push(`Compare -> "${a}" vs "${b}" from local memory`);
+        return {
+          text: `${a}: ${hitsA[0].mem.text.slice(0, 260)}\n\n${b}: ${hitsB[0].mem.text.slice(0, 260)}`,
+          intent: 'compare',
+          confidence: Math.min(hitsA[0].score, hitsB[0].score),
+          trace,
+          usedMemIds: [hitsA[0].mem.id, hitsB[0].mem.id]
+        };
+      }
+    }
+
+    // 10. Core RAG Retrieval + Multi-Passage Synthesis
+    const hits = retrieveMemories(raw, mode === 'detailed' ? 5 : 3);
+    if (hits.length) {
+      trace.push(...hits.slice(0, 3).map((h, i) =>
+        `RAG[${i + 1}] score=${h.score.toFixed(2)} (bm25=${h.bm25.toFixed(2)}, cos=${h.cosine.toFixed(2)}, graph=${h.conceptHit.toFixed(2)}) "${h.mem.source}"`
+      ));
+    } else {
+      trace.push(`RAG -> 0 candidates above floor`);
+    }
+
+    const bestScore = hits.length ? hits[0].score : 0;
+    const isLiveLookupIntent = /\b(rating|ratings|score|who sang|who sings|who wrote|what does .+ mean|definition of)\b/i.test(raw);
+
+    if (bestScore >= threshold && !(isLiveLookupIntent && bestScore < 0.55 && brain.settings.useWikipedia)) {
+      usedMemIds = hits.filter(h => h.score >= threshold * 0.72).map(h => h.mem.id);
+      hits.forEach(h => { if (usedMemIds.includes(h.mem.id)) h.mem.hits = (h.mem.hits || 0) + 1; });
+
+      // Extract distinct best-matching sentences across top memories (MMR-style diversity)
+      const qSet = new Set(tokenizeContent(raw));
+      const candidateSents = [];
+      for (const h of hits) {
+        if (!usedMemIds.includes(h.mem.id)) continue;
+        // If it's a Q&A pair, prefer its answer directly
+        if (h.mem.type === 'qa' && h.mem.text.includes('\nA: ')) {
+          const ansPart = h.mem.text.split('\nA: ')[1];
+          candidateSents.push({ s: ansPart.trim(), sc: h.score + 0.3, memId: h.mem.id });
+          continue;
+        }
+        const sents = splitSentences(h.mem.text);
+        if (!sents.length) {
+          candidateSents.push({ s: h.mem.text, sc: h.score, memId: h.mem.id });
+        } else {
+          for (const s of sents) {
+            const stoks = tokenizeContent(s);
+            let overlap = 0;
+            for (const t of stoks) if (qSet.has(t)) overlap += 1;
+            const sentScore = h.score + (overlap / Math.max(1, qSet.size)) * 0.35;
+            candidateSents.push({ s, sc: sentScore, memId: h.mem.id });
+          }
+        }
+      }
+
+      candidateSents.sort((a, b) => b.sc - a.sc);
+      const maxSents = mode === 'concise' ? 1 : (mode === 'detailed' ? 5 : 3);
+      const chosen = [];
+      const seen = new Set();
+      for (const c of candidateSents) {
+        const key = c.s.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 48);
+        if (!seen.has(key)) {
+          seen.add(key);
+          chosen.push(c.s);
+        }
+        if (chosen.length >= maxSents) break;
+      }
+
+      let answer = chosen.join(' ');
+      if (mode === 'detailed') {
+        const relatedConcepts = new Set();
+        hits.forEach(h => (h.mem.concepts || []).forEach(c => {
+          if (brain.concepts[c]) {
+            Object.keys(brain.concepts[c].edges || {}).slice(0, 2).forEach(nb => relatedConcepts.add(nb));
+          }
+        }));
+        if (relatedConcepts.size) {
+          answer += `\n\nRelated concepts in memory: ${Array.from(relatedConcepts).slice(0, 6).join(', ')}.`;
+        }
+      }
+
+      saveBrain();
+      return {
+        text: answer,
+        intent: 'rag:answer',
+        confidence: Math.min(0.99, bestScore),
+        trace,
+        usedMemIds
+      };
+    }
+
+    // 11. Auto-learn declarative statements (if not a question)
+    const looksLikeQuestion = raw.endsWith('?') || /^(what|who|why|how|when|where|which|is|are|can|could|does|do|did|will|should)\b/i.test(raw);
+    if (!looksLikeQuestion && brain.settings.autoLearn && tokenizeContent(raw).length >= 3) {
+      const mem = addMemory(raw, 'Chat (auto-learned)', 'fact', 0.05);
+      trace.push(`AutoLearn -> absorbed declarative statement into memory`);
+      return {
+        text: `I didn't have anything about that yet, so I've learned it for future questions. (Extracted concepts: ${mem.concepts.join(', ') || 'none'}).`,
+        intent: 'auto-learn',
+        confidence: 0.9,
+        trace,
+        usedMemIds: [mem.id]
+      };
+    }
+
+    // 12. Automatic Multi-Source Routing when local confidence is low
+    trace.push(`ThresholdGate -> best score ${bestScore.toFixed(2)} < ${threshold.toFixed(2)}`);
+    if (brain.settings.useWikipedia && looksLikeQuestion) {
+      const bestSource = detectBestSource(raw);
+      const cleanQ = extractSearchQuery(raw, bestSource);
+      if (cleanQ.length >= 2) {
+        trace.push(`AutoRouter -> selected "${bestSource}" (query: "${cleanQ}")`);
+        return {
+          text: '',
+          intent: 'wiki:pending',
+          confidence: bestScore,
+          trace,
+          usedMemIds: [],
+          wikiQuery: cleanQ,
+          extSource: bestSource,
+          originalQuestion: raw
+        };
+      }
+    }
+
+    return {
+      text: brain.memories.length === 0
+        ? `I don't know that yet because local memory is empty. Store a fact or enable Auto-Query External Sources in Brain Inspector.`
+        : `Low local confidence (${(bestScore * 100).toFixed(0)}%). Click Correct to add an answer, enable Auto-Query External Sources, or store a memory directly.`,
+      intent: 'unknown',
+      confidence: bestScore,
+      trace,
+      usedMemIds: []
+    };
+  }
+
+
+  /* =====================================================================
+     8B. LOCAL MEDIA COMPREHENSION ENGINE (IMAGE / VIDEO / AUDIO / DOCS)
+     ===================================================================== */
+  let pendingFiles = [];
+
+  function formatBytes(bytes) {
+    if (bytes < 1024) return bytes + ' B';
+    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+    return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+  }
+
+  function rgbToHex(r, g, b) {
+    return '#' + [r, g, b].map(x => Math.max(0, Math.min(255, Math.round(x))).toString(16).padStart(2, '0')).join('');
+  }
+
+  function nameColor(r, g, b) {
+    const max = Math.max(r, g, b), min = Math.min(r, g, b);
+    const l = (max + min) / 2 / 255;
+    const d = max - min;
+    const s = d === 0 ? 0 : d / (255 - Math.abs(max + min - 255));
+    if (l < 0.14) return 'black';
+    if (l > 0.88 && s < 0.2) return 'white';
+    if (s < 0.16) return l < 0.42 ? 'dark gray' : (l < 0.72 ? 'gray' : 'light gray');
+    let h = 0;
+    if (max === r) h = ((g - b) / d + (g < b ? 6 : 0)) * 60;
+    else if (max === g) h = ((b - r) / d + 2) * 60;
+    else h = ((r - g) / d + 4) * 60;
+    const shade = l < 0.35 ? 'dark ' : (l > 0.72 ? 'light ' : '');
+    if (h < 18 || h >= 342) return shade + 'red';
+    if (h < 42) return shade + 'orange';
+    if (h < 68) return shade + 'yellow';
+    if (h < 155) return shade + 'green';
+    if (h < 195) return shade + 'cyan';
+    if (h < 255) return shade + 'blue';
+    if (h < 290) return shade + 'purple';
+    return shade + 'pink';
+  }
+
+  function analyzePixelData(data, width, height) {
+    const bins = {};
+    let sumLum = 0, sumLumSq = 0, sumSat = 0, count = 0;
+    const step = Math.max(1, Math.floor((width * height) / 4500));
+
+    for (let i = 0; i < data.length; i += step * 4) {
+      const r = data[i], g = data[i + 1], b = data[i + 2], a = data[i + 3];
+      if (a < 40) continue;
+      const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+      sumLum += lum;
+      sumLumSq += lum * lum;
+      const max = Math.max(r, g, b), min = Math.min(r, g, b);
+      const sat = max === 0 ? 0 : (max - min) / max;
+      sumSat += sat;
+      count++;
+
+      // 32-level quantization bucket for dominant palette
+      const kr = (r >> 5) * 32 + 16;
+      const kg = (g >> 5) * 32 + 16;
+      const kb = (b >> 5) * 32 + 16;
+      const key = `${kr},${kg},${kb}`;
+      bins[key] = (bins[key] || 0) + 1;
+    }
+
+    const avgLum = count ? sumLum / count : 0;
+    const variance = count ? Math.max(0, sumLumSq / count - avgLum * avgLum) : 0;
+    const contrast = Math.sqrt(variance);
+    const avgSat = count ? sumSat / count : 0;
+
+    // Edge complexity via horizontal neighbor luminance delta
+    let edgeSum = 0, edgeCount = 0;
+    for (let y = 0; y < height; y += 2) {
+      for (let x = 0; x < width - 2; x += 2) {
+        const idx = (y * width + x) * 4;
+        const idx2 = (y * width + x + 2) * 4;
+        const l1 = 0.299 * data[idx] + 0.587 * data[idx + 1] + 0.114 * data[idx + 2];
+        const l2 = 0.299 * data[idx2] + 0.587 * data[idx2 + 1] + 0.114 * data[idx2 + 2];
+        edgeSum += Math.abs(l1 - l2);
+        edgeCount++;
+      }
+    }
+    const edgeDensity = edgeCount ? edgeSum / edgeCount : 0;
+
+    const palette = Object.entries(bins)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 5)
+      .map(([rgb, cnt]) => {
+        const [r, g, b] = rgb.split(',').map(Number);
+        return {
+          hex: rgbToHex(r, g, b),
+          name: nameColor(r, g, b),
+          pct: Math.round((cnt / Math.max(1, count)) * 100)
+        };
+      });
+
+    return { avgLum, contrast, avgSat, edgeDensity, palette };
+  }
+
+  function analyzeImageFile(file) {
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        const maxSide = 220;
+        const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+        const w = Math.max(1, Math.round(img.width * scale));
+        const h = Math.max(1, Math.round(img.height * scale));
+        const c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        const ctx = c.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        const px = analyzePixelData(ctx.getImageData(0, 0, w, h).data, w, h);
+
+        const orient = img.width > img.height ? 'landscape' : (img.height > img.width ? 'portrait' : 'square');
+        const ratio = (img.width / Math.max(1, img.height)).toFixed(2);
+        const tone = px.avgLum < 85 ? 'dark/moody' : (px.avgLum > 175 ? 'bright/high-key' : 'balanced lighting');
+        const vibrance = px.avgSat < 0.16 ? 'muted/monochrome' : (px.avgSat > 0.48 ? 'vibrant/saturated' : 'natural saturation');
+        const detail = px.edgeDensity > 22 ? 'high visual detail / textured' : (px.edgeDensity > 10 ? 'moderate detail' : 'clean / minimal composition');
+        const colorNames = [...new Set(px.palette.map(p => p.name))].join(', ');
+
+        const summary = `Image "${file.name}" (${img.width}×${img.height} px, ${orient} ${ratio}:1, ${formatBytes(file.size)}): ${tone}, ${vibrance}, and ${detail}. Dominant colors: ${colorNames}.`;
+        resolve({
+          kind: 'image',
+          name: file.name,
+          mime: file.type || 'image/*',
+          size: file.size,
+          previewUrl: url,
+          width: img.width,
+          height: img.height,
+          palette: px.palette,
+          brightness: Math.round((px.avgLum / 255) * 100),
+          contrast: Math.round(px.contrast),
+          summary
+        });
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error(`Could not decode image "${file.name}".`)); };
+      img.src = url;
+    });
+  }
+
+  function analyzeVideoFile(file) {
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file);
+      const vid = document.createElement('video');
+      vid.muted = true;
+      vid.playsInline = true;
+      vid.preload = 'metadata';
+      vid.src = url;
+
+      vid.onloadedmetadata = async () => {
+        const dur = Number.isFinite(vid.duration) ? vid.duration : 0;
+        const w = vid.videoWidth || 0, h = vid.videoHeight || 0;
+        const orient = w > h ? 'landscape' : (h > w ? 'portrait' : 'square');
+        const fracs = dur > 0.5 ? [0.15, 0.5, 0.85] : [0];
+        const keyframes = [];
+        const frameDatas = [];
+
+        const capW = Math.max(1, Math.min(200, w || 160));
+        const capH = Math.max(1, Math.round(capW * ((h || 90) / Math.max(1, w || 160))));
+        const c = document.createElement('canvas');
+        c.width = capW; c.height = capH;
+        const ctx = c.getContext('2d');
+
+        for (const f of fracs) {
+          const t = Math.min(Math.max(0, dur * f), Math.max(0, dur - 0.05));
+          await new Promise(res => {
+            const onSeek = () => { vid.removeEventListener('seeked', onSeek); res(); };
+            vid.addEventListener('seeked', onSeek);
+            setTimeout(res, 1200);
+            try { vid.currentTime = t; } catch { res(); }
+          });
+          try {
+            ctx.drawImage(vid, 0, 0, capW, capH);
+            const imgData = ctx.getImageData(0, 0, capW, capH).data;
+            frameDatas.push(imgData);
+            keyframes.push({ time: t.toFixed(1) + 's', dataUrl: c.toDataURL('image/jpeg', 0.65) });
+          } catch { /* ignore frame capture error */ }
+        }
+
+        // Motion / scene change estimate between sampled keyframes
+        let motionScore = 0;
+        if (frameDatas.length >= 2) {
+          let diffSum = 0, cnt = 0;
+          for (let k = 1; k < frameDatas.length; k++) {
+            const a = frameDatas[k - 1], b = frameDatas[k];
+            for (let i = 0; i < Math.min(a.length, b.length); i += 16) {
+              diffSum += Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]);
+              cnt += 3;
+            }
+          }
+          motionScore = cnt ? Math.round((diffSum / cnt / 255) * 100) : 0;
+        }
+        const motionLabel = motionScore > 25 ? 'high motion / scene changes' : (motionScore > 10 ? 'moderate movement' : 'mostly static / steady shot');
+        let palette = [];
+        if (frameDatas.length) {
+          const px = analyzePixelData(frameDatas[Math.floor(frameDatas.length / 2)], capW, capH);
+          palette = px.palette;
+        }
+        const colorNames = [...new Set(palette.map(p => p.name))].join(', ') || 'mixed';
+        const summary = `Video "${file.name}" (${w}×${h} px ${orient}, ${dur.toFixed(1)}s, ${formatBytes(file.size)}): sampled ${keyframes.length} keyframes showing ${motionLabel} (~${motionScore}% frame change). Mid-frame colors: ${colorNames}.`;
+        resolve({
+          kind: 'video',
+          name: file.name,
+          mime: file.type || 'video/*',
+          size: file.size,
+          previewUrl: url,
+          duration: dur,
+          width: w,
+          height: h,
+          keyframes,
+          palette,
+          motionScore,
+          summary
+        });
+      };
+      vid.onerror = () => { URL.revokeObjectURL(url); reject(new Error(`Could not decode video "${file.name}".`)); };
+    });
+  }
+
+  async function analyzeAudioFile(file) {
+    const url = URL.createObjectURL(file);
+    let dur = 0, sampleRate = 0, channels = 0, rmsDb = null, peakPct = 0, silencePct = 0;
+    try {
+      const buf = await file.arrayBuffer();
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) {
+        const ctx = new AC();
+        const audio = await ctx.decodeAudioData(buf);
+        dur = audio.duration;
+        sampleRate = audio.sampleRate;
+        channels = audio.numberOfChannels;
+        const ch = audio.getChannelData(0);
+        let sumSq = 0, peak = 0, silent = 0;
+        const step = Math.max(1, Math.floor(ch.length / 40000));
+        let cnt = 0;
+        for (let i = 0; i < ch.length; i += step) {
+          const v = Math.abs(ch[i]);
+          sumSq += v * v;
+          if (v > peak) peak = v;
+          if (v < 0.015) silent++;
+          cnt++;
+        }
+        const rms = Math.sqrt(sumSq / Math.max(1, cnt));
+        rmsDb = rms > 0 ? (20 * Math.log10(rms)).toFixed(1) : '-∞';
+        peakPct = Math.round(peak * 100);
+        silencePct = Math.round((silent / Math.max(1, cnt)) * 100);
+        ctx.close();
+      }
+    } catch { /* metadata-only fallback */ }
+    const energy = peakPct > 75 ? 'high peak energy' : (peakPct > 35 ? 'moderate dynamics' : 'soft / quiet');
+    const summary = `Audio "${file.name}" (${formatBytes(file.size)}${dur ? `, ${dur.toFixed(1)}s, ${channels}ch @ ${sampleRate}Hz` : ''}): ${energy}${rmsDb !== null ? `, avg loudness ${rmsDb} dB, peak ${peakPct}%, silence ~${silencePct}%` : ''}.`;
+    return {
+      kind: 'audio',
+      name: file.name,
+      mime: file.type || 'audio/*',
+      size: file.size,
+      previewUrl: url,
+      summary
+    };
+  }
+
+  async function analyzeGenericFile(file) {
+    const isText = file.type.startsWith('text/') || /\.(txt|md|csv|json|xml|html|log)$/i.test(file.name);
+    if (isText) {
+      const txt = await file.text();
+      const words = tokenizeRaw(txt).length;
+      const lines = txt.split(/\r?\n/).length;
+      const sum = textRankSummarize(txt, 3);
+      const chunks = chunkText(txt.slice(0, 12000), 420);
+      chunks.forEach(c => addMemory(c, `File: ${file.name}`, 'doc', 0.06));
+      return {
+        kind: 'doc',
+        name: file.name,
+        mime: file.type || 'text/plain',
+        size: file.size,
+        chunks: chunks.length,
+        summary: `Document "${file.name}" (${words} words, ${lines} lines, ${formatBytes(file.size)}) trained as ${chunks.length} chunks. Summary: ${sum.slice(0, 420)}`
+      };
+    }
+    return {
+      kind: 'file',
+      name: file.name,
+      mime: file.type || 'application/octet-stream',
+      size: file.size,
+      summary: `File "${file.name}" (${file.type || 'binary'}, ${formatBytes(file.size)}) attached. Binary formats can't be fully read as plain text inside a browser without a specialized decoder, so I've logged its metadata.`
+    };
+  }
+
+  async function analyzeMediaFile(file) {
+    if (file.type.startsWith('image/')) return analyzeImageFile(file);
+    if (file.type.startsWith('video/')) return analyzeVideoFile(file);
+    if (file.type.startsWith('audio/')) return analyzeAudioFile(file);
+    return analyzeGenericFile(file);
+  }
+
+  function renderAttachStrip() {
+    const strip = $('attachStrip');
+    if (!strip) return;
+    strip.innerHTML = '';
+    strip.classList.toggle('has-items', pendingFiles.length > 0);
+    pendingFiles.forEach((f, idx) => {
+      const chip = document.createElement('div');
+      chip.className = 'attach-chip';
+      let icon = 'FILE';
+      if (f.type.startsWith('image/')) icon = 'IMG';
+      else if (f.type.startsWith('video/')) icon = 'VID';
+      else if (f.type.startsWith('audio/')) icon = 'AUD';
+      chip.innerHTML = `<span>${icon}</span><span class="attach-chip-name">${escapeHtml(f.name)}</span><button class="attach-remove" title="Remove">&times;</button>`;
+      chip.querySelector('.attach-remove').addEventListener('click', () => {
+        pendingFiles.splice(idx, 1);
+        renderAttachStrip();
+      });
+      strip.appendChild(chip);
+    });
+  }
+
+  function queueMediaFiles(fileList) {
+    const arr = Array.from(fileList || []);
+    if (!arr.length) return;
+    pendingFiles.push(...arr.slice(0, 6));
+    renderAttachStrip();
+    showToast(`Attached ${arr.length} file${arr.length > 1 ? 's' : ''} — press Send to analyze & learn!`);
+  }
+
+  /* =====================================================================
+     9. UI RENDERING & EVENTS
+     ===================================================================== */
+  const $ = id => document.getElementById(id);
+
+  function showToast(msg) {
+    const t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(showToast._tm);
+    showToast._tm = setTimeout(() => t.classList.remove('show'), 2600);
+  }
+
+  let modalCb = null;
+  function showConfirm(title, msg, onConfirm) {
+    $('modalTitle').textContent = title;
+    $('modalMsg').textContent = msg;
+    modalCb = onConfirm;
+    $('modalBackdrop').classList.add('show');
+  }
+  $('modalCancel').addEventListener('click', () => { $('modalBackdrop').classList.remove('show'); modalCb = null; });
+  $('modalConfirm').addEventListener('click', () => {
+    $('modalBackdrop').classList.remove('show');
+    if (modalCb) modalCb();
+    modalCb = null;
+  });
+
+  // View Switching
+  const viewTitles = {
+    chat: 'Chat & Reasoning',
+    train: 'Teach & Train',
+    memory: 'Memory & Concept Graph',
+    settings: 'Brain Inspector & Settings'
+  };
+
+  function switchView(name) {
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === name));
+    document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + name));
+    $('viewTitle').textContent = viewTitles[name] || name;
+    closeMobileSidebar();
+    if (name === 'memory') {
+      renderMemoryList();
+      requestAnimationFrame(initAndDrawGraph);
+    }
+    if (name === 'settings') renderSettings();
+  }
+
+  document.querySelectorAll('.nav-btn').forEach(btn => {
+    btn.addEventListener('click', () => switchView(btn.dataset.view));
+  });
+
+  function closeMobileSidebar() {
+    $('sidebar').classList.remove('open');
+    $('sidebarBackdrop').classList.remove('open');
+  }
+  $('menuToggle').addEventListener('click', () => {
+    $('sidebar').classList.add('open');
+    $('sidebarBackdrop').classList.add('open');
+  });
+  $('sidebarBackdrop').addEventListener('click', closeMobileSidebar);
+
+  // Theme
+  function applyTheme() {
+    document.documentElement.classList.toggle('light', brain.settings.theme === 'light');
+    document.documentElement.classList.toggle('dark', brain.settings.theme !== 'light');
+  }
+  $('themeBtn').addEventListener('click', () => {
+    brain.settings.theme = brain.settings.theme === 'light' ? 'dark' : 'light';
+    applyTheme();
+    saveBrain();
+    if (document.getElementById('view-memory').classList.contains('active')) drawGraph();
+  });
+
+  // Mode selector
+  $('modeSelect').value = brain.settings.mode || 'balanced';
+  $('modeSelect').addEventListener('change', e => {
+    brain.settings.mode = e.target.value;
+    saveBrain();
+    showToast(`Mode set to ${e.target.options[e.target.selectedIndex].text}`);
+  });
+
+  // Sidebar stats
+  function updateSidebarStats() {
+    $('statMemories').textContent = brain.memories.length;
+    $('navMemBadge').textContent = brain.memories.length;
+    $('statVocab').textContent = Object.keys(brain.vocab).length;
+    $('statConcepts').textContent = Object.keys(brain.concepts).length;
+    $('statNgrams').textContent = Object.keys(brain.bigrams).length + Object.keys(brain.trigrams).length;
+    $('statUpdates').textContent = `${brain.totalUpdates} updates`;
+  }
+
+  /* ---- Chat Rendering ---- */
+  function renderChat() {
+    const container = $('chatInner');
+    container.innerHTML = '';
+
+    if (!brain.chat.length) {
+      const welcome = document.createElement('div');
+      welcome.className = 'welcome-card';
+      welcome.innerHTML = `
+        <h2 style="font-weight:600; letter-spacing:-0.01em;">Cortex AI</h2>
+        <p style="margin-bottom:14px;">Ask a question, upload media or documents, or store facts in local memory.</p>
+        <div class="chip-grid">
+          <button class="chip" data-prompt="How does photosynthesis work?">
+            <div class="chip-k">Knowledge query</div>
+            <div class="chip-v">How does photosynthesis work?</div>
+          </button>
+          <button class="chip" data-prompt="anime Attack on Titan">
+            <div class="chip-k">Anime &amp; ratings</div>
+            <div class="chip-v">anime Attack on Titan</div>
+          </button>
+          <button class="chip" data-prompt="What is 15% of 284 + sqrt(144)?">
+            <div class="chip-k">Calculation</div>
+            <div class="chip-v">15% of 284 + sqrt(144)</div>
+          </button>
+          <button class="chip" data-prompt="show Breaking Bad">
+            <div class="chip-k">Shows &amp; movies</div>
+            <div class="chip-v">show Breaking Bad</div>
+          </button>
+        </div>
+      `;
+      welcome.querySelectorAll('.chip').forEach(c => {
+        c.addEventListener('click', () => {
+          if (c.dataset.action === 'starter') {
+            loadStarterPack();
+            return;
+          }
+          $('chatInput').value = c.dataset.prompt;
+          sendMessage();
+        });
+      });
+      container.appendChild(welcome);
+      return;
+    }
+
+    for (const msg of brain.chat) {
+      appendMessageDOM(msg);
+    }
+    scrollChatBottom();
+  }
+
+  function appendMessageDOM(msg, animateText = false) {
+    const container = $('chatInner');
+    const el = document.createElement('div');
+    el.className = 'msg ' + msg.role;
+    el.dataset.id = msg.id;
+
+    const avatar = document.createElement('div');
+    avatar.className = 'avatar';
+    avatar.textContent = msg.role === 'user' ? 'You' : 'AI';
+
+    const body = document.createElement('div');
+    body.className = 'msg-body';
+
+    const bubble = document.createElement('div');
+    bubble.className = 'bubble';
+    if (msg.media && msg.media.length) {
+      for (const med of msg.media) {
+        const mc = document.createElement('div');
+        mc.className = 'media-card';
+        if (med.kind === 'image' && med.previewUrl) {
+          const im = document.createElement('img');
+          im.src = med.previewUrl;
+          im.alt = med.name;
+          mc.appendChild(im);
+        } else if (med.kind === 'video' && med.previewUrl) {
+          const vd = document.createElement('video');
+          vd.src = med.previewUrl;
+          vd.controls = true;
+          vd.playsInline = true;
+          mc.appendChild(vd);
+        } else if (med.kind === 'audio' && med.previewUrl) {
+          const au = document.createElement('audio');
+          au.src = med.previewUrl;
+          au.controls = true;
+          mc.appendChild(au);
+        }
+        const mm = document.createElement('div');
+        mm.className = 'media-meta-row';
+        mm.innerHTML = `<span>${escapeHtml(med.name)}</span><span>${formatBytes(med.size || 0)}</span>`;
+        mc.appendChild(mm);
+        bubble.appendChild(mc);
+      }
+    }
+    const textSpan = document.createElement('span');
+    textSpan.textContent = animateText ? '' : msg.text;
+    bubble.appendChild(textSpan);
+    if (msg.palette && msg.palette.length) {
+      const sr = document.createElement('div');
+      sr.className = 'swatch-row';
+      for (const sw of msg.palette) {
+        const elSw = document.createElement('span');
+        elSw.className = 'swatch';
+        elSw.innerHTML = `<span class="swatch-dot" style="background:${escapeHtml(sw.hex)}"></span>${escapeHtml(sw.name)} (${sw.pct}%)`;
+        sr.appendChild(elSw);
+      }
+      bubble.appendChild(sr);
+    }
+    if (msg.keyframes && msg.keyframes.length) {
+      const kr = document.createElement('div');
+      kr.className = 'keyframe-row';
+      for (const kf of msg.keyframes) {
+        const im = document.createElement('img');
+        im.src = kf.dataUrl;
+        im.alt = `Frame at ${kf.time}`;
+        im.title = `Keyframe @ ${kf.time}`;
+        kr.appendChild(im);
+      }
+      bubble.appendChild(kr);
+    }
+    body.appendChild(bubble);
+
+    if (msg.role === 'ai') {
+      const meta = document.createElement('div');
+      meta.className = 'meta-bar';
+
+      if (msg.intent) {
+        const tg = document.createElement('span');
+        tg.className = 'tag tag-indigo';
+        tg.textContent = msg.intent;
+        meta.appendChild(tg);
+      }
+
+      if (typeof msg.confidence === 'number' && msg.intent !== 'chat') {
+        const pct = Math.round(msg.confidence * 100);
+        const cg = document.createElement('span');
+        cg.className = 'tag ' + (pct >= 65 ? 'tag-green' : (pct >= 30 ? 'tag-amber' : ''));
+        cg.textContent = `${pct}% conf`;
+        meta.appendChild(cg);
+      }
+
+      if (msg.wikiUrl && msg.wikiTitle) {
+        const wg = document.createElement('span');
+        wg.className = 'tag tag-wiki';
+        const a = document.createElement('a');
+        a.href = msg.wikiUrl;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.textContent = msg.wikiTitle;
+        wg.appendChild(a);
+        meta.appendChild(wg);
+      }
+
+      if (msg.usedMemIds && msg.usedMemIds.length) {
+        const mg = document.createElement('span');
+        mg.className = 'tag';
+        mg.textContent = `${msg.usedMemIds.length} mem`;
+        meta.appendChild(mg);
+      }
+
+      const upBtn = document.createElement('button');
+      upBtn.className = 'action-btn' + (msg.feedback === 'up' ? ' voted-up' : '');
+      upBtn.textContent = 'Helpful';
+      upBtn.title = 'Reinforce this answer';
+
+      const downBtn = document.createElement('button');
+      downBtn.className = 'action-btn' + (msg.feedback === 'down' ? ' voted-down' : '');
+      downBtn.textContent = 'Correct';
+      downBtn.title = 'Penalize and teach the correct answer';
+
+      const traceBtn = document.createElement('button');
+      traceBtn.className = 'action-btn';
+      traceBtn.textContent = 'Trace';
+
+      meta.append(upBtn, downBtn, traceBtn);
+      body.appendChild(meta);
+
+      const traceBox = document.createElement('div');
+      traceBox.className = 'trace-box';
+      traceBox.textContent = (msg.trace || ['No trace recorded.']).join('\n');
+      body.appendChild(traceBox);
+
+      const correctBox = document.createElement('div');
+      correctBox.className = 'correct-box';
+      correctBox.innerHTML = `
+        <div style="font-size:11.5px; color:var(--text-muted); font-weight:600;">Teach the correct answer for this prompt:</div>
+        <textarea placeholder="Enter the right fact or answer..."></textarea>
+        <div class="btn-row" style="justify-content:flex-end;">
+          <button class="btn btn-sm cancel-corr">Cancel</button>
+          <button class="btn btn-sm btn-primary save-corr">Save &amp; Retrain</button>
+        </div>
+      `;
+      body.appendChild(correctBox);
+
+      traceBtn.addEventListener('click', () => traceBox.classList.toggle('open'));
+      upBtn.addEventListener('click', () => {
+        msg.feedback = 'up';
+        upBtn.classList.add('voted-up');
+        downBtn.classList.remove('voted-down');
+        (msg.usedMemIds || []).forEach(id => {
+          const m = brain.memories.find(x => x.id === id);
+          if (m) m.scoreBoost = (m.scoreBoost || 0) + 0.08;
+        });
+        brain.totalUpdates += 1;
+        logActivity(`RL+1 reinforced ${(msg.usedMemIds || []).length} memories`);
+        saveBrain();
+        updateSidebarStats();
+        showToast('Feedback saved — memory boosted!');
+      });
+      downBtn.addEventListener('click', () => {
+        correctBox.classList.toggle('open');
+        if (correctBox.classList.contains('open')) correctBox.querySelector('textarea').focus();
+      });
+      correctBox.querySelector('.cancel-corr').addEventListener('click', () => correctBox.classList.remove('open'));
+      correctBox.querySelector('.save-corr').addEventListener('click', () => {
+        const val = correctBox.querySelector('textarea').value.trim();
+        if (!val) return;
+        msg.feedback = 'down';
+        downBtn.classList.add('voted-down');
+        upBtn.classList.remove('voted-up');
+        (msg.usedMemIds || []).forEach(id => {
+          const m = brain.memories.find(x => x.id === id);
+          if (m) m.scoreBoost = (m.scoreBoost || 0) - 0.10;
+        });
+        // Find preceding user query
+        const idx = brain.chat.findIndex(x => x.id === msg.id);
+        const q = idx > 0 ? brain.chat[idx - 1].text : '';
+        const textToStore = q ? `Q: ${q}\nA: ${val}` : val;
+        addMemory(textToStore, 'RL Correction', 'correction', 0.25);
+        correctBox.classList.remove('open');
+        showToast('Correction learned & prior memories adjusted!');
+      });
+    }
+
+    el.append(avatar, body);
+    container.appendChild(el);
+
+    if (animateText) {
+      const words = msg.text.split(/(\s+)/);
+      let idx = 0;
+      const step = () => {
+        if (idx >= words.length) { textSpan.textContent = msg.text; scrollChatBottom(); return; }
+        textSpan.textContent += words.slice(idx, idx + 2).join('');
+        idx += 2;
+        scrollChatBottom();
+        setTimeout(step, 18);
+      };
+      step();
+    }
+  }
+
+  function scrollChatBottom() {
+    const s = $('chatScroll');
+    s.scrollTop = s.scrollHeight;
+  }
+
+
+  let isGenerating = false;
+  let activeGenId = 0;
+
+  function setGeneratingUI(active) {
+    isGenerating = active;
+    const btn = $('sendBtn');
+    const inp = $('chatInput');
+    if (active) {
+      btn.classList.add('is-generating');
+      btn.innerHTML = '<span class="btn-spinner"></span><span class="stop-sq"></span><span>Stop</span>';
+      btn.title = 'Stop generating';
+      inp.placeholder = 'Waiting for response...';
+    } else {
+      btn.classList.remove('is-generating');
+      btn.textContent = 'Send';
+      btn.title = 'Send message';
+      inp.placeholder = 'Ask anything, attach image/video/files, or teach me...';
+    }
+  }
+
+  function delay(ms) {
+    return new Promise(r => setTimeout(r, ms));
+  }
+
+  function makeThinkingBubble(tempId, statusText) {
+    const container = $('chatInner');
+    const el = document.createElement('div');
+    el.className = 'msg ai';
+    el.dataset.id = tempId;
+    el.dataset.thinking = '1';
+    el.innerHTML = `
+      <div class="avatar">AI</div>
+      <div class="msg-body">
+        <div class="bubble">
+          <span class="thinking-line"><span class="thinking-dots"><i></i><i></i><i></i></span><span class="thinking-txt">${escapeHtml(statusText)}</span></span>
+        </div>
+      </div>
+    `;
+    container.appendChild(el);
+    scrollChatBottom();
+    return el;
+  }
+
+  async function sendMessage() {
+    if (isGenerating) {
+      activeGenId++;
+      setGeneratingUI(false);
+      document.querySelectorAll('.msg[data-thinking="1"]').forEach(el => el.remove());
+      showToast('Response stopped.');
+      return;
+    }
+    const input = $('chatInput');
+    const text = input.value.trim();
+    const filesToSend = pendingFiles.slice();
+    if (!text && !filesToSend.length) return;
+    input.value = '';
+    input.style.height = 'auto';
+    pendingFiles = [];
+    renderAttachStrip();
+
+    // Remove welcome card on first message
+    if (!brain.chat.length) $('chatInner').innerHTML = '';
+
+    if (filesToSend.length) {
+      const analyzed = [];
+      for (const f of filesToSend) {
+        try { analyzed.push(await analyzeMediaFile(f)); }
+        catch (err) { analyzed.push({ kind: 'file', name: f.name, size: f.size, summary: `Could not analyze "${f.name}": ${err.message}` }); }
+      }
+      const userMsg = {
+        id: uid(),
+        role: 'user',
+        text: text || `Analyze ${filesToSend.length} attached file${filesToSend.length > 1 ? 's' : ''}`,
+        media: analyzed.map(a => ({ kind: a.kind, name: a.name, size: a.size, previewUrl: a.previewUrl })),
+        ts: Date.now()
+      };
+      brain.chat.push(userMsg);
+      appendMessageDOM(userMsg, false);
+
+      // Save comprehension summaries into persistent memory so user can query them later
+      const memIds = [];
+      const summaries = [];
+      let palette = [], keyframes = [];
+      for (const a of analyzed) {
+        summaries.push(a.summary);
+        const memText = text ? `${a.summary} User note: ${text}` : a.summary;
+        const m = addMemory(memText, `Media: ${a.name}`, 'media', 0.14);
+        if (m) memIds.push(m.id);
+        if (!palette.length && a.palette) palette = a.palette;
+        if (!keyframes.length && a.keyframes) keyframes = a.keyframes;
+      }
+
+      const aiMsg = {
+        id: uid(),
+        role: 'ai',
+        text: summaries.join('\n\n') + '\n\nI’ve saved this analysis to my memory so you can ask follow-up questions about it anytime.',
+        intent: 'media:comprehend',
+        confidence: 0.94,
+        palette,
+        keyframes,
+        trace: analyzed.map(a => `MediaAnalyzer[${a.kind}] -> "${a.name}" (${formatBytes(a.size)}) indexed`),
+        usedMemIds: memIds,
+        feedback: null,
+        ts: Date.now()
+      };
+      brain.chat.push(aiMsg);
+      saveBrain();
+      updateSidebarStats();
+      appendMessageDOM(aiMsg, true);
+      return;
+    }
+
+    const userMsg = { id: uid(), role: 'user', text, ts: Date.now() };
+    brain.chat.push(userMsg);
+    appendMessageDOM(userMsg, false);
+
+    const res = processMessage(text);
+    if (res.intent === 'wiki:pending' && res.wikiQuery) {
+      const myGen = ++activeGenId;
+      setGeneratingUI(true);
+      const tempId = uid();
+      const thinkEl = makeThinkingBubble(tempId, 'Analyzing query...');
+      const setStatus = txt => {
+        const t = thinkEl.querySelector('.thinking-txt');
+        if (t) t.textContent = txt;
+      };
+
+      (async () => {
+        const started = Date.now();
+        try {
+          const src = res.extSource || 'wikipedia';
+          let answerText = '', srcTitle = '', srcUrl = '', memIds = [], extraTrace = [];
+
+          await delay(320);
+          if (myGen !== activeGenId) return;
+          setStatus(src === 'media_verify' || ['shows', 'movies', 'anime'].includes(src)
+            ? `Cross-checking TVmaze, MAL, Movies & Wikipedia for "${res.wikiQuery}"...`
+            : `Querying ${src} & verifying sources...`);
+
+          if (['media_verify', 'shows', 'movies', 'anime'].includes(src)) {
+            const verified = await smartMediaLookup(res.wikiQuery, src);
+            if (myGen !== activeGenId) return;
+            if (!verified) throw new Error(`No verified match found for "${res.wikiQuery}".`);
+            const m = addMemory(verified.text, verified.label, 'wiki', 0.14);
+            answerText = verified.text;
+            srcTitle = verified.label;
+            srcUrl = verified.url;
+            memIds = m ? [m.id] : [];
+            extraTrace.push(...verified.traceNotes);
+          } else if (src === 'wikipedia') {
+            let trained = null;
+            try {
+              const hits = await wikiSearch(res.wikiQuery, 3);
+              if (hits.length) trained = await trainFromWikipediaTitle(hits[0].title, 'intro');
+            } catch (we) {
+              extraTrace.push(`Wiki fallback to DuckDuckGo (${we.message})`);
+            }
+            if (trained) {
+              const synth = textRankSummarize(trained.text, brain.settings.mode === 'concise' ? 2 : 3);
+              answerText = `${synth}\n\nIndexed ${trained.chunks} chunks from Wikipedia: ${trained.title}`;
+              srcTitle = trained.title;
+              srcUrl = trained.url;
+              memIds = trained.memIds;
+              extraTrace.push(`WikiTrain -> "${trained.title}" (${trained.chunks} chunks)`);
+            } else {
+              const ddg = await searchDuckDuckGo(res.wikiQuery);
+              const top = ddg[0];
+              const m = addMemory(top.fullText, 'DuckDuckGo', 'wiki', 0.08);
+              answerText = `${top.fullText}\n\nIndexed from DuckDuckGo.`;
+              srcTitle = top.title;
+              srcUrl = top.url;
+              memIds = m ? [m.id] : [];
+              extraTrace.push(`DDGTrain -> "${top.title}"`);
+            }
+          } else {
+            let hits = [];
+            try {
+              hits = await searchExternalSource(src, res.wikiQuery, 3);
+            } catch (srcErr) {
+              extraTrace.push(`Source[${src}] missed (${srcErr.message}), falling back to Wikipedia...`);
+            }
+            if (hits.length) {
+              const top = hits[0];
+              const m = addMemory(top.fullText, `${top.sourceName}: ${top.title}`, 'wiki', 0.12);
+              answerText = `${top.fullText}${hits.length > 1 ? '\n\nOther matches: ' + hits.slice(1).map(h => h.title + (h.meta ? ' (' + h.meta + ')' : '')).join(' · ') : ''}`;
+              srcTitle = `${top.sourceName}: ${top.title}`;
+              srcUrl = top.url;
+              memIds = m ? [m.id] : [];
+              extraTrace.push(`Source[${top.sourceName}] -> "${top.title}" indexed`);
+            } else {
+              // Automatic fallback chain: Wikipedia -> DuckDuckGo
+              let trained = null;
+              try {
+                const wh = await wikiSearch(res.wikiQuery, 2);
+                if (wh.length) trained = await trainFromWikipediaTitle(wh[0].title, 'intro');
+              } catch (we) {
+                extraTrace.push(`Wiki fallback missed (${we.message}), trying DuckDuckGo...`);
+              }
+              if (trained) {
+                const synth = textRankSummarize(trained.text, brain.settings.mode === 'concise' ? 2 : 3);
+                answerText = `${synth}\n\nIndexed ${trained.chunks} chunks from Wikipedia: ${trained.title}`;
+                srcTitle = `Wikipedia: ${trained.title}`;
+                srcUrl = trained.url;
+                memIds = trained.memIds;
+                extraTrace.push(`FallbackWiki -> "${trained.title}" (${trained.chunks} chunks)`);
+              } else {
+                const ddg = await searchDuckDuckGo(res.wikiQuery);
+                const top = ddg[0];
+                const m = addMemory(top.fullText, 'DuckDuckGo', 'wiki', 0.08);
+                answerText = `${top.fullText}\n\nIndexed from DuckDuckGo.`;
+                srcTitle = top.title;
+                srcUrl = top.url;
+                memIds = m ? [m.id] : [];
+                extraTrace.push(`FallbackDDG -> "${top.title}"`);
+              }
+            }
+          }
+
+          const finalMsg = {
+            id: uid(),
+            role: 'ai',
+            text: answerText,
+            intent: `source:${src}`,
+            confidence: 0.90,
+            trace: [...res.trace, ...extraTrace],
+            usedMemIds: memIds,
+            wikiUrl: srcUrl,
+            wikiTitle: srcTitle,
+            feedback: null,
+            ts: Date.now()
+          };
+          if (myGen !== activeGenId) return;
+          setStatus('Synthesizing answer...');
+          const elapsed = Date.now() - started;
+          if (elapsed < 1250) await delay(1250 - elapsed);
+          if (myGen !== activeGenId) return;
+
+          const domEl = document.querySelector(`.msg[data-id="${tempId}"]`);
+          if (domEl) domEl.remove();
+          brain.chat.push(finalMsg);
+          if (brain.chat.length > 100) brain.chat = brain.chat.slice(-100);
+          saveBrain();
+          updateSidebarStats();
+          setGeneratingUI(false);
+          appendMessageDOM(finalMsg, true);
+        } catch (err) {
+          if (myGen !== activeGenId) return;
+          const domEl = document.querySelector(`.msg[data-id="${tempId}"]`);
+          if (domEl) domEl.remove();
+          setGeneratingUI(false);
+          const failMsg = {
+            id: uid(),
+            role: 'ai',
+            text: `I couldn't reach Wikipedia for "${res.wikiQuery}" (${err.message || 'offline or network unavailable'}). You can still teach me directly by typing "Remember that..." or pasting notes in Teach & Train.`,
+            intent: 'wiki:fallback',
+            confidence: res.confidence || 0,
+            trace: [...res.trace, `WikiError -> ${err.message || 'network failure'}`],
+            usedMemIds: [],
+            feedback: null,
+            ts: Date.now()
+          };
+          brain.chat.push(failMsg);
+          saveBrain();
+          appendMessageDOM(failMsg, false);
+        }
+      })();
+      return;
+    }
+
+    const myGen = ++activeGenId;
+    setGeneratingUI(true);
+    const localTempId = uid();
+    const localThink = makeThinkingBubble(localTempId, 'Thinking...');
+    await delay(850);
+    if (myGen !== activeGenId) return;
+    localThink.remove();
+
+    const aiMsg = {
+      id: uid(),
+      role: 'ai',
+      text: res.text,
+      intent: res.intent,
+      confidence: res.confidence,
+      trace: res.trace,
+      usedMemIds: res.usedMemIds,
+      feedback: null,
+      ts: Date.now()
+    };
+    brain.chat.push(aiMsg);
+    if (brain.chat.length > 100) brain.chat = brain.chat.slice(-100);
+    saveBrain();
+    updateSidebarStats();
+    setGeneratingUI(false);
+    appendMessageDOM(aiMsg, true);
+  }
+
+
+  /* ---- Media Upload & Drag/Drop Listeners ---- */
+  $('attachBtn').addEventListener('click', () => $('mediaInput').click());
+  $('mediaInput').addEventListener('change', e => {
+    queueMediaFiles(e.target.files);
+    e.target.value = '';
+  });
+
+  const chatView = $('view-chat');
+  const dropOv = $('dropOverlay');
+  let dragDepth = 0;
+  chatView.addEventListener('dragenter', e => { e.preventDefault(); dragDepth++; dropOv.classList.add('show'); });
+  chatView.addEventListener('dragover', e => { e.preventDefault(); });
+  chatView.addEventListener('dragleave', () => { dragDepth = Math.max(0, dragDepth - 1); if (!dragDepth) dropOv.classList.remove('show'); });
+  chatView.addEventListener('drop', e => {
+    e.preventDefault(); dragDepth = 0; dropOv.classList.remove('show');
+    if (e.dataTransfer && e.dataTransfer.files.length) queueMediaFiles(e.dataTransfer.files);
+  });
+
+  const tdz = $('trainMediaDropzone');
+  const tmi = $('trainMediaInput');
+  tdz.addEventListener('click', () => tmi.click());
+  tdz.addEventListener('dragover', e => { e.preventDefault(); tdz.style.borderColor = 'var(--accent)'; });
+  tdz.addEventListener('dragleave', () => { tdz.style.borderColor = ''; });
+  tdz.addEventListener('drop', e => {
+    e.preventDefault(); tdz.style.borderColor = '';
+    if (e.dataTransfer && e.dataTransfer.files.length) handleTrainMediaFiles(e.dataTransfer.files);
+  });
+  tmi.addEventListener('change', e => {
+    handleTrainMediaFiles(e.target.files);
+    e.target.value = '';
+  });
+
+  async function handleTrainMediaFiles(files) {
+    const out = $('trainMediaResults');
+    for (const f of Array.from(files)) {
+      const box = document.createElement('div');
+      box.className = 'mem-item';
+      box.textContent = `Analyzing ${f.name}...`;
+      out.prepend(box);
+      try {
+        const a = await analyzeMediaFile(f);
+        addMemory(a.summary, `Media: ${a.name}`, 'media', 0.14);
+        box.innerHTML = `<div class="mem-top"><span class="tag tag-indigo">${escapeHtml(a.kind)}</span><strong>${escapeHtml(a.name)}</strong><span class="tag tag-green">Learned</span></div><div class="mem-text">${escapeHtml(a.summary)}</div>`;
+        if (a.palette && a.palette.length) {
+          const sr = document.createElement('div');
+          sr.className = 'swatch-row';
+          a.palette.forEach(sw => {
+            const el = document.createElement('span');
+            el.className = 'swatch';
+            el.innerHTML = `<span class="swatch-dot" style="background:${escapeHtml(sw.hex)}"></span>${escapeHtml(sw.name)} (${sw.pct}%)`;
+            sr.appendChild(el);
+          });
+          box.appendChild(sr);
+        }
+        showToast(`Analyzed & learned ${a.name}!`);
+      } catch (err) {
+        box.textContent = `Failed to analyze ${f.name}: ${err.message}`;
+      }
+    }
+  }
+
+  $('sendBtn').addEventListener('click', sendMessage);
+  $('chatInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      if (!isGenerating) sendMessage();
+    }
+  });
+  $('chatInput').addEventListener('input', e => {
+    e.target.style.height = 'auto';
+    e.target.style.height = Math.min(140, e.target.scrollHeight) + 'px';
+  });
+
+  /* ---- Train Tab ---- */
+  function trainBulkText(text, label) {
+    const cleaned = (text || '').trim();
+    if (cleaned.length < 3) { showToast('Please enter at least a short sentence to train on.'); return; }
+    const chunks = chunkText(cleaned, 420);
+    if (!chunks.length) { showToast('Nothing to train on.'); return; }
+
+    const btn = $('trainBtn');
+    const wrap = $('trainProgressWrap');
+    const bar = $('trainProgressBar');
+    const txt = $('trainProgressTxt');
+    if (btn) { btn.disabled = true; btn.textContent = 'Training...'; }
+    wrap.classList.add('show');
+    bar.style.width = '0%';
+    txt.style.color = 'var(--text-muted)';
+
+    let i = 0, addedCount = 0, boostedCount = 0;
+    const learnedConcepts = new Set();
+    const step = () => {
+      if (i >= chunks.length) {
+        bar.style.width = '100%';
+        txt.style.color = 'var(--green)';
+        const conceptList = Array.from(learnedConcepts).slice(0, 6).join(', ');
+        txt.textContent = `✓ Training complete: ${addedCount} new ${addedCount === 1 ? 'memory' : 'memories'} added` +
+          (boostedCount ? `, ${boostedCount} existing reinforced` : '') +
+          ` · Total brain: ${brain.memories.length} memories, ${Object.keys(brain.vocab).length} vocab, ${Object.keys(brain.concepts).length} concepts` +
+          (conceptList ? ` · Key concepts: ${conceptList}` : '');
+        if (btn) { btn.disabled = false; btn.textContent = 'Train on Text'; }
+        updateSidebarStats();
+        showToast(addedCount > 0 ? `Trained ${addedCount} new memory chunks!` : `Reinforced ${boostedCount} existing memories!`);
+        return;
+      }
+      const res = addMemory(chunks[i], label || 'Pasted Document', 'doc', 0.06);
+      if (res) {
+        if (res._wasNew) addedCount++;
+        else boostedCount++;
+        (res.concepts || []).forEach(c => learnedConcepts.add(c));
+      }
+      i++;
+      const pct = Math.round((i / chunks.length) * 100);
+      bar.style.width = pct + '%';
+      txt.textContent = `Training chunk ${i}/${chunks.length} · updating BM25, concept graph & N-grams...`;
+      setTimeout(step, 25);
+    };
+    step();
+  }
+
+  $('trainBtn').addEventListener('click', () => {
+    const text = $('trainText').value.trim();
+    const label = $('trainLabel').value.trim() || 'Pasted Notes';
+    if (!text) {
+      const wrap = $('trainProgressWrap');
+      wrap.classList.add('show');
+      $('trainProgressBar').style.width = '0%';
+      $('trainProgressTxt').style.color = 'var(--amber)';
+      $('trainProgressTxt').textContent = 'Paste some text or upload a file above before clicking Train on Text.';
+      return showToast('Paste some text first.');
+    }
+    trainBulkText(text, label);
+  });
+
+  $('trainClearBtn').addEventListener('click', () => {
+    $('trainText').value = '';
+    $('trainLabel').value = '';
+  });
+
+  $('uploadDocBtn').addEventListener('click', () => $('uploadDocInput').click());
+  $('uploadDocInput').addEventListener('change', e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      $('trainLabel').value = file.name;
+      $('trainText').value = String(ev.target.result || '');
+      showToast(`Loaded ${file.name} — click Train on Text.`);
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  });
+
+  function loadStarterPack() {
+    const added = seedDefaultKnowledge(true);
+    const wrap = $('trainProgressWrap');
+    if (wrap) {
+      wrap.classList.add('show');
+      $('trainProgressBar').style.width = '100%';
+      $('trainProgressTxt').style.color = 'var(--green)';
+      $('trainProgressTxt').textContent = `✓ Default knowledge loaded (${added} entries processed · ${brain.memories.length} total memories in brain).`;
+    }
+    showToast(`Loaded ${added} default knowledge entries!`);
+    updateSidebarStats();
+  }
+  $('loadSampleBtn').addEventListener('click', loadStarterPack);
+
+
+  /* ---- Wikipedia Search & Train UI ---- */
+  async function runWikiSearchUI(autoTrainFirst = false) {
+    const q = $('wikiSearchInput').value.trim();
+    const depth = $('wikiDepth').value;
+    const source = $('extSourceSelect').value;
+    if (!q) return showToast('Enter a search query.');
+    $('wikiSearchBtn').disabled = true;
+    $('wikiQuickTrainBtn').disabled = true;
+    $('wikiStatus').style.color = 'var(--text-muted)';
+    $('wikiStatus').textContent = `Searching ${source} for "${q}"...`;
+    $('wikiResults').innerHTML = '';
+    try {
+      const results = await searchExternalSource(source, q, 5);
+      if (!results.length) {
+        $('wikiStatus').textContent = `No results found on ${source} for "${q}".`;
+        return;
+      }
+      $('wikiStatus').textContent = `Found ${results.length} results from ${source}. Select "Index" to save into local memory.`;
+      for (const item of results) {
+        const row = document.createElement('div');
+        row.className = 'wiki-result';
+        row.innerHTML = `
+          <div class="wiki-result-body">
+            <div class="wiki-result-title">${escapeHtml(item.title)} <span class="tag" style="margin-left:6px;">${escapeHtml(item.meta || item.sourceName)}</span></div>
+            <div class="wiki-result-snip">${escapeHtml(item.snippet)}${item.snippet.length >= 178 ? '...' : ''}</div>
+          </div>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <a class="btn btn-sm" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">Open</a>
+            <button class="btn btn-sm btn-primary">Index</button>
+          </div>
+        `;
+        const trainBtn = row.querySelector('button');
+        trainBtn.addEventListener('click', async () => {
+          trainBtn.disabled = true;
+          trainBtn.textContent = 'Indexing...';
+          try {
+            if (source === 'wikipedia') {
+              const trained = await trainFromWikipediaTitle(item.title, depth);
+              trainBtn.textContent = `Indexed (${trained.chunks})`;
+              $('wikiStatus').style.color = 'var(--green)';
+              $('wikiStatus').textContent = `Indexed ${trained.chunks} chunks from Wikipedia: "${trained.title}" · Total: ${brain.memories.length} memories.`;
+              showToast(`Indexed ${trained.chunks} chunks: ${trained.title}`);
+            } else {
+              addMemory(item.fullText, `${item.sourceName}: ${item.title}`, 'wiki', 0.12);
+              trainBtn.textContent = 'Indexed';
+              $('wikiStatus').style.color = 'var(--green)';
+              $('wikiStatus').textContent = `Indexed "${item.title}" from ${item.sourceName} · Total: ${brain.memories.length} memories.`;
+              showToast(`Indexed from ${item.sourceName}`);
+            }
+            trainBtn.classList.remove('btn-primary');
+            trainBtn.classList.add('btn-green');
+            updateSidebarStats();
+          } catch (err) {
+            trainBtn.disabled = false;
+            trainBtn.textContent = 'Retry';
+            showToast(err.message || 'Could not index item.');
+          }
+        });
+        $('wikiResults').appendChild(row);
+      }
+      if (autoTrainFirst) {
+        const firstBtn = $('wikiResults').querySelector('button');
+        if (firstBtn) firstBtn.click();
+      }
+    } catch (err) {
+      $('wikiStatus').style.color = 'var(--amber)';
+      $('wikiStatus').textContent = `Couldn't reach Wikipedia (${err.message || 'network/offline'}). You can still train immediately by pasting text or uploading files in the card below.`;
+    } finally {
+      $('wikiSearchBtn').disabled = false;
+      $('wikiQuickTrainBtn').disabled = false;
+    }
+  }
+
+  $('wikiSearchBtn').addEventListener('click', () => runWikiSearchUI(false));
+  $('wikiQuickTrainBtn').addEventListener('click', () => runWikiSearchUI(true));
+  $('wikiSearchInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') { e.preventDefault(); runWikiSearchUI(false); }
+  });
+  document.querySelectorAll('[data-wikitopic]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (btn.dataset.source) $('extSourceSelect').value = btn.dataset.source;
+      $('wikiSearchInput').value = btn.dataset.wikitopic;
+      runWikiSearchUI(true);
+    });
+  });
+
+  $('teachQaBtn').addEventListener('click', () => {
+    const q = $('qaQuestion').value.trim();
+    const a = $('qaAnswer').value.trim();
+    if (!q || !a) return showToast('Enter both a question and an answer.');
+    addMemory(`Q: ${q}\nA: ${a}`, 'Manual Q&A', 'qa', 0.2);
+    $('qaQuestion').value = '';
+    $('qaAnswer').value = '';
+    showToast('Q&A pair added to brain!');
+  });
+
+  $('sumRunBtn').addEventListener('click', () => {
+    const txt = $('sumInput').value.trim();
+    if (!txt) return showToast('Paste text to summarize.');
+    $('sumOutput').textContent = textRankSummarize(txt, 3);
+  });
+
+  $('sumLearnBtn').addEventListener('click', () => {
+    const txt = $('sumInput').value.trim();
+    if (!txt) return showToast('Paste text to summarize.');
+    const s = textRankSummarize(txt, 3);
+    $('sumOutput').textContent = s;
+    addMemory(s, 'TextRank Summary', 'fact', 0.05);
+    showToast('Summary generated & saved to memory!');
+  });
+
+  /* ---- Memory List ---- */
+  function renderMemoryList() {
+    const q = $('memSearch').value.trim().toLowerCase();
+    const filter = $('memFilter').value;
+    const list = $('memList');
+    const items = brain.memories
+      .filter(m => (filter === 'all' || m.type === filter))
+      .filter(m => !q || m.text.toLowerCase().includes(q) || (m.source || '').toLowerCase().includes(q))
+      .sort((a, b) => b.ts - a.ts);
+
+    $('memCountLabel').textContent = items.length;
+    if (!items.length) {
+      list.innerHTML = `<div class="empty">No matching memories found. Teach Cortex AI a fact or paste notes in Teach &amp; Train.</div>`;
+      return;
+    }
+
+    list.innerHTML = '';
+    for (const m of items) {
+      const card = document.createElement('div');
+      card.className = 'mem-item';
+      const boostTxt = m.scoreBoost ? `boost ${m.scoreBoost > 0 ? '+' : ''}${m.scoreBoost.toFixed(2)}` : 'neutral';
+      card.innerHTML = `
+        <div class="mem-top">
+          <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+            <span class="tag tag-indigo">${escapeHtml(m.type)}</span>
+            <span class="tag">${escapeHtml(m.source || 'Memory')}</span>
+            <span class="tag ${m.scoreBoost > 0 ? 'tag-green' : (m.scoreBoost < 0 ? 'tag-amber' : '')}">${boostTxt}</span>
+            <span style="font-size:11px; color:var(--text-dim);">${m.hits || 0} recalls</span>
+          </div>
+          <button class="btn btn-sm btn-danger" data-del="${m.id}">Delete</button>
+        </div>
+        <div class="mem-text">${escapeHtml(m.text)}</div>
+        <div class="mem-tags">${(m.concepts || []).map(c => `<span class="tag">#${escapeHtml(c)}</span>`).join('')}</div>
+      `;
+      card.querySelector('[data-del]').addEventListener('click', () => {
+        brain.memories = brain.memories.filter(x => x.id !== m.id);
+        rebuildIndexes();
+        renderMemoryList();
+        initAndDrawGraph();
+        showToast('Memory deleted & indexes rebuilt.');
+      });
+      list.appendChild(card);
+    }
+  }
+  $('memSearch').addEventListener('input', renderMemoryList);
+  $('memFilter').addEventListener('change', renderMemoryList);
+
+  /* ---- Interactive Concept Graph (HTML5 Canvas) ---- */
+  let graphNodes = [], graphEdges = [], dragNode = null, rafId = null;
+
+  function initAndDrawGraph() {
+    const canvas = $('graphCanvas');
+    if (!canvas) return;
+    const rect = canvas.parentElement.getBoundingClientRect();
+    if (rect.width === 0 || rect.height === 0) return;
+    canvas.width = rect.width * (window.devicePixelRatio || 1);
+    canvas.height = rect.height * (window.devicePixelRatio || 1);
+    const W = rect.width, H = rect.height;
+
+    const topConcepts = Object.values(brain.concepts)
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 32);
+
+    if (!topConcepts.length) {
+      graphNodes = [];
+      graphEdges = [];
+      $('graphInfo').textContent = 'No concepts yet — teach a fact to build the graph.';
+      drawGraph();
+      return;
+    }
+
+    $('graphInfo').textContent = `Showing ${topConcepts.length} concepts · drag nodes or click to filter memories`;
+    const names = new Set(topConcepts.map(c => c.label));
+    graphNodes = topConcepts.map((c, idx) => {
+      const angle = (idx / topConcepts.length) * Math.PI * 2;
+      const r = Math.min(W, H) * 0.30;
+      return {
+        id: c.label,
+        count: c.count,
+        x: W / 2 + Math.cos(angle) * r + (Math.random() - 0.5) * 40,
+        y: H / 2 + Math.sin(angle) * r + (Math.random() - 0.5) * 40,
+        vx: 0, vy: 0,
+        r: Math.min(20, 7 + c.count * 2.2)
+      };
+    });
+
+    graphEdges = [];
+    const seenEdge = new Set();
+    for (const c of topConcepts) {
+      for (const [nb, w] of Object.entries(c.edges || {})) {
+        if (!names.has(nb)) continue;
+        const key = [c.label, nb].sort().join('::');
+        if (seenEdge.has(key)) continue;
+        seenEdge.add(key);
+        graphEdges.push({ a: c.label, b: nb, w });
+      }
+    }
+
+    if (rafId) cancelAnimationFrame(rafId);
+    let ticks = 0;
+    const step = () => {
+      simulateGraph(W, H);
+      drawGraph();
+      if (++ticks < 90 || dragNode) rafId = requestAnimationFrame(step);
+    };
+    rafId = requestAnimationFrame(step);
+  }
+
+  function simulateGraph(W, H) {
+    const nodeMap = Object.fromEntries(graphNodes.map(n => [n.id, n]));
+    // Repulsion
+    for (let i = 0; i < graphNodes.length; i++) {
+      for (let j = i + 1; j < graphNodes.length; j++) {
+        const a = graphNodes[i], b = graphNodes[j];
+        let dx = b.x - a.x, dy = b.y - a.y;
+        const dist = Math.hypot(dx, dy) || 1;
+        const force = 1200 / (dist * dist);
+        const fx = (dx / dist) * force, fy = (dy / dist) * force;
+        a.vx -= fx; a.vy -= fy; b.vx += fx; b.vy += fy;
+      }
+    }
+    // Springs
+    for (const e of graphEdges) {
+      const a = nodeMap[e.a], b = nodeMap[e.b];
+      if (!a || !b) continue;
+      let dx = b.x - a.x, dy = b.y - a.y;
+      const dist = Math.hypot(dx, dy) || 1;
+      const target = 95;
+      const force = (dist - target) * 0.025;
+      a.vx += (dx / dist) * force; a.vy += (dy / dist) * force;
+      b.vx -= (dx / dist) * force; b.vy -= (dy / dist) * force;
+    }
+    // Center gravity & integrate
+    for (const n of graphNodes) {
+      if (n === dragNode) continue;
+      n.vx += (W / 2 - n.x) * 0.006;
+      n.vy += (H / 2 - n.y) * 0.006;
+      n.vx *= 0.82; n.vy *= 0.82;
+      n.x = Math.max(30, Math.min(W - 30, n.x + n.vx));
+      n.y = Math.max(30, Math.min(H - 30, n.y + n.vy));
+    }
+  }
+
+  function drawGraph() {
+    const canvas = $('graphCanvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const dpr = window.devicePixelRatio || 1;
+    const W = canvas.width / dpr, H = canvas.height / dpr;
+    ctx.save();
+    ctx.scale(dpr, dpr);
+    ctx.clearRect(0, 0, W, H);
+
+    const isLight = brain.settings.theme === 'light';
+    const nodeMap = Object.fromEntries(graphNodes.map(n => [n.id, n]));
+
+    // Edges
+    for (const e of graphEdges) {
+      const a = nodeMap[e.a], b = nodeMap[e.b];
+      if (!a || !b) continue;
+      ctx.beginPath();
+      ctx.moveTo(a.x, a.y);
+      ctx.lineTo(b.x, b.y);
+      ctx.strokeStyle = isLight ? 'rgba(37,99,235,0.25)' : 'rgba(59,130,246,0.32)';
+      ctx.lineWidth = Math.min(3, 0.8 + e.w * 0.5);
+      ctx.stroke();
+    }
+
+    // Nodes
+    ctx.font = '600 11px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+    ctx.textAlign = 'center';
+    for (const n of graphNodes) {
+      ctx.beginPath();
+      ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+      ctx.fillStyle = n === dragNode ? '#3b82f6' : (isLight ? '#1d4ed8' : '#2563eb');
+      ctx.fill();
+      ctx.strokeStyle = isLight ? '#ffffff' : '#000000';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.fillStyle = isLight ? '#0f172a' : '#ffffff';
+      ctx.fillText(n.id, n.x, n.y + n.r + 12);
+    }
+    ctx.restore();
+  }
+
+  const gc = $('graphCanvas');
+  function getCanvasPos(e) {
+    const r = gc.getBoundingClientRect();
+    const p = e.touches ? e.touches[0] : e;
+    return { x: p.clientX - r.left, y: p.clientY - r.top };
+  }
+  gc.addEventListener('pointerdown', e => {
+    const pos = getCanvasPos(e);
+    dragNode = graphNodes.find(n => Math.hypot(n.x - pos.x, n.y - pos.y) <= n.r + 6) || null;
+    if (dragNode) {
+      $('memSearch').value = dragNode.id;
+      renderMemoryList();
+    }
+  });
+  gc.addEventListener('pointermove', e => {
+    if (!dragNode) return;
+    const pos = getCanvasPos(e);
+    dragNode.x = pos.x; dragNode.y = pos.y;
+    drawGraph();
+  });
+  window.addEventListener('pointerup', () => { dragNode = null; });
+  $('graphReshuffleBtn').addEventListener('click', initAndDrawGraph);
+  window.addEventListener('resize', () => {
+    if (document.getElementById('view-memory').classList.contains('active')) initAndDrawGraph();
+  });
+
+  /* ---- Settings & Inspector ---- */
+  function renderSettings() {
+    $('cfgTemp').value = brain.settings.temp;
+    $('cfgTempVal').textContent = Number(brain.settings.temp).toFixed(2);
+    $('cfgThreshold').value = brain.settings.threshold;
+    $('cfgThresholdVal').textContent = Number(brain.settings.threshold).toFixed(2);
+    $('cfgAutoLearn').checked = !!brain.settings.autoLearn;
+    $('cfgUseWiki').checked = !!brain.settings.useWikipedia;
+
+    const iw = $('intentWeightsView');
+    iw.innerHTML = '';
+    for (const [k, v] of Object.entries(brain.intentCounts)) {
+      const tag = document.createElement('span');
+      tag.className = 'tag tag-indigo';
+      tag.textContent = `${k}: ${v._docs || 0} examples`;
+      iw.appendChild(tag);
+    }
+    $('activityLog').textContent = activityLogs.length ? activityLogs.join('\n') : 'No activity yet.';
+  }
+
+  $('cfgTemp').addEventListener('input', e => {
+    brain.settings.temp = parseFloat(e.target.value);
+    $('cfgTempVal').textContent = brain.settings.temp.toFixed(2);
+    saveBrain();
+  });
+  $('cfgThreshold').addEventListener('input', e => {
+    brain.settings.threshold = parseFloat(e.target.value);
+    $('cfgThresholdVal').textContent = brain.settings.threshold.toFixed(2);
+    saveBrain();
+  });
+  $('cfgAutoLearn').addEventListener('change', e => {
+    brain.settings.autoLearn = e.target.checked;
+    saveBrain();
+  });
+  $('cfgUseWiki').addEventListener('change', e => {
+    brain.settings.useWikipedia = e.target.checked;
+    saveBrain();
+    showToast(e.target.checked ? 'Auto-Learn from Wikipedia enabled' : 'Strict offline mode enabled');
+  });
+
+  $('resetBrainBtn').addEventListener('click', () => {
+    showConfirm('Wipe Entire Brain?', 'This will permanently delete all learned memories, concept edges, N-grams, and chat history.', () => {
+      brain = createEmptyBrain();
+      saveBrain();
+      updateSidebarStats();
+      renderChat();
+      renderSettings();
+      showToast('Brain wiped clean.');
+    });
+  });
+
+  $('clearChatBtn').addEventListener('click', () => {
+    showConfirm('Clear Chat History?', 'Your learned memories and concept graph will stay safe.', () => {
+      brain.chat = [];
+      saveBrain();
+      renderChat();
+      showToast('Chat cleared.');
+    });
+  });
+
+  /* ---- Export / Import JSON Brain ---- */
+  $('exportBtn').addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify(brain, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `cortex-local-brain-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('Brain exported as JSON!');
+  });
+
+  $('importTriggerBtn').addEventListener('click', () => $('importFile').click());
+  $('importFile').addEventListener('change', e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      try {
+        const parsed = JSON.parse(String(ev.target.result));
+        if (!parsed || !Array.isArray(parsed.memories)) throw new Error('Invalid format');
+        brain = Object.assign(createEmptyBrain(), parsed);
+        rebuildIndexes();
+        renderChat();
+        renderSettings();
+        showToast(`Imported ${brain.memories.length} memories!`);
+      } catch {
+        showToast('Invalid brain JSON file.');
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  });
+
+  /* ---- Init ---- */
+  if (!brain.defaultSeeded || brain.defaultSeedVersion !== 2 || brain.memories.length === 0) {
+    const seeded = seedDefaultKnowledge(false);
+    if (seeded > 0) logActivity(`Auto-seeded ${seeded} core default knowledge entries.`);
+  }
+  applyTheme();
+  updateSidebarStats();
+  renderChat();
+  logActivity('Cortex AI initialized (default knowledge loaded, Wikipedia source enabled).');
+})();
+</script>
+</body>
+</html>
