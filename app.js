@@ -80,7 +80,7 @@
       }
     };
   }
-  var HP_BUILD_VERSION='social-presence-profiles-2026-12-17-a';
+  var HP_BUILD_VERSION='quint-theme-design-2026-12-31-b';
   var soundtrackDisabled = document.body && document.body.dataset.noSoundtrack === 'true';
   if (!soundtrackDisabled && !document.getElementById('hp-sound-orb')) {
     var fallbackStyle = document.createElement('style');
