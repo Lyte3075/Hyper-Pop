@@ -84,3 +84,8 @@ footer{color:#777!important}
 .setting,input,select,textarea,.social-input,.social-item,.social-empty{
   border-radius:0!important;
 }
+
+
+/* Hyper-Pop theme tokens */
+body:after{background:radial-gradient(ellipse 90% 70% at 12% 5%,var(--hp-glow-a,#382052) 0,transparent 72%),radial-gradient(ellipse 85% 70% at 90% 18%,var(--hp-glow-b,#064450) 0,transparent 72%),var(--bg)!important}
+:root{color-scheme:dark}
