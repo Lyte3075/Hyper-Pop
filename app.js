@@ -80,7 +80,7 @@
       }
     };
   }
-  var HP_BUILD_VERSION='quint-theme-design-2026-12-31-b';
+  var HP_BUILD_VERSION='quint-theme-design-2026-12-31-c';
   var soundtrackDisabled = document.body && document.body.dataset.noSoundtrack === 'true';
   if (!soundtrackDisabled && !document.getElementById('hp-sound-orb')) {
     var fallbackStyle = document.createElement('style');
@@ -110,7 +110,7 @@
       (document.body||document.documentElement).appendChild(frame);
     }
     var frameReady=false,pendingFrameAction=null,frameLoadRetries=0,frameCheckTimer=0;
-    var sidebarUrl=new URL('sidebar.html?v=blacklight-sidebar-2',base).href;
+    var sidebarUrl=new URL('sidebar.html?v=quint-sidebar-theme-3',base).href;
     function pingFrame(){
       try{frame.contentWindow?.postMessage('hp-sidebar-ping',location.origin)}catch(_){}
     }
