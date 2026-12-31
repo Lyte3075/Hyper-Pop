@@ -35,6 +35,10 @@ html,body{min-height:100%;background:var(--bg)!important;color:var(--ink)}
 .theme-preview{height:58px;display:flex;align-items:flex-end;gap:5px;padding:8px;background:var(--preview-bg);border:1px solid var(--theme-accent)}
 .theme-preview i{display:block;width:22%;height:24px;background:var(--theme-accent)}
 .theme-preview i:nth-child(2){height:34px;opacity:.7}.theme-preview i:nth-child(3){height:17px;opacity:.45}
+.theme-card[data-theme=blacklight] .theme-preview{border-color:transparent;background:linear-gradient(var(--preview-bg),var(--preview-bg)) padding-box,linear-gradient(110deg,#ff5db1,#9b7bff,#4be0e3,#ffe66d) border-box}
+.theme-card[data-theme=blacklight] .theme-preview i:nth-child(1){background:#ff5db1;opacity:1}
+.theme-card[data-theme=blacklight] .theme-preview i:nth-child(2){background:#4be0e3;opacity:1}
+.theme-card[data-theme=blacklight] .theme-preview i:nth-child(3){background:#ffe66d;opacity:1}
 .theme-name{font-size:13px;font-weight:700}.theme-sub{font-size:10px;color:var(--muted);line-height:1.4}
 .theme-current{font:10px "DM Mono",monospace;color:var(--cyan);margin-top:2px}
 @media(max-width:700px){.theme-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -69,11 +73,11 @@ html,body{min-height:100%;background:var(--bg)!important;color:var(--ink)}
 <h2>Appearance & themes</h2><p class="section-note">Choose a sister-inspired color theme. Your selection is saved on this device and follows you across Hyper-Pop pages.</p>
 <div class="theme-grid" id="themeGrid">
 <button class="theme-card" type="button" data-theme="blacklight" aria-pressed="false" style="--theme-accent:#9b7bff;--preview-bg:#0b0b16"><span class="theme-preview"><i></i><i></i><i></i></span><span class="theme-name">Blacklight</span><span class="theme-sub">Original Hyper-Pop · neon spectrum</span><span class="theme-current"></span></button>
-<button class="theme-card" type="button" data-theme="ichika" aria-pressed="false" style="--theme-accent:#ff69b4;--preview-bg:#160912"><span class="theme-preview"><i></i><i></i><i></i></span><span class="theme-name">Ichika</span><span class="theme-sub">Soft pink · rose glow</span><span class="theme-current"></span></button>
-<button class="theme-card" type="button" data-theme="nino" aria-pressed="false" style="--theme-accent:#ad79ff;--preview-bg:#100b19"><span class="theme-preview"><i></i><i></i><i></i></span><span class="theme-name">Nino</span><span class="theme-sub">Royal purple · violet light</span><span class="theme-current"></span></button>
-<button class="theme-card" type="button" data-theme="miku" aria-pressed="false" style="--theme-accent:#65a9ff;--preview-bg:#081321"><span class="theme-preview"><i></i><i></i><i></i></span><span class="theme-name">Miku</span><span class="theme-sub">Cool blue · midnight sky</span><span class="theme-current"></span></button>
-<button class="theme-card" type="button" data-theme="yotsuba" aria-pressed="false" style="--theme-accent:#70d68a;--preview-bg:#09160e"><span class="theme-preview"><i></i><i></i><i></i></span><span class="theme-name">Yotsuba</span><span class="theme-sub">Fresh green · spring glow</span><span class="theme-current"></span></button>
-<button class="theme-card" type="button" data-theme="itsuki" aria-pressed="false" style="--theme-accent:#ff6474;--preview-bg:#190b10"><span class="theme-preview"><i></i><i></i><i></i></span><span class="theme-name">Itsuki</span><span class="theme-sub">Cherry red · warm starlight</span><span class="theme-current"></span></button>
+<button class="theme-card" type="button" data-theme="ichika" aria-pressed="false" style="--theme-accent:#ff69b4;--preview-bg:#160912"><span class="theme-preview"><i></i><i></i><i></i></span><span class="theme-name">Ichika Nakano</span><span class="theme-sub">Soft pink · rose glow</span><span class="theme-current"></span></button>
+<button class="theme-card" type="button" data-theme="nino" aria-pressed="false" style="--theme-accent:#ad79ff;--preview-bg:#100b19"><span class="theme-preview"><i></i><i></i><i></i></span><span class="theme-name">Nino Nakano</span><span class="theme-sub">Royal purple · violet light</span><span class="theme-current"></span></button>
+<button class="theme-card" type="button" data-theme="miku" aria-pressed="false" style="--theme-accent:#65a9ff;--preview-bg:#081321"><span class="theme-preview"><i></i><i></i><i></i></span><span class="theme-name">Miku Nakano</span><span class="theme-sub">Cool blue · midnight sky</span><span class="theme-current"></span></button>
+<button class="theme-card" type="button" data-theme="yotsuba" aria-pressed="false" style="--theme-accent:#70d68a;--preview-bg:#09160e"><span class="theme-preview"><i></i><i></i><i></i></span><span class="theme-name">Yotsuba Nakano</span><span class="theme-sub">Fresh green · spring glow</span><span class="theme-current"></span></button>
+<button class="theme-card" type="button" data-theme="itsuki" aria-pressed="false" style="--theme-accent:#ff6474;--preview-bg:#190b10"><span class="theme-preview"><i></i><i></i><i></i></span><span class="theme-name">Itsuki Nakano</span><span class="theme-sub">Cherry red · warm starlight</span><span class="theme-current"></span></button>
 </div><div class="setting-status" id="themeStatus" role="status" aria-live="polite"></div>
 </section>
 <section class="settings-section">
