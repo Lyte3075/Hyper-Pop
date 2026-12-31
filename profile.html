@@ -7,28 +7,28 @@
 <title>Profile ✦ Hyper-Pop</title>
 <link rel="stylesheet" href="style.css">
 <style>
-html,body{min-height:100%;background:#030303!important;color:#f7f4ff}
+html,body{min-height:100%;background:var(--bg,#0b0b16)!important;color:var(--ink,#f7f4ff)}
 .profile-wrap{width:min(100% - 28px,760px);margin:auto;padding-bottom:60px}
 .hp-page-nav{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.profile-card{margin:clamp(24px,7vh,64px) auto 0;padding:clamp(20px,5vw,36px);border:1px solid transparent;background:linear-gradient(#080808,#080808) padding-box,linear-gradient(125deg,#ff5db1,#9b7bff,#4be0e3,#ffe66d) border-box;text-align:center}
-.profile-avatar{width:112px;height:112px;margin:0 auto 18px;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:linear-gradient(135deg,#ff5db1,#9b7bff,#4be0e3);color:#080808;font-size:42px;font-weight:800}
+.profile-card{margin:clamp(24px,7vh,64px) auto 0;padding:clamp(20px,5vw,36px);border:1px solid transparent;background:linear-gradient(var(--panel,#151526),var(--panel,#151526)) padding-box,linear-gradient(125deg,var(--pink,#ff5db1),var(--purple,#9b7bff),var(--cyan,#4be0e3),var(--yellow,#ffe66d)) border-box;text-align:center}
+.profile-avatar{width:112px;height:112px;margin:0 auto 18px;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:linear-gradient(135deg,var(--pink,#ff5db1),var(--purple,#9b7bff),var(--cyan,#4be0e3));color:var(--bg,#0b0b16);font-size:42px;font-weight:800}
 .profile-avatar img{width:100%;height:100%;object-fit:cover}
 .profile-name{font-size:clamp(28px,7vw,42px);line-height:1.1;overflow-wrap:anywhere;margin:0}
-.profile-username{margin:9px 0 0;color:#4be0e3;font:13px 'DM Mono',monospace}
-.profile-status{display:inline-flex;align-items:center;gap:8px;margin:17px 0 0;padding:8px 12px;border:1px solid #ffffff22;color:#dedbed;font:12px 'DM Mono',monospace}
+.profile-username{margin:9px 0 0;color:var(--cyan,#4be0e3);font:13px 'DM Mono',monospace}
+.profile-status{display:inline-flex;align-items:center;gap:8px;margin:17px 0 0;padding:8px 12px;border:1px solid var(--line,#ffffff22);color:var(--ink,#dedbed);background:var(--panel2,#1d1d32);font:12px 'DM Mono',monospace}
 .profile-status-dot{width:9px;height:9px;border-radius:50%;background:#666879}
 .profile-status.online .profile-status-dot{background:#4ade80;box-shadow:0 0 10px #4ade80}
 .profile-status.idle .profile-status-dot{background:#fbbf24}
 .profile-status.dnd .profile-status-dot{background:#fb7185}
-.profile-bio{margin:24px auto 0;max-width:560px;color:#dedbed;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
-.profile-meta{margin-top:24px;padding-top:16px;border-top:1px solid #ffffff20;color:#aaa7c1;font:11px 'DM Mono',monospace}
+.profile-bio{margin:24px auto 0;max-width:560px;color:var(--ink,#dedbed);line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
+.profile-meta{margin-top:24px;padding-top:16px;border-top:1px solid var(--line,#ffffff20);color:var(--muted,#aaa7c1);font:11px 'DM Mono',monospace}
 .profile-actions{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin-top:24px}
-.profile-action{padding:11px 15px;border:1px solid #4be0e3;background:#050505;color:#4be0e3;font:600 12px system-ui;cursor:pointer}
-.profile-action.primary{border-color:#ff5db1;color:#ff5db1}
-.profile-action.danger{border-color:#fb7185;color:#fb7185}
+.profile-action{padding:11px 15px;border:1px solid var(--cyan,#4be0e3);background:var(--panel2,#1d1d32);color:var(--cyan,#4be0e3);font:600 12px system-ui;cursor:pointer}
+.profile-action.primary{border-color:var(--pink,#ff5db1);color:var(--pink,#ff5db1)}
+.profile-action.danger{border-color:var(--yellow,#fb7185);color:var(--yellow,#fb7185)}
 .profile-action:disabled{opacity:.55;cursor:wait}
-.profile-note{min-height:18px;margin:13px 0 0;color:#aaa7c1;font-size:12px}
-.profile-back{display:inline-block;margin-top:22px;padding:10px 14px;border:1px solid #4be0e3;color:#4be0e3;text-decoration:none}
+.profile-note{min-height:18px;margin:13px 0 0;color:var(--muted,#aaa7c1);font-size:12px}
+.profile-back{display:inline-block;margin-top:22px;padding:10px 14px;border:1px solid var(--cyan,#4be0e3);color:var(--cyan,#4be0e3);text-decoration:none}
 </style>
 </head>
 <body>
