@@ -25,12 +25,12 @@ a{display:flex;align-items:center;gap:11px;min-height:42px;padding:9px 11px;bord
 
 /* Theme-aware Hyper-Pop sidebar */
 :root{--bg:#0b0b16;--panel:#151526;--panel2:#1d1d32;--ink:#f7f4ff;--muted:#aaa7c1;--pink:#ff5db1;--cyan:#4be0e3;--yellow:#ffe66d;--purple:#9b7bff;--line:#ffffff18;--glow-a:#382052;--glow-b:#064450}
-#panel{background:linear-gradient(155deg,color-mix(in srgb,var(--panel) 92%,transparent),color-mix(in srgb,var(--bg) 96%,transparent))!important;border-right:1px solid var(--line)!important;box-shadow:8px 0 34px #0008, inset -1px 0 0 color-mix(in srgb,var(--pink) 28%,transparent)!important;backdrop-filter:blur(22px)!important;-webkit-backdrop-filter:blur(22px)!important}
+#panel{isolation:isolate;background:linear-gradient(155deg,color-mix(in srgb,var(--panel) 92%,transparent),color-mix(in srgb,var(--bg) 96%,transparent))!important;border-right:1px solid var(--line)!important;box-shadow:8px 0 34px #0008, inset -1px 0 0 color-mix(in srgb,var(--pink) 28%,transparent)!important;backdrop-filter:blur(22px)!important;-webkit-backdrop-filter:blur(22px)!important}
 #panel:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse 90% 50% at 0 0,color-mix(in srgb,var(--glow-a) 65%,transparent),transparent 75%),radial-gradient(ellipse 80% 55% at 100% 45%,color-mix(in srgb,var(--glow-b) 55%,transparent),transparent 75%)}
-.brand{color:var(--ink);letter-spacing:-.04em}
-.note{color:var(--muted)}
+body{color:var(--ink)!important}#panel{color:var(--ink)!important}.brand{color:var(--ink)!important;letter-spacing:-.04em}
+.note{color:var(--muted)!important}
 .label{border:1px solid var(--line)!important;border-radius:3px!important;background:color-mix(in srgb,var(--panel2) 70%,transparent)!important;color:var(--cyan)!important}
-.label::after{color:var(--pink)}
+.label::after{color:var(--pink)!important}
 a{border:1px solid transparent!important;border-radius:3px!important;color:var(--ink)!important;background:transparent!important;transition:background .15s,border-color .15s,color .15s,box-shadow .15s}
 a:hover,a:focus-visible{background:color-mix(in srgb,var(--panel2) 82%,transparent)!important;border-color:var(--line)!important;color:var(--yellow)!important;box-shadow:inset 3px 0 0 var(--pink)}
 .ico{width:22px;flex:0 0 22px;height:22px;display:grid;place-items:center;color:var(--cyan)!important}
@@ -44,64 +44,11 @@ a:hover .ico{color:var(--pink)!important}
 #hp-presence-select{border:1px solid var(--line)!important;border-radius:3px!important;background:var(--panel)!important;color:var(--ink)!important}
 #hp-presence-select:focus-visible{outline:1px solid var(--pink)!important;outline-offset:2px}
 #settings-nav{position:relative;isolation:isolate;border:1px solid color-mix(in srgb,var(--pink) 55%,var(--line))!important;background:linear-gradient(100deg,color-mix(in srgb,var(--pink) 13%,var(--panel)),color-mix(in srgb,var(--purple) 12%,var(--panel)))!important;box-shadow:inset 3px 0 0 var(--pink),0 0 18px color-mix(in srgb,var(--pink) 12%,transparent)}
-#settings-nav .ico{width:28px;height:28px;flex-basis:28px;border:1px solid color-mix(in srgb,var(--pink) 48%,transparent);background:color-mix(in srgb,var(--pink) 12%,transparent);color:var(--pink)!important}
+#settings-nav{color:var(--ink)!important}#settings-nav .ico{width:28px;height:28px;flex-basis:28px;border:1px solid color-mix(in srgb,var(--pink) 48%,transparent);background:color-mix(in srgb,var(--pink) 12%,transparent);color:var(--pink)!important}
 #settings-nav .ico svg{width:20px;height:20px;stroke-width:2}
 #settings-nav:hover{border-color:var(--pink)!important;box-shadow:inset 3px 0 0 var(--pink),0 0 22px color-mix(in srgb,var(--pink) 22%,transparent)}
 .sidebar-section-content{gap:3px}
 
-html,body{background:transparent!important;color:#f7f4ff!important}
-#panel{
-  background:#030303!important;
-  border-right:1px solid transparent!important;
-  border-image:linear-gradient(180deg,#ff5db1,#9b7bff 35%,#4be0e3 72%,#ffe66d) 1!important;
-  box-shadow:8px 0 34px #000!important;
-  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
-  border-radius:0!important;
-}
-.brand{color:#f7f4ff;letter-spacing:-.04em}
-.note{color:#aaa7c1}
-.label{
-  border:1px solid transparent!important;border-radius:0!important;
-  background:linear-gradient(#080808,#080808) padding-box,
-    linear-gradient(110deg,#ff5db1,#9b7bff,#4be0e3,#ffe66d) border-box!important;
-  color:#4be0e3!important;
-}
-.label::after{color:#ff5db1}
-a{
-  border:1px solid transparent!important;border-radius:0!important;
-  color:#dedbed!important;background:#030303!important;
-  transition:background .15s,border-color .15s,color .15s;
-}
-a:hover,a:focus-visible{
-  background:linear-gradient(#080808,#080808) padding-box,
-    linear-gradient(110deg,#ff5db1,#9b7bff,#4be0e3,#ffe66d) border-box!important;
-  border-color:transparent!important;color:#ffe66d!important;
-}
-.ico{
-  width:22px;flex:0 0 22px;height:22px;display:grid;place-items:center;
-  color:#4be0e3!important;
-}
-.ico svg{width:19px;height:19px;display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-a:hover .ico{color:#ff5db1!important}
-.setting,.presence-wrap,.push-card{
-  border:1px solid transparent!important;border-radius:0!important;
-  background:linear-gradient(#080808,#080808) padding-box,
-    linear-gradient(110deg,#ff5db1,#9b7bff,#4be0e3,#ffe66d) border-box!important;
-}
-.setting{color:#dedbed!important}
-.setting small,#hp-push-note,#hp-presence-note{color:#aaa7c1!important}
-.setting input{accent-color:#ff5db1!important}
-#hp-push-button{
-  border:1px solid #ff5db1!important;border-radius:0!important;
-  background:#050505!important;color:#ff5db1!important;
-}
-#hp-push-button:hover{border-color:#ffe66d!important;color:#ffe66d!important}
-#hp-presence-select{
-  border:1px solid #4be0e3!important;border-radius:0!important;
-  background:#050505!important;color:#f7f4ff!important;
-}
-#hp-presence-select:focus-visible{outline:1px solid #ff5db1!important;outline-offset:2px}
-.sidebar-section-content{gap:3px}
 </style></head><body>
 <div id="edge" aria-hidden="true"></div><div id="scrim"></div><aside id="panel" aria-label="Hyper-Pop navigation">
 <div class="brand">Hyper-Pop</div><div class="note">tiny internet, big vibes</div>
@@ -110,7 +57,7 @@ a:hover .ico{color:#ff5db1!important}
 <div class="label">Your status</div><div class="presence-wrap"><div class="presence-select-row"><span id="hp-presence-dot" class="presence-dot online"></span><select id="hp-presence-select" aria-label="Set your status"><option value="offline" disabled>○ Offline (automatic)</option><option value="online">● Online</option><option value="idle">◷ Idle</option><option value="dnd">⛔ Do not disturb</option><option value="invisible">◌ Invisible</option></select></div><div id="hp-presence-note" role="status">Loading your status…</div></div>
 <div class="push-card"><div style="font-weight:750;font-size:12px;margin:0 0 8px">Push notifications</div><button id="hp-push-button" type="button">Enable push notifications</button><div id="hp-push-note" role="status">Get alerts for messages and incoming calls.</div></div>
 <div class="label">Settings</div><label class="setting"><span>Show floating chat button<small>Display the chat shortcut on pages</small></span><input id="chat-button-toggle" type="checkbox"></label>
-<div class="label">More</div><a id="settings-nav" href="settings.html" target="_top"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><title>Settings</title><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-1.7 2.94-.08-.02a1.7 1.7 0 0 0-1.78.48l-.06.06h-3.4l-.04-.08a1.7 1.7 0 0 0-1.48-1.02 1.7 1.7 0 0 0-1.48 1.02l-.04.08h-3.4l-.06-.06a1.7 1.7 0 0 0-1.78-.48l-.08.02-1.7-2.94.06-.06A1.7 1.7 0 0 0 3.4 15l-.08-.04v-3.4l.08-.04a1.7 1.7 0 0 0 0-2.96l-.08-.04v-3.4l.08-.04a1.7 1.7 0 0 0 .34-1.88l-.06-.06 1.7-2.94.08.02a1.7 1.7 0 0 0 1.78-.48l.06-.06h3.4l.04.08a1.7 1.7 0 0 0 1.48 1.02 1.7 1.7 0 0 0 1.48-1.02l.04-.08h3.4l.06.06a1.7 1.7 0 0 0 1.78.48l.08-.02 1.7 2.94-.06.06A1.7 1.7 0 0 0 20.6 9l.08.04v3.4l-.08.04a1.7 1.7 0 0 0-1.2 2.52Z" transform="translate(0 1) scale(.96)"/></svg></span>Settings</a><a href="stats.html" target="_top"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><title>Live statistics</title><path d="M3 3v18h18"/><path d="m7 14 4-4 4 3 6-7"/></svg></span>Live site stats</a><a href="accounts.html" target="_top"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><title>Account</title><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>Account / Profile</a><div id="hp-sidebar-permission-links" class="sidebar-section-content" hidden></div></aside>
+<div class="label">More</div><a id="settings-nav" href="settings.html" target="_top"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><title>Settings controls</title><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="8" cy="18" r="2"/></svg></span>Settings</a><a href="stats.html" target="_top"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><title>Live statistics</title><path d="M3 3v18h18"/><path d="m7 14 4-4 4 3 6-7"/></svg></span>Live site stats</a><a href="accounts.html" target="_top"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><title>Account</title><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>Account / Profile</a><div id="hp-sidebar-permission-links" class="sidebar-section-content" hidden></div></aside>
 <script>
 (function(){
  const permissionLinks=document.getElementById('hp-sidebar-permission-links');
