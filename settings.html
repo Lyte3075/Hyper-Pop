@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#030303">
+<title>Settings ✦ Hyper-Pop</title>
+<link rel="stylesheet" href="style.css">
+<style>
+html,body{min-height:100%;background:#030303!important;color:#f7f4ff}
+.settings-wrap{width:min(100% - 28px,820px);margin:auto;padding-bottom:60px}
+.hp-page-nav{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.settings-heading{margin:34px 0 22px}
+.settings-heading .eyebrow{color:#4be0e3;font:10px "DM Mono",monospace;letter-spacing:.14em}
+.settings-heading h1{font-size:clamp(34px,8vw,54px);letter-spacing:-.06em;margin:8px 0;background:linear-gradient(100deg,#ff5db1,#9b7bff 35%,#4be0e3 72%,#ffe66d);-webkit-background-clip:text;background-clip:text;color:transparent}
+.settings-heading p{color:#aaa7c1;margin:0;line-height:1.55}
+.settings-section{margin:18px 0;padding:clamp(15px,3vw,22px);background:linear-gradient(#080808,#080808) padding-box,linear-gradient(125deg,#ff5db1,#9b7bff,#4be0e3,#ffe66d) border-box;border:1px solid transparent}
+.settings-section h2{font-size:18px;margin:0 0 5px}
+.section-note{font-size:12px;color:#aaa7c1;margin:0 0 15px;line-height:1.5}
+.setting-row{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:13px 0;border-top:1px solid #ffffff18}
+.setting-row:first-of-type{border-top:0}
+.setting-copy{min-width:0}
+.setting-title{font-size:13px;font-weight:700}
+.setting-desc{font-size:11px;color:#aaa7c1;margin-top:4px;line-height:1.45}
+.setting-row input[type=checkbox]{width:20px;height:20px;flex:0 0 auto;accent-color:#ff5db1}
+.setting-action{display:inline-flex;align-items:center;justify-content:center;min-height:37px;padding:8px 12px;border:1px solid #4be0e3;background:#050505;color:#4be0e3;font:700 11px system-ui;text-decoration:none;cursor:pointer}
+.setting-action:hover{border-color:#ffe66d;color:#ffe66d}
+.setting-action.pink{border-color:#ff5db1;color:#ff5db1}
+.setting-status{font:11px "DM Mono",monospace;color:#4be0e3;min-height:16px;margin-top:9px;line-height:1.5}
+.setting-links{display:flex;flex-wrap:wrap;gap:9px}
+@media(max-width:520px){.settings-wrap{width:min(100% - 22px,820px)}.hp-page-nav{height:auto!important;min-height:64px}.setting-row{align-items:flex-start}.setting-row input{margin-top:3px}}
+</style>
+</head>
+<body>
+<div class="settings-wrap">
+<nav class="hp-page-nav"><a class="logo" href="index.html">← Hyper-Pop</a><div id="account-slot"></div></nav>
+<header class="settings-heading"><div class="eyebrow">CONTROL CENTER</div><h1>Settings</h1><p>Manage your Hyper-Pop experience, account and preferences.</p></header>
+<main>
+<section class="settings-section">
+<h2>Account</h2><p class="section-note">Manage your profile and sign-in security.</p>
+<div class="setting-links"><a class="setting-action" href="accounts.html">ACCOUNT & PROFILE</a><a class="setting-action" href="social.html">SOCIAL & FRIENDS</a></div>
+</section>
+<section class="settings-section">
+<h2>Interface</h2><p class="section-note">Control small parts of the Hyper-Pop interface on this device.</p>
+<label class="setting-row"><span class="setting-copy"><span class="setting-title">Floating chat button</span><span class="setting-desc">Show the chat shortcut while browsing Hyper-Pop.</span></span><input id="chatVisible" type="checkbox"></label>
+<div class="setting-row"><span class="setting-copy"><span class="setting-title">Sidebar sections</span><span class="setting-desc">Restore all navigation sections to their default expanded state.</span></span><button class="setting-action" id="resetSidebar" type="button">RESET</button></div>
+<div class="setting-status" id="interfaceStatus" role="status"></div>
+</section>
+<section class="settings-section">
+<h2>Notifications</h2><p class="section-note">Enable or disable web push notifications for this device. Your browser may ask for permission.</p>
+<div class="setting-row"><span class="setting-copy"><span class="setting-title">Push notifications</span><span class="setting-desc" id="pushDescription">Check this device's notification subscription.</span></span><button class="setting-action pink" id="pushButton" type="button">CHECKING…</button></div>
+<div class="setting-status" id="pushStatus" role="status" aria-live="polite"></div>
+</section>
+<section class="settings-section">
+<h2>Privacy & presence</h2><p class="section-note">Your online status and visibility controls are available in the navigation sidebar under “Your status”.</p>
+<div class="setting-links"><a class="setting-action" href="social.html">OPEN SOCIAL HUB</a></div>
+</section>
+<section class="settings-section">
+<h2>Appearance</h2><p class="section-note">Hyper-Pop is currently using its Blacklight theme. The sharp-edged layout and multicolor borders are part of the site's shared design.</p>
+<div class="setting-row"><span class="setting-copy"><span class="setting-title">Current theme</span><span class="setting-desc">Blacklight · pure black with neon accents</span></span><span class="setting-title" style="color:#4be0e3">BLACKLIGHT</span></div>
+</section>
+<section class="settings-section">
+<h2>About Hyper-Pop</h2><p class="section-note">Curiosity, Go. A tiny internet, with big vibes.</p>
+<div class="setting-row"><span class="setting-copy"><span class="setting-title">Project</span><span class="setting-desc">Hyper-Pop · Each experience lives on its own page.</span></span><span class="setting-title">✦</span></div>
+</section>
+</main>
+</div>
+<script src="app.js?v=settings-page-1"></script>
+<script>
+(function(){
+ const chat=document.getElementById('chatVisible'),interfaceStatus=document.getElementById('interfaceStatus');
+ try{if(localStorage.getItem('hp_chat_button_visible')===null)localStorage.setItem('hp_chat_button_visible','true');chat.checked=localStorage.getItem('hp_chat_button_visible')!=='false'}catch(_){chat.checked=true}
+ chat.addEventListener('change',()=>{try{localStorage.setItem('hp_chat_button_visible',String(chat.checked));interfaceStatus.textContent='Floating chat button preference saved on this device.'}catch(_){interfaceStatus.textContent='Could not save this preference.'}});
+ document.getElementById('resetSidebar').addEventListener('click',()=>{try{localStorage.removeItem('hp_sidebar_sections_v1');interfaceStatus.textContent='Sidebar sections reset. The defaults will apply the next time the sidebar opens.'}catch(_){interfaceStatus.textContent='Could not reset sidebar preferences.'}});
+ const button=document.getElementById('pushButton'),note=document.getElementById('pushStatus'),desc=document.getElementById('pushDescription');
+ const KEY='sb_publishable_TB7oC4nDlUJq-Gcb2yoTjQ_Dvbh6NlM',API='https://iapnejlttsqqefkpmelp.supabase.co/functions/v1/hyperpop-push',PUBLIC='BExl8aX0B1kUfTrW9a7X2XlAXLaajHcsvrEKQce5FpIobTfpy4hFc_r8i80XsCcn_gH2g2kBD2zf7vLtgF5by8k';
+ function bytes(v){const p='='.repeat((4-v.length%4)%4),s=atob((v+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(s,c=>c.charCodeAt(0))}
+ async function request(action,data={}){const token=localStorage.getItem('hyperpop_token');if(!token)throw new Error('Sign in first to manage push notifications.');const r=await fetch(API,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({token,action,...data})});const d=await r.json().catch(()=>({}));if(!r.ok||!d.ok)throw new Error(d.error||'Push notification request failed.');return d}
+ async function getSubscription(){if(!('serviceWorker'in navigator)||!('PushManager'in window)||!('Notification'in window))throw new Error('Push notifications are not supported in this browser.');const reg=await navigator.serviceWorker.getRegistration('/');return {reg,sub:reg&&await reg.pushManager.getSubscription()}}
+ async function refresh(){try{const x=await getSubscription();button.textContent=x.sub?'DISABLE':'ENABLE';desc.textContent=x.sub?'Push notifications are enabled on this device.':'Push notifications are currently disabled on this device.';if(Notification.permission==='denied')desc.textContent='Notifications are blocked in browser settings.'}catch(e){button.disabled=true;button.textContent='UNAVAILABLE';desc.textContent=e.message}}
+ button.addEventListener('click',async()=>{button.disabled=true;note.textContent='Updating notification settings…';try{const x=await getSubscription();if(x.sub){await request('unsubscribe',{endpoint:x.sub.endpoint});await x.sub.unsubscribe();note.textContent='Push notifications disabled on this device.'}else{if(!localStorage.getItem('hyperpop_token'))throw new Error('Sign in first to enable notifications.');if(/iPhone|iPad|iPod/.test(navigator.userAgent)&&!matchMedia('(display-mode: standalone)').matches&&!navigator.standalone)throw new Error('On iPhone/iPad, add Hyper-Pop to your Home Screen and open it there first.');const permission=await Notification.requestPermission();if(permission!=='granted')throw new Error('Notification permission was not granted.');const reg=await navigator.serviceWorker.register('/sw.js',{scope:'/'});await navigator.serviceWorker.ready;const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:bytes(PUBLIC)});await request('subscribe',{subscription:sub.toJSON()});note.textContent='Push notifications enabled on this device.'}await refresh()}catch(e){note.textContent=e.message||'Could not update notifications.'}finally{button.disabled=false}});
+ refresh();
+})();
+</script>
+</body>
+</html>
