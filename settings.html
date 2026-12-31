@@ -8,27 +8,37 @@
 <link rel="stylesheet" href="style.css">
 <style>
 html,body{min-height:100%;background:#030303!important;color:#f7f4ff}
-.settings-wrap{width:min(100% - 28px,820px);margin:auto;padding-bottom:60px}
-.hp-page-nav{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.settings-heading{margin:34px 0 22px}
-.settings-heading .eyebrow{color:#4be0e3;font:10px "DM Mono",monospace;letter-spacing:.14em}
-.settings-heading h1{font-size:clamp(34px,8vw,54px);letter-spacing:-.06em;margin:8px 0;background:linear-gradient(100deg,#ff5db1,#9b7bff 35%,#4be0e3 72%,#ffe66d);-webkit-background-clip:text;background-clip:text;color:transparent}
-.settings-heading p{color:#aaa7c1;margin:0;line-height:1.55}
-.settings-section{margin:18px 0;padding:clamp(15px,3vw,22px);background:linear-gradient(#080808,#080808) padding-box,linear-gradient(125deg,#ff5db1,#9b7bff,#4be0e3,#ffe66d) border-box;border:1px solid transparent}
-.settings-section h2{font-size:18px;margin:0 0 5px}
-.section-note{font-size:12px;color:#aaa7c1;margin:0 0 15px;line-height:1.5}
-.setting-row{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:13px 0;border-top:1px solid #ffffff18}
+.settings-wrap{width:min(calc(100% - 32px),960px);margin-inline:auto;padding-bottom:clamp(36px,7vw,72px)}
+.hp-page-nav{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0}
+.settings-heading{margin:clamp(24px,5vw,48px) 0 clamp(18px,3vw,28px)}
+.settings-heading .eyebrow{color:var(--cyan);font:10px "DM Mono",monospace;letter-spacing:.14em}
+.settings-heading h1{font-size:clamp(36px,7vw,58px);line-height:1.05;letter-spacing:-.06em;margin:8px 0;background:linear-gradient(100deg,var(--pink),var(--purple) 45%,var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
+.settings-heading p{color:var(--muted);margin:0;line-height:1.6;font-size:clamp(13px,1.8vw,15px)}
+.settings-section{margin:clamp(13px,2vw,20px) 0;padding:clamp(16px,3vw,26px);background:var(--panel);border:1px solid var(--line);border-radius:0;min-width:0}
+.settings-section h2{font-size:clamp(17px,2vw,20px);margin:0 0 5px}
+.section-note{font-size:clamp(12px,1.5vw,13px);color:var(--muted);margin:0 0 15px;line-height:1.55}
+.setting-row{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:14px 0;border-top:1px solid var(--line)}
 .setting-row:first-of-type{border-top:0}
-.setting-copy{min-width:0}
+.setting-copy{min-width:0;flex:1}
 .setting-title{font-size:13px;font-weight:700}
-.setting-desc{font-size:11px;color:#aaa7c1;margin-top:4px;line-height:1.45}
-.setting-row input[type=checkbox]{width:20px;height:20px;flex:0 0 auto;accent-color:#ff5db1}
-.setting-action{display:inline-flex;align-items:center;justify-content:center;min-height:37px;padding:8px 12px;border:1px solid #4be0e3;background:#050505;color:#4be0e3;font:700 11px system-ui;text-decoration:none;cursor:pointer}
-.setting-action:hover{border-color:#ffe66d;color:#ffe66d}
-.setting-action.pink{border-color:#ff5db1;color:#ff5db1}
-.setting-status{font:11px "DM Mono",monospace;color:#4be0e3;min-height:16px;margin-top:9px;line-height:1.5}
+.setting-desc{display:block;font-size:11px;color:var(--muted);margin-top:4px;line-height:1.5}
+.setting-row input[type=checkbox]{width:21px;height:21px;flex:0 0 auto;accent-color:var(--pink)}
+.setting-action{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:9px 13px;border:1px solid var(--cyan);background:transparent;color:var(--cyan);font:700 11px system-ui;text-decoration:none;cursor:pointer;white-space:normal;text-align:center}
+.setting-action:hover{border-color:var(--yellow);color:var(--yellow)}
+.setting-action.pink{border-color:var(--pink);color:var(--pink)}
+.setting-status{font:11px "DM Mono",monospace;color:var(--cyan);min-height:16px;margin-top:9px;line-height:1.5}
 .setting-links{display:flex;flex-wrap:wrap;gap:9px}
-@media(max-width:520px){.settings-wrap{width:min(100% - 22px,820px)}.hp-page-nav{height:auto!important;min-height:64px}.setting-row{align-items:flex-start}.setting-row input{margin-top:3px}}
+.theme-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
+.theme-card{--theme-accent:var(--cyan);display:flex;flex-direction:column;gap:10px;min-width:0;padding:13px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);text-align:left;font:inherit;cursor:pointer;transition:border-color .16s,transform .16s}
+.theme-card:hover{transform:translateY(-2px);border-color:var(--theme-accent)}
+.theme-card[aria-pressed=true]{border:2px solid var(--theme-accent);padding:12px;box-shadow:0 0 0 1px color-mix(in srgb,var(--theme-accent) 22%,transparent)}
+.theme-preview{height:58px;display:flex;align-items:flex-end;gap:5px;padding:8px;background:var(--preview-bg);border:1px solid var(--theme-accent)}
+.theme-preview i{display:block;width:22%;height:24px;background:var(--theme-accent)}
+.theme-preview i:nth-child(2){height:34px;opacity:.7}.theme-preview i:nth-child(3){height:17px;opacity:.45}
+.theme-name{font-size:13px;font-weight:700}.theme-sub{font-size:10px;color:var(--muted);line-height:1.4}
+.theme-current{font:10px "DM Mono",monospace;color:var(--cyan);margin-top:2px}
+@media(max-width:700px){.theme-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:430px){.settings-wrap{width:calc(100% - 22px)}.hp-page-nav{height:auto!important;min-height:64px}.setting-row{align-items:center;gap:10px}.setting-action{max-width:46%;padding:8px 9px;font-size:10px}.theme-grid{gap:8px}.theme-card{padding:10px}.theme-card[aria-pressed=true]{padding:9px}.theme-preview{height:48px}}
 </style>
 </head>
 <body>
@@ -55,9 +65,16 @@ html,body{min-height:100%;background:#030303!important;color:#f7f4ff}
 <h2>Privacy & presence</h2><p class="section-note">Your online status and visibility controls are available in the navigation sidebar under “Your status”.</p>
 <div class="setting-links"><a class="setting-action" href="social.html">OPEN SOCIAL HUB</a></div>
 </section>
-<section class="settings-section">
-<h2>Appearance</h2><p class="section-note">Hyper-Pop is currently using its Blacklight theme. The sharp-edged layout and multicolor borders are part of the site's shared design.</p>
-<div class="setting-row"><span class="setting-copy"><span class="setting-title">Current theme</span><span class="setting-desc">Blacklight · pure black with neon accents</span></span><span class="setting-title" style="color:#4be0e3">BLACKLIGHT</span></div>
+<section class="settings-section" id="appearance">
+<h2>Appearance & themes</h2><p class="section-note">Choose a sister-inspired color theme. Your selection is saved on this device and follows you across Hyper-Pop pages.</p>
+<div class="theme-grid" id="themeGrid">
+<button class="theme-card" type="button" data-theme="blacklight" aria-pressed="false" style="--theme-accent:#9b7bff;--preview-bg:#0b0b16"><span class="theme-preview"><i></i><i></i><i></i></span><span class="theme-name">Blacklight</span><span class="theme-sub">Original Hyper-Pop · neon spectrum</span><span class="theme-current"></span></button>
+<button class="theme-card" type="button" data-theme="ichika" aria-pressed="false" style="--theme-accent:#ff9b45;--preview-bg:#160e09"><span class="theme-preview"><i></i><i></i><i></i></span><span class="theme-name">Ichika</span><span class="theme-sub">Warm sunset · orange glow</span><span class="theme-current"></span></button>
+<button class="theme-card" type="button" data-theme="nino" aria-pressed="false" style="--theme-accent:#ad79ff;--preview-bg:#100b19"><span class="theme-preview"><i></i><i></i><i></i></span><span class="theme-name">Nino</span><span class="theme-sub">Royal purple · violet light</span><span class="theme-current"></span></button>
+<button class="theme-card" type="button" data-theme="miku" aria-pressed="false" style="--theme-accent:#65a9ff;--preview-bg:#081321"><span class="theme-preview"><i></i><i></i><i></i></span><span class="theme-name">Miku</span><span class="theme-sub">Cool blue · midnight sky</span><span class="theme-current"></span></button>
+<button class="theme-card" type="button" data-theme="yotsuba" aria-pressed="false" style="--theme-accent:#70d68a;--preview-bg:#09160e"><span class="theme-preview"><i></i><i></i><i></i></span><span class="theme-name">Yotsuba</span><span class="theme-sub">Fresh green · spring glow</span><span class="theme-current"></span></button>
+<button class="theme-card" type="button" data-theme="itsuki" aria-pressed="false" style="--theme-accent:#ff6474;--preview-bg:#190b10"><span class="theme-preview"><i></i><i></i><i></i></span><span class="theme-name">Itsuki</span><span class="theme-sub">Cherry red · warm starlight</span><span class="theme-current"></span></button>
+</div><div class="setting-status" id="themeStatus" role="status" aria-live="polite"></div>
 </section>
 <section class="settings-section">
 <h2>About Hyper-Pop</h2><p class="section-note">Curiosity, Go. A tiny internet, with big vibes.</p>
@@ -65,10 +82,16 @@ html,body{min-height:100%;background:#030303!important;color:#f7f4ff}
 </section>
 </main>
 </div>
-<script src="app.js?v=settings-page-1"></script>
+<script src="app.js?v=quint-themes-2"></script>
 <script>
 (function(){
  const chat=document.getElementById('chatVisible'),interfaceStatus=document.getElementById('interfaceStatus');
+ const themeGrid=document.getElementById('themeGrid'),themeStatus=document.getElementById('themeStatus');
+ const themeNames={blacklight:'Blacklight',ichika:'Ichika',nino:'Nino',miku:'Miku',yotsuba:'Yotsuba',itsuki:'Itsuki'};
+ function syncTheme(){let current='blacklight';try{current=localStorage.getItem('hp_theme')||'blacklight'}catch(_){}themeGrid.querySelectorAll('[data-theme]').forEach(card=>{const active=card.dataset.theme===current;card.setAttribute('aria-pressed',String(active));card.querySelector('.theme-current').textContent=active?'✓ ACTIVE':''});}
+ themeGrid.addEventListener('click',event=>{const card=event.target.closest('[data-theme]');if(!card)return;const name=card.dataset.theme;try{localStorage.setItem('hp_theme',name);if(typeof window.hpApplyTheme==='function')window.hpApplyTheme();syncTheme();themeStatus.textContent=themeNames[name]+' theme applied across Hyper-Pop on this device.'}catch(_){themeStatus.textContent='Could not save the theme on this device.'}});
+ syncTheme();document.addEventListener('hp-theme-changed',syncTheme);
+
  try{if(localStorage.getItem('hp_chat_button_visible')===null)localStorage.setItem('hp_chat_button_visible','true');chat.checked=localStorage.getItem('hp_chat_button_visible')!=='false'}catch(_){chat.checked=true}
  chat.addEventListener('change',()=>{try{localStorage.setItem('hp_chat_button_visible',String(chat.checked));interfaceStatus.textContent='Floating chat button preference saved on this device.'}catch(_){interfaceStatus.textContent='Could not save this preference.'}});
  document.getElementById('resetSidebar').addEventListener('click',()=>{try{localStorage.removeItem('hp_sidebar_sections_v1');interfaceStatus.textContent='Sidebar sections reset. The defaults will apply the next time the sidebar opens.'}catch(_){interfaceStatus.textContent='Could not reset sidebar preferences.'}});
