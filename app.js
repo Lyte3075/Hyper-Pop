@@ -197,6 +197,7 @@
       if(e.origin!==location.origin||e.source!==frame.contentWindow)return;
       if(e.data==='hp-sidebar-ready'){
         frameReady=true;
+        try{frame.contentWindow?.postMessage('hp-theme-refresh',location.origin)}catch(_){}
         clearTimeout(frameCheckTimer);
         if(pendingFrameAction){
           var action=pendingFrameAction;
@@ -208,6 +209,7 @@
       if(e.data==='hp-sidebar-open'){var edgeHint=document.getElementById('hp-sidebar-edge-hint');if(edgeHint){edgeHint.classList.remove('show');}frame.style.visibility='visible';frame.style.pointerEvents='auto';edgeHit.style.display='none'}
       if(e.data==='hp-sidebar-close'){frame.style.pointerEvents='none';frame.style.visibility='hidden';edgeHit.style.display='block'}
     });
+    document.addEventListener('hp-theme-changed',function(){try{frame.contentWindow?.postMessage('hp-theme-refresh',location.origin)}catch(_){}});
     // Ping after installing the message listener too. This covers an iframe
     // that finished loading before this app.js execution began.
     checkFrame();
