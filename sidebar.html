@@ -189,7 +189,7 @@ let lastEdgeTap=0;
 edge.addEventListener('touchend',e=>{const now=Date.now();if(now-lastEdgeTap<360){open();lastEdgeTap=0}else lastEdgeTap=now},{passive:true});
 edge.addEventListener('dblclick',open);document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});addEventListener('message',e=>{if(e.origin===location.origin){if(e.data==='hp-sidebar-command-toggle'){document.body.classList.contains('open')?close():open()}else if(e.data==='hp-sidebar-command-open')open();else if(e.data==='hp-sidebar-command-close')close()}})})();
 parent.postMessage('hp-sidebar-ready',location.origin);
-</script>(function(){
+</script><script>(function(){
  const themes={
  blacklight:{bg:'#0b0b16',panel:'#151526',panel2:'#1d1d32',ink:'#f7f4ff',muted:'#aaa7c1',pink:'#ff5db1',cyan:'#4be0e3',yellow:'#ffe66d',purple:'#9b7bff',line:'#ffffff18',glowA:'#382052',glowB:'#064450'},
  ichika:{bg:'#160912',panel:'#24101b',panel2:'#331626',ink:'#fff3f8',muted:'#c9a8b7',pink:'#ff69b4',cyan:'#ffc0d8',yellow:'#ffe0ec',purple:'#d94f91',line:'#ff8fc230',glowA:'#6b1d45',glowB:'#4b1735'},
@@ -203,4 +203,5 @@ parent.postMessage('hp-sidebar-ready',location.origin);
  addEventListener('storage',e=>{if(e.key==='hp_theme'||e.key===null)apply()});
  addEventListener('message',e=>{if(e.origin===location.origin&&e.data==='hp-theme-refresh')apply()});
 })();
+</script>
 </body></html>
