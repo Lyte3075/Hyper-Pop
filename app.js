@@ -10,7 +10,7 @@
   (function(){
     var themes={
       blacklight:{bg:'#0b0b16',panel:'#151526',panel2:'#1d1d32',ink:'#f7f4ff',muted:'#aaa7c1',pink:'#ff5db1',cyan:'#4be0e3',yellow:'#ffe66d',purple:'#9b7bff',line:'#ffffff18',glowA:'#382052',glowB:'#064450'},
-      ichika:{bg:'#160e09',panel:'#24160e',panel2:'#332015',ink:'#fff5ec',muted:'#c9ad99',pink:'#ff9b45',cyan:'#ffd0a1',yellow:'#ffe08a',purple:'#d97942',line:'#ffbd8230',glowA:'#713714',glowB:'#4b2410'},
+      ichika:{bg:'#160912',panel:'#24101b',panel2:'#331626',ink:'#fff3f8',muted:'#c9a8b7',pink:'#ff69b4',cyan:'#ffc0d8',yellow:'#ffe0ec',purple:'#d94f91',line:'#ff8fc230',glowA:'#6b1d45',glowB:'#4b1735'},
       nino:{bg:'#100b19',panel:'#1c1229',panel2:'#291a3a',ink:'#fbf3ff',muted:'#b9a8c9',pink:'#ad79ff',cyan:'#e2b5ff',yellow:'#f3d1ff',purple:'#8552d6',line:'#c69aff30',glowA:'#452064',glowB:'#2b164a'},
       miku:{bg:'#081321',panel:'#102033',panel2:'#172c45',ink:'#eff7ff',muted:'#a6bbd1',pink:'#65a9ff',cyan:'#8ce1ff',yellow:'#d4eaff',purple:'#477fc0',line:'#8ac5ff30',glowA:'#123e69',glowB:'#123653'},
       yotsuba:{bg:'#09160e',panel:'#122319',panel2:'#1a3022',ink:'#f1fff4',muted:'#a9c4af',pink:'#70d68a',cyan:'#a5f0b7',yellow:'#e1f7a4',purple:'#3d9d66',line:'#8ce8a230',glowA:'#174d2a',glowB:'#174538'},
