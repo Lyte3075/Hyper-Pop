@@ -14,18 +14,32 @@
       nino:{bg:'#100b19',panel:'#1c1229',panel2:'#291a3a',ink:'#fbf3ff',muted:'#b9a8c9',pink:'#ad79ff',cyan:'#e2b5ff',yellow:'#f3d1ff',purple:'#8552d6',line:'#c69aff30',glowA:'#452064',glowB:'#2b164a'},
       miku:{bg:'#081321',panel:'#102033',panel2:'#172c45',ink:'#eff7ff',muted:'#a6bbd1',pink:'#65a9ff',cyan:'#8ce1ff',yellow:'#d4eaff',purple:'#477fc0',line:'#8ac5ff30',glowA:'#123e69',glowB:'#123653'},
       yotsuba:{bg:'#09160e',panel:'#122319',panel2:'#1a3022',ink:'#f1fff4',muted:'#a9c4af',pink:'#70d68a',cyan:'#a5f0b7',yellow:'#e1f7a4',purple:'#3d9d66',line:'#8ce8a230',glowA:'#174d2a',glowB:'#174538'},
-      itsuki:{bg:'#190b10',panel:'#28131a',panel2:'#391a24',ink:'#fff3f4',muted:'#c9a8ae',pink:'#ff6474',cyan:'#ffb0b8',yellow:'#ffe0a0',purple:'#c9445d',line:'#ff879530',glowA:'#6b1d31',glowB:'#49202b'}
+      itsuki:{bg:'#190b10',panel:'#28131a',panel2:'#391a24',ink:'#fff3f4',muted:'#c9a8ae',pink:'#ff6474',cyan:'#ffb0b8',yellow:'#ffe0a0',purple:'#c9445d',line:'#ff879530',glowA:'#6b1d31',glowB:'#49202b'},
+      sakura:{bg:'#1b1018',panel:'#2a1926',panel2:'#392334',ink:'#fff4fb',muted:'#cbb2c2',pink:'#ff8fc7',cyan:'#ffc6e2',yellow:'#ffe6a8',purple:'#c77ab0',line:'#ffb8dc30',glowA:'#63294c',glowB:'#4c294e'},
+      ocean:{bg:'#07191d',panel:'#10272d',panel2:'#17363e',ink:'#effcff',muted:'#a8c7cc',pink:'#43c9c1',cyan:'#8cebe2',yellow:'#d7f4bb',purple:'#4b9fa9',line:'#8cebe230',glowA:'#12515a',glowB:'#153c60'},
+      sunset:{bg:'#1c100a',panel:'#2b1a10',panel2:'#3b2415',ink:'#fff7ed',muted:'#d0b8a2',pink:'#ff8a4c',cyan:'#ffc078',yellow:'#ffe39a',purple:'#d46b4e',line:'#ffb47a30',glowA:'#6b351b',glowB:'#55301c'},
+      lavender:{bg:'#131020',panel:'#211b32',panel2:'#2e2644',ink:'#f8f4ff',muted:'#bcb1d1',pink:'#c49aff',cyan:'#b6c8ff',yellow:'#f2d6ff',purple:'#9877d8',line:'#c9b5ff30',glowA:'#49356f',glowB:'#293c6b'},
+      mint:{bg:'#0b1916',panel:'#142923',panel2:'#1c3930',ink:'#f0fff9',muted:'#abc9bd',pink:'#6dd6ad',cyan:'#a5f0d4',yellow:'#e4f5b0',purple:'#4aa88b',line:'#9be9cb30',glowA:'#1d5945',glowB:'#164d50'}
     };
     function apply(){
-      var name='blacklight';try{name=localStorage.getItem('hp_theme')||'blacklight'}catch(_){}
+      var name='blacklight',mode='system';try{name=localStorage.getItem('hp_theme')||'blacklight';mode=localStorage.getItem('hp_color_mode')||'system'}catch(_){}
       if(!themes[name])name='blacklight';
-      var t=themes[name],root=document.documentElement;
+      var t=Object.assign({},themes[name]),root=document.documentElement;
+      var light=mode==='light'||(mode==='system'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches);
+      if(light){t.bg='#f5f3f8';t.panel='#ffffff';t.panel2='#eeeaf3';t.ink='#211b2b';t.muted='#706879';t.line='#211b2b24';t.glowA='#e9d8f2';t.glowB='#d9e9f4'}
       Object.keys(t).forEach(function(k){root.style.setProperty(k==='glowA'?'--hp-glow-a':k==='glowB'?'--hp-glow-b':'--'+k,t[k])});
-      root.dataset.hpTheme=name;
+      root.dataset.hpTheme=name;root.dataset.hpColorMode=light?'light':'dark';
       document.querySelector('meta[name="theme-color"]')?.setAttribute('content',t.bg);
-      document.dispatchEvent(new CustomEvent('hp-theme-changed',{detail:{theme:name}}));
+      var icon=name==='ichika'?'ichika.png':name==='nino'?'nino.png':name==='miku'?'miku.png':name==='yotsuba'?'yotsuba.png':name==='itsuki'?'itsuki.png':null;
+      var iconUrl=icon?new URL('icons/'+icon,base).href:new URL('icon.svg',base).href;
+      document.querySelectorAll('link[ rel~="icon"],link[rel~="apple-touch-icon"],link[data-hp-theme-icon]').forEach(function(el){el.href=iconUrl;el.dataset.hpThemeIcon='1'});
+      if(!document.querySelector('link[data-hp-theme-icon]')){var link=document.createElement('link');link.rel='icon';link.dataset.hpThemeIcon='1';document.head.appendChild(link);link.href=iconUrl}
+      document.querySelectorAll('.logo').forEach(function(el){if(!/hyper-pop/i.test(el.textContent||''))return;var img=el.querySelector('img[data-hp-theme-icon]');if(!img){img=document.createElement('img');img.dataset.hpThemeIcon='1';img.alt='';img.width=25;img.height=25;img.style.cssText='width:25px;height:25px;object-fit:contain;vertical-align:middle;margin-right:8px';el.prepend(img)}img.src=iconUrl});
+      document.dispatchEvent(new CustomEvent('hp-theme-changed',{detail:{theme:name,mode:root.dataset.hpColorMode}}));
     }
     window.hpApplyTheme=apply;apply();
+    if(window.matchMedia){var media=window.matchMedia('(prefers-color-scheme: light)');media.addEventListener?.('change',function(){var m='system';try{m=localStorage.getItem('hp_color_mode')||'system'}catch(_){}if(m==='system')apply()})}
+    window.addEventListener('storage',function(e){if(e.key==='hp_theme'||e.key==='hp_color_mode'||e.key===null)apply()});
   })();
 
 
@@ -80,7 +94,7 @@
       }
     };
   }
-  var HP_BUILD_VERSION='sidebar-indicator-theme-2026-12-31-a';
+  var HP_BUILD_VERSION='theme-icons-modes-2026-12-31-b';
   var soundtrackDisabled = document.body && document.body.dataset.noSoundtrack === 'true';
   if (!soundtrackDisabled && !document.getElementById('hp-sound-orb')) {
     var fallbackStyle = document.createElement('style');
