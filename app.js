@@ -28,7 +28,7 @@
       var light=mode==='light'||(mode==='system'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches);
       if(light){t.bg='#f5f3f8';t.panel='#ffffff';t.panel2='#eeeaf3';t.ink='#211b2b';t.muted='#706879';t.line='#211b2b24';t.glowA='#e9d8f2';t.glowB='#d9e9f4'}
       Object.keys(t).forEach(function(k){root.style.setProperty(k==='glowA'?'--hp-glow-a':k==='glowB'?'--hp-glow-b':'--'+k,t[k])});
-      root.dataset.hpTheme=name;root.dataset.hpColorMode=light?'light':'dark';
+      root.dataset.hpTheme=name;root.dataset.hpColorMode=light?'light':'dark';root.style.colorScheme=light?'light':'dark';
       document.querySelector('meta[name="theme-color"]')?.setAttribute('content',t.bg);
       var icon=name==='ichika'?'ichika.png':name==='nino'?'nino.png':name==='miku'?'miku.png':name==='yotsuba'?'yotsuba.png':name==='itsuki'?'itsuki.png':null;
       var iconUrl=icon?new URL('icons/'+icon,base).href:new URL('icon.svg',base).href;
@@ -124,7 +124,7 @@
       (document.body||document.documentElement).appendChild(frame);
     }
     var frameReady=false,pendingFrameAction=null,frameLoadRetries=0,frameCheckTimer=0;
-    var sidebarUrl=new URL('sidebar.html?v=theme-icons-modes-1',base).href;
+    var sidebarUrl=new URL('sidebar.html?v=theme-icons-modes-2',base).href;
     function pingFrame(){
       try{frame.contentWindow?.postMessage('hp-sidebar-ping',location.origin)}catch(_){}
     }
