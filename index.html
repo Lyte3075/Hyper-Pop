@@ -521,7 +521,7 @@ nav .accountbar a,nav .navlinks a,.hp-header-menu{
   border:1px solid var(--cyan)!important;border-radius:0!important;
   color:var(--cyan)!important;background:#050505!important;
 }
-.info h3{color:#f7f4ff}
+.info h3{color:var(--ink)}
 .hp-announcement-card{
   border:1px solid transparent!important;border-radius:0!important;
   background:linear-gradient(#080808,#080808) padding-box,
@@ -533,13 +533,26 @@ footer{color:#777!important}
 
 
 .hp-announcement-pinned{display:inline-flex;align-items:center;gap:4px;margin-left:7px;padding:3px 6px;border:1px solid #ff5db1;color:#ffe66d;background:#080808;font:9px "DM Mono",monospace;letter-spacing:.08em;vertical-align:middle}
+
+/* Theme-aware homepage: keep light mode softly tinted by the selected theme. */
+html[data-hp-color-mode="light"] body{background:radial-gradient(circle at 12% 5%,color-mix(in srgb,var(--pink) 14%,transparent),transparent 34%),radial-gradient(circle at 90% 18%,color-mix(in srgb,var(--cyan) 12%,transparent),transparent 30%),var(--bg)!important;color:var(--ink)!important}
+html[data-hp-color-mode="light"] .card{background:linear-gradient(145deg,var(--panel),var(--panel2))!important;box-shadow:0 12px 32px #33203a18!important}
+html[data-hp-color-mode="light"] .preview{background:var(--panel2)!important;border-color:color-mix(in srgb,var(--pink) 35%,var(--line))!important}
+html[data-hp-color-mode="light"] .preview-ui{background:color-mix(in srgb,var(--panel) 78%,transparent)!important;color:var(--ink)!important}
+html[data-hp-color-mode="light"] .preview-ui span{background:var(--panel)!important;color:var(--accent,var(--pink))!important;border:1px solid var(--pink)!important}
+html[data-hp-color-mode="light"] .btn,html[data-hp-color-mode="light"] .btn.alt,html[data-hp-color-mode="light"] .open{background:var(--panel)!important;color:var(--pink)!important;border:1px solid var(--pink)!important}
+html[data-hp-color-mode="light"] .search{background:var(--panel)!important;color:var(--ink)!important;border-color:var(--pink)!important}
+html[data-hp-color-mode="light"] .tag{background:var(--panel)!important;color:var(--pink)!important;border-color:var(--pink)!important}
+html[data-hp-color-mode="light"] nav .accountbar a,html[data-hp-color-mode="light"] nav .navlinks a,html[data-hp-color-mode="light"] .hp-header-menu{background:var(--panel)!important;color:var(--ink)!important;border-color:var(--pink)!important}
+html[data-hp-color-mode="light"] .hp-announcement-card{background:var(--panel)!important;color:var(--ink)!important}
+.brand-icon{border:0!important;border-radius:50%!important;padding:0!important;background:transparent!important;object-fit:cover!important;box-shadow:none!important}
 </style>
   </head>
   <body>
     <div class="wrap">
       <nav>
         <button class="brand hp-header-menu" id="hp-side-toggle" type="button" aria-label="Open Hyper-Pop menu" aria-expanded="false">
-          <img class="brand-icon" src="icon.svg" alt="">
+          <img class="brand-icon" data-hp-theme-icon src="icon.svg" alt="">
           <span>Hyper-Pop</span>
         </button>
         <div class="navlinks">
