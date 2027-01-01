@@ -26,7 +26,7 @@
       if(!themes[name])name='blacklight';
       var t=Object.assign({},themes[name]),root=document.documentElement;
       var light=mode==='light'||(mode==='system'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches);
-      if(light){t.bg='#f7f5fa';t.panel='#fffaff';t.panel2='#f0eaf5';t.ink='#28202e';t.muted='#706879';t.line='color-mix(in srgb,'+t.pink+' 48%,#8c7898)';t.glowA='color-mix(in srgb,'+t.pink+' 13%,#ffffff)';t.glowB='color-mix(in srgb,'+t.cyan+' 14%,#ffffff)'}
+      if(light){t.bg='color-mix(in srgb,'+t.pink+' 13%,#f2edf3)';t.panel='color-mix(in srgb,'+t.pink+' 9%,#fffafc)';t.panel2='color-mix(in srgb,'+t.pink+' 15%,#f5eff6)';t.ink='color-mix(in srgb,'+t.pink+' 28%,#241d29)';t.muted='color-mix(in srgb,'+t.pink+' 18%,#655c69)';t.line='color-mix(in srgb,'+t.pink+' 48%,#8c7898)';t.glowA='color-mix(in srgb,'+t.pink+' 17%,#ffffff)';t.glowB='color-mix(in srgb,'+t.cyan+' 18%,#ffffff)'}
       t.accent=t.pink;t.outline=t.pink;
       Object.keys(t).forEach(function(k){root.style.setProperty(k==='glowA'?'--hp-glow-a':k==='glowB'?'--hp-glow-b':'--'+k,t[k])});
       root.dataset.hpTheme=name;root.dataset.hpColorMode=light?'light':'dark';root.style.colorScheme=light?'light':'dark';
@@ -45,8 +45,8 @@
         body:after{background:radial-gradient(ellipse 85% 65% at 8% 0%,color-mix(in srgb,var(--hp-glow-a) 48%,transparent),transparent 72%),radial-gradient(ellipse 80% 68% at 94% 12%,color-mix(in srgb,var(--hp-glow-b) 45%,transparent),transparent 72%),var(--bg)!important}
         h1,h2,h3,h4,.brand,.logo,.eyebrow,.kicker,.section-title{color:var(--accent)!important}
         button,input,select,textarea,[role="button"],.card,.panel,.box,.tile,.stat,.notice,.modal,.dialog,.profile-card,.auth-card,.board,.hp-announcement-card{border-color:color-mix(in srgb,var(--accent) 48%,var(--line))!important}
-        button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent)!important;outline-offset:2px!important}
-        .brand-icon,img[data-hp-theme-icon],.logo img{border:1px solid color-mix(in srgb,var(--accent) 62%,transparent)!important;border-radius:10px!important;padding:3px!important;background:color-mix(in srgb,var(--panel) 88%,var(--accent) 12%)!important;object-fit:contain!important;box-shadow:0 0 12px color-mix(in srgb,var(--accent) 20%,transparent)}
+        button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent)!important;outline-offset:2px!important}\n        .back,.back-button,[data-back],a[href^='javascript:history.back']{color:var(--accent)!important;border-color:var(--accent)!important}\n        button.back, a.back, .back-button{background:color-mix(in srgb,var(--panel) 88%,var(--accent) 12%)!important}
+        .brand-icon,img[data-hp-theme-icon],.logo img{border:1px solid color-mix(in srgb,var(--accent) 62%,transparent)!important;border:0!important;border-radius:50%!important;padding:0!important;background:transparent!important;object-fit:cover!important;box-shadow:none!important}
       `;
       
       document.dispatchEvent(new CustomEvent('hp-theme-changed',{detail:{theme:name,mode:root.dataset.hpColorMode}}));
