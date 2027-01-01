@@ -208,11 +208,11 @@
       frame.id='hp-sidebar-frame';
       frame.title='Hyper-Pop navigation';
       frame.setAttribute('allowtransparency','true');
-      frame.style.cssText='position:fixed;z-index:2147483000;top:0;left:0;width:100vw;height:100%;height:100dvh;border:0;background:transparent!important;color-scheme:normal;overflow:hidden;pointer-events:none;visibility:hidden;';
+      frame.style.cssText='position:fixed;z-index:2147483000;top:0;left:0;width:100vw;height:100%;height:100dvh;border:0;background:transparent!important;background-color:transparent!important;color-scheme:normal;overflow:hidden;pointer-events:none;visibility:hidden;';
       (document.body||document.documentElement).appendChild(frame);
     }
     var frameReady=false,pendingFrameAction=null,frameLoadRetries=0,frameCheckTimer=0;
-    var sidebarUrl=new URL('sidebar.html?v=theme-global-3',base).href;
+    var sidebarUrl=new URL('sidebar.html?v=transparent-shell-4',base).href;
     function pingFrame(){
       try{frame.contentWindow?.postMessage('hp-sidebar-ping',location.origin)}catch(_){}
     }
