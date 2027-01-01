@@ -54,13 +54,29 @@
         body:after{background:radial-gradient(ellipse 85% 65% at 8% 0%,color-mix(in srgb,var(--hp-glow-a) 48%,transparent),transparent 72%),radial-gradient(ellipse 80% 68% at 94% 12%,color-mix(in srgb,var(--hp-glow-b) 45%,transparent),transparent 72%),var(--bg)!important}
         h1,h2,h3,h4,.brand,.logo,.eyebrow,.kicker,.section-title{color:var(--accent)!important}
         button,input,select,textarea,[role="button"],.card,.panel,.box,.tile,.stat,.notice,.modal,.dialog,.profile-card,.auth-card,.board,.hp-announcement-card{border-color:color-mix(in srgb,var(--accent) 48%,var(--line))!important}
-        /* Solid theme-colored controls, with readable contrast in both modes. */
-        button,[role="button"],input[type="button"],input[type="submit"],input[type="reset"],.btn,.button,.hp-button,[class*="floating"],[id^="hp-"][role="button"],#hp-sound-orb,#hp-terminal-launcher{
-          color:var(--bg)!important;
-          background:var(--accent)!important;
-          border:1px solid color-mix(in srgb,var(--accent) 72%,var(--ink))!important;
-          box-shadow:0 5px 18px color-mix(in srgb,var(--accent) 25%,transparent)!important;
+        /* Fully theme interactive controls, including nested labels/icons and JS-created UI. */
+        :root{--hp-control-bg:var(--accent);--hp-control-fg:var(--bg);--hp-control-border:color-mix(in srgb,var(--accent) 76%,var(--ink))}
+        button,[role="button"],input[type="button"],input[type="submit"],input[type="reset"],.btn,.button,.hp-button,[class*="floating"],[id^="hp-"][role="button"],#hp-sound-orb,#hp-terminal-launcher,
+        [data-action],[data-hp-action]{
+          color:var(--hp-control-fg)!important;
+          background:var(--hp-control-bg)!important;
+          border:1px solid var(--hp-control-border)!important;
+          box-shadow:0 5px 18px color-mix(in srgb,var(--accent) 26%,transparent)!important;
           text-shadow:none!important;
+          accent-color:var(--accent)!important;
+          -webkit-tap-highlight-color:color-mix(in srgb,var(--accent) 22%,transparent)!important;
+        }
+        button *,[role="button"] *,input[type="button"] *,input[type="submit"] *,input[type="reset"] *,
+        .btn *,.button *,.hp-button *,[class*="floating"] *,#hp-sound-orb * ,#hp-terminal-launcher *{
+          color:inherit!important;
+          fill:currentColor!important;
+          stroke:currentColor!important;
+          text-shadow:none!important;
+        }
+        html[data-hp-color-mode="light"]{
+          --hp-control-bg:color-mix(in srgb,var(--accent) 78%,white 22%);
+          --hp-control-fg:color-mix(in srgb,var(--accent) 24%,#211923);
+          --hp-control-border:color-mix(in srgb,var(--accent) 82%,#5b4051);
         }
         html[data-hp-color-mode="light"] button,
         html[data-hp-color-mode="light"] [role="button"],
@@ -73,24 +89,36 @@
         html[data-hp-color-mode="light"] [class*="floating"],
         html[data-hp-color-mode="light"] [id^="hp-"][role="button"],
         html[data-hp-color-mode="light"] #hp-sound-orb,
-        html[data-hp-color-mode="light"] #hp-terminal-launcher{
-          color:var(--ink)!important;
-          background:color-mix(in srgb,var(--accent) 78%,white 22%)!important;
-          border-color:color-mix(in srgb,var(--accent) 78%,var(--ink))!important;
-          box-shadow:0 5px 18px color-mix(in srgb,var(--accent) 20%,transparent)!important;
+        html[data-hp-color-mode="light"] #hp-terminal-launcher,
+        html[data-hp-color-mode="light"] [data-action],
+        html[data-hp-color-mode="light"] [data-hp-action]{
+          background:var(--hp-control-bg)!important;
+          color:var(--hp-control-fg)!important;
+          border-color:var(--hp-control-border)!important;
+          box-shadow:0 5px 18px color-mix(in srgb,var(--accent) 22%,transparent)!important;
         }
-        button:hover,[role="button"]:hover,input[type="button"]:hover,input[type="submit"]:hover,.btn:hover,.button:hover,.hp-button:hover,#hp-sound-orb:hover,#hp-terminal-launcher:hover{
-          background:color-mix(in srgb,var(--accent) 82%,var(--panel2))!important;
+        button:hover,[role="button"]:hover,input[type="button"]:hover,input[type="submit"]:hover,input[type="reset"]:hover,
+        .btn:hover,.button:hover,.hp-button:hover,[class*="floating"]:hover,#hp-sound-orb:hover,#hp-terminal-launcher:hover,
+        [data-action]:hover,[data-hp-action]:hover{
+          background:color-mix(in srgb,var(--accent) 86%,var(--panel2))!important;
           border-color:var(--accent)!important;
           filter:brightness(1.04);
         }
+        html[data-hp-color-mode="light"] button:hover,
+        html[data-hp-color-mode="light"] [role="button"]:hover,
+        html[data-hp-color-mode="light"] .btn:hover,
+        html[data-hp-color-mode="light"] .button:hover,
+        html[data-hp-color-mode="light"] .hp-button:hover,
+        html[data-hp-color-mode="light"] [class*="floating"]:hover{
+          background:color-mix(in srgb,var(--accent) 88%,white 12%)!important;
+          color:var(--hp-control-fg)!important;
+          filter:brightness(.98);
+        }
+        button:active,[role="button"]:active,.btn:active,.button:active,.hp-button:active{transform:translateY(1px)}
         button:disabled,[role="button"][aria-disabled="true"]{opacity:.58!important;filter:saturate(.65)}
-        button svg,[role="button"] svg{color:inherit!important;stroke:currentColor!important}
-        input,select,textarea{color:var(--ink)!important;background:var(--panel)!important}
+        input,select,textarea{color:var(--ink)!important;background:var(--panel)!important;border-color:color-mix(in srgb,var(--accent) 45%,var(--line))!important}
         input::placeholder,textarea::placeholder{color:var(--muted)!important}
-        #hp-sound-orb{border-radius:14px!important}
-
-
+        #hp-sound-orb,#hp-terminal-launcher{border-radius:14px!important}
         button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent)!important;outline-offset:2px!important}\n        .back,.back-button,[data-back],a[href^='javascript:history.back']{color:var(--accent)!important;border-color:var(--accent)!important}\n        button.back, a.back, .back-button{background:color-mix(in srgb,var(--panel) 88%,var(--accent) 12%)!important}
         .brand-icon,img[data-hp-theme-icon],.logo img{border:1px solid color-mix(in srgb,var(--accent) 62%,transparent)!important;border:0!important;border-radius:50%!important;padding:0!important;background:transparent!important;object-fit:cover!important;box-shadow:none!important}
       `;
