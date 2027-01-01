@@ -124,7 +124,7 @@
       (document.body||document.documentElement).appendChild(frame);
     }
     var frameReady=false,pendingFrameAction=null,frameLoadRetries=0,frameCheckTimer=0;
-    var sidebarUrl=new URL('sidebar.html?v=quint-sidebar-theme-5',base).href;
+    var sidebarUrl=new URL('sidebar.html?v=theme-icons-modes-1',base).href;
     function pingFrame(){
       try{frame.contentWindow?.postMessage('hp-sidebar-ping',location.origin)}catch(_){}
     }
