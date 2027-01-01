@@ -33,9 +33,18 @@
       document.querySelector('meta[name="theme-color"]')?.setAttribute('content',t.bg);
       var icon=name==='ichika'?'ichika.png':name==='nino'?'nino.png':name==='miku'?'miku.png':name==='yotsuba'?'yotsuba.png':name==='itsuki'?'itsuki.png':null;
       var iconUrl=icon?new URL('icons/'+icon,base).href:new URL('icon.svg',base).href;
-      document.querySelectorAll('link[ rel~="icon"],link[rel~="apple-touch-icon"],link[data-hp-theme-icon]').forEach(function(el){el.href=iconUrl;el.dataset.hpThemeIcon='1'});
-      if(!document.querySelector('link[data-hp-theme-icon]')){var link=document.createElement('link');link.rel='icon';link.dataset.hpThemeIcon='1';document.head.appendChild(link);link.href=iconUrl}
+      // Keep browser tab, iOS home-screen icon, and app manifest in sync.
+      var iconLinks=document.querySelectorAll('link[rel~="icon"],link[rel~="apple-touch-icon"],link[rel="shortcut icon"],link[data-hp-theme-icon]');
+      iconLinks.forEach(function(el){el.href=iconUrl;el.dataset.hpThemeIcon='1'});
+      if(!document.querySelector('link[rel~="icon"]')){var link=document.createElement('link');link.rel='icon';link.dataset.hpThemeIcon='1';document.head.appendChild(link);link.href=iconUrl}
+      if(!document.querySelector('link[rel~="apple-touch-icon"]')){var touch=document.createElement('link');touch.rel='apple-touch-icon';touch.dataset.hpThemeIcon='1';document.head.appendChild(touch);touch.href=iconUrl}
+      var manifestLink=document.querySelector('link[rel="manifest"]');
+      if(manifestLink){
+        var manifest={name:'Hyper-Pop',short_name:'Hyper-Pop',description:'A playful collection of tiny games, tools and experiments.',start_url:new URL('./',base).href,scope:base.href,display:'standalone',background_color:t.bg,theme_color:t.bg,orientation:'any',icons:[{src:iconUrl,sizes:'any',type:icon?'image/png':'image/svg+xml',purpose:'any maskable'}]};
+        try{if(window.__hpThemeManifestUrl)URL.revokeObjectURL(window.__hpThemeManifestUrl);window.__hpThemeManifestUrl=URL.createObjectURL(new Blob([JSON.stringify(manifest)],{type:'application/manifest+json'}));manifestLink.href=window.__hpThemeManifestUrl}catch(_){manifestLink.href=new URL('manifest.webmanifest',base).href}
+      }
       document.querySelectorAll('.logo').forEach(function(el){if(!/hyper-pop/i.test(el.textContent||''))return;var img=el.querySelector('img[data-hp-theme-icon]');if(!img){img=document.createElement('img');img.dataset.hpThemeIcon='1';img.alt='';img.width=25;img.height=25;img.style.cssText='width:25px;height:25px;object-fit:contain;vertical-align:middle;margin-right:8px';el.prepend(img)}img.src=iconUrl});
+      document.querySelectorAll('img.brand-icon,img[data-hp-home-theme-icon]').forEach(function(img){img.src=iconUrl;img.dataset.hpThemeIcon='1'});
       var globalStyle=document.getElementById('hp-theme-global-style');
       if(!globalStyle){globalStyle=document.createElement('style');globalStyle.id='hp-theme-global-style';document.head.appendChild(globalStyle)}
       globalStyle.textContent=`
